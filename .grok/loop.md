@@ -1,4 +1,10 @@
 ## Done
+- 2026-11-28T22:06Z — Denser mixed path secondary controls: line-cap/join legends, dash/width/offset numeric chips, and unify chips now h-5 with text-[7-8px], tighter gaps (gap-0.5), and compact padding. Matches the densified shadow style. On-canvas cap/join plates remain. Typecheck, build, smoke clean (hub content visible, canvas present).
+- 2026-11-28T20:05Z — Denser mixed-selection shadow secondary controls: blur/offset/spread now in a tight 2-column grid with thinner phosphor ranges (h-1) and compact chips (h-5, text-[7px], tighter gaps). Full-shadow unify chips also densified. Typecheck, build, smoke clean (hub content visible, canvas present).
+- 2026-11-28T19:08Z — On-canvas fill-rule live preview plates while hovering or focusing mixed fill-rule controls: larger phosphor-bordered plates with dual-glow rings, small ring (even-odd) or solid-disc (nonzero) glyph, and the name (Even-odd / Nonzero) appear near the bottom-right of each selected holed path. Complements the existing small top-right chips and phosphor edge. Typecheck, build, smoke clean (hub content visible, canvas present).
+- 2026-11-28T18:06Z — On-canvas line-cap and line-join live preview plates while hovering or focusing Cap/Join controls (single node): larger phosphor-bordered plates with dual-glow rings, small line-cap or line-join glyph, and the name (Cap Round / Join Miter / …) appear near the bottom-right of each selected outline node. Complements the existing small top-right chips and phosphor edge. Typecheck, build, smoke clean (hub content visible, canvas present).
+- 2026-11-28T11:09Z — On-canvas stroke-dash, dash-offset, and miter-limit live preview plates while scrubbing: larger phosphor-bordered plates with dual-glow rings, dashed-line / phase-tick / miter-corner glyphs, and numeric readouts appear near the bottom-right of each selected node while dragging the Dash, Offset, or Miter fields (single or mixed). Complements the existing small top-right chips and phosphor edge. Typecheck, build, smoke clean (hub content visible, canvas present).
+- 2026-11-28T10:05Z — On-canvas stroke-width and corner-radius live preview plates while scrubbing: larger phosphor-bordered plates with dual-glow rings, thickness/rounded-corner glyphs, and numeric readouts appear near the bottom-right of each selected node while dragging the Stroke Width or Radius fields (single or mixed). Complements the existing small top-right chips and phosphor edge. Typecheck, build, smoke clean (hub content visible, canvas present).
 - 2026-11-28T09:05Z — On-canvas scale live preview plate while scrubbing: larger phosphor-bordered plate with dual-glow rings, aspect-correct box glyph, and W × H readout appears near the bottom-right of each selected node while dragging the new Scale range (single or mixed, scales from center) or focusing the W/H fields. Complements the existing small top-right dimension chip and phosphor edge. Typecheck, build, smoke clean (hub content visible, canvas present).
 - 2026-11-28T08:05Z — On-canvas rotation live preview while scrubbing: larger phosphor-bordered plate with dual-glow rings, degree readout, and small radial needle indicator appears near the bottom-right of each selected node while dragging the Rotate field (single or mixed). Complements the existing small top-right chip and phosphor edge. Typecheck, build, smoke clean (hub content visible, canvas present).
 - 2026-11-28T07:04Z — On-canvas blend-mode live preview: larger phosphor-bordered plate with dual-glow rings and the mode name (Normal / Multiply / …) appears near the bottom-right of each selected node while hovering or focusing mixed blend chips/legend or the blend select (single or mixed). Complements the existing small top-right chip. Inspector selects also flash the plate briefly on change. Typecheck, build, smoke clean (hub content visible, canvas present).
@@ -41,9 +47,8 @@
 - 2026-11-25T05:09Z — On-canvas linear gradient length / offset handle.
 
 ## Next recommended
-- Denser mixed-selection shadow secondary controls (blur/offset/spread layout or chips)
-- On-canvas live preview for other numeric fields (radius, stroke width) with similar plates
-
+- On-canvas denser live plates for remaining mixed path properties (miter, sides, head scale)
+- Further polish mixed geometry or filter secondary controls
 ## Backlog
 24. Reorder gradient stops by dragging past each other (done this pass)
 23. Inspector fields for linear length and offset (done)
