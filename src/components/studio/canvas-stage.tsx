@@ -3787,6 +3787,178 @@ function drawStrokeCapJoinChips(
       ctx.fillText(modeLabel, px + plateW / 2, py + plateH / 2);
       ctx.restore();
     }
+
+    // Larger on-canvas line-cap / line-join live preview plate near bottom-right:
+    // dual-glow phosphor plate with a small glyph of the cap or join plus the name.
+    if (hasCap || hasJoin) {
+      const capJoinLabel = label;
+      ctx.font = `${Math.max(11, 14 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+      const ctw = ctx.measureText(capJoinLabel).width;
+      const glyphW = 22 / zoom;
+      const plateW = ctw + glyphW + 18 / zoom;
+      const plateH = 24 / zoom;
+      const px = n.x + n.w + 6 / zoom;
+      const py = n.y + n.h - plateH / 2;
+
+      ctx.save();
+      // Dual-glow rings
+      ctx.strokeStyle = "#3fc6ff";
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 4.2 / zoom;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(px - 3 / zoom, py - 3 / zoom, plateW + 6 / zoom, plateH + 6 / zoom, 4 / zoom);
+      } else {
+        ctx.rect(px - 3 / zoom, py - 3 / zoom, plateW + 6 / zoom, plateH + 6 / zoom);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 0.22;
+      ctx.lineWidth = 6.5 / zoom;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(px - 5.5 / zoom, py - 5.5 / zoom, plateW + 11 / zoom, plateH + 11 / zoom, 5 / zoom);
+      } else {
+        ctx.rect(px - 5.5 / zoom, py - 5.5 / zoom, plateW + 11 / zoom, plateH + 11 / zoom);
+      }
+      ctx.stroke();
+
+      // Plate fill + crisp border
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(12, 16, 20, 0.92)";
+      ctx.strokeStyle = "#a8f0ff";
+      ctx.lineWidth = 1.8 / zoom;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(px, py, plateW, plateH, 3 / zoom);
+      } else {
+        ctx.rect(px, py, plateW, plateH);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      // Glyph of the cap or join
+      const gx = px + 8 / zoom;
+      const gy = py + plateH / 2;
+      ctx.strokeStyle = "#3fc6ff";
+      ctx.lineWidth = 2.4 / zoom;
+      if (hasCap && !hasJoin) {
+        const cap = ghost.lineCap!;
+        ctx.lineCap = cap;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx + glyphW - 6 / zoom, gy);
+        ctx.stroke();
+      } else if (hasJoin && !hasCap) {
+        const join = ghost.lineJoin!;
+        ctx.lineJoin = join;
+        ctx.lineCap = "butt";
+        ctx.beginPath();
+        ctx.moveTo(gx, gy + 6 / zoom);
+        ctx.lineTo(gx + 8 / zoom, gy - 6 / zoom);
+        ctx.lineTo(gx + glyphW - 4 / zoom, gy + 6 / zoom);
+        ctx.stroke();
+      } else {
+        // both: simple combined mark
+        ctx.lineCap = ghost.lineCap ?? "round";
+        ctx.lineJoin = ghost.lineJoin ?? "round";
+        ctx.beginPath();
+        ctx.moveTo(gx, gy + 4 / zoom);
+        ctx.lineTo(gx + 7 / zoom, gy - 4 / zoom);
+        ctx.lineTo(gx + glyphW - 6 / zoom, gy + 4 / zoom);
+        ctx.stroke();
+      }
+
+      // Label text
+      ctx.fillStyle = "#e8fbff";
+      ctx.font = `${Math.max(11, 14 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(capJoinLabel, gx + glyphW + 4 / zoom, py + plateH / 2);
+      ctx.restore();
+    }
+
+    // Larger on-canvas fill-rule live preview plate near bottom-right:
+    // dual-glow phosphor plate with a small glyph (ring for even-odd, solid for nonzero) and the name.
+    if (hasFillRule) {
+      const ruleLabel = label;
+      ctx.font = `${Math.max(11, 14 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+      const rtw = ctx.measureText(ruleLabel).width;
+      const glyphW = 20 / zoom;
+      const plateW = rtw + glyphW + 18 / zoom;
+      const plateH = 24 / zoom;
+      const px = n.x + n.w + 6 / zoom;
+      const py = n.y + n.h - plateH / 2;
+
+      ctx.save();
+      // Dual-glow rings
+      ctx.strokeStyle = "#3fc6ff";
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 4.2 / zoom;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(px - 3 / zoom, py - 3 / zoom, plateW + 6 / zoom, plateH + 6 / zoom, 4 / zoom);
+      } else {
+        ctx.rect(px - 3 / zoom, py - 3 / zoom, plateW + 6 / zoom, plateH + 6 / zoom);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 0.22;
+      ctx.lineWidth = 6.5 / zoom;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(px - 5.5 / zoom, py - 5.5 / zoom, plateW + 11 / zoom, plateH + 11 / zoom, 5 / zoom);
+      } else {
+        ctx.rect(px - 5.5 / zoom, py - 5.5 / zoom, plateW + 11 / zoom, plateH + 11 / zoom);
+      }
+      ctx.stroke();
+
+      // Plate fill + crisp border
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(12, 16, 20, 0.92)";
+      ctx.strokeStyle = "#a8f0ff";
+      ctx.lineWidth = 1.8 / zoom;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(px, py, plateW, plateH, 3 / zoom);
+      } else {
+        ctx.rect(px, py, plateW, plateH);
+      }
+      ctx.fill();
+      ctx.stroke();
+
+      // Glyph: ring (even-odd punches hole) or solid disc (nonzero keeps fill)
+      const gx = px + 8 / zoom;
+      const gy = py + plateH / 2;
+      const r = 6.5 / zoom;
+      ctx.strokeStyle = "#3fc6ff";
+      ctx.fillStyle = "#3fc6ff";
+      ctx.lineWidth = 1.6 / zoom;
+      if (ghost.fillRule === "evenodd") {
+        // Outer ring
+        ctx.beginPath();
+        ctx.arc(gx + r, gy, r, 0, Math.PI * 2);
+        ctx.stroke();
+        // Inner hole
+        ctx.beginPath();
+        ctx.arc(gx + r, gy, r * 0.42, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        // Solid disc
+        ctx.beginPath();
+        ctx.arc(gx + r, gy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#a8f0ff";
+        ctx.lineWidth = 1.2 / zoom;
+        ctx.stroke();
+      }
+
+      // Label text
+      ctx.fillStyle = "#e8fbff";
+      ctx.font = `${Math.max(11, 14 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(ruleLabel, gx + glyphW + 2 / zoom, py + plateH / 2);
+      ctx.restore();
+    }
   }
   ctx.restore();
 }
@@ -4161,8 +4333,10 @@ function drawRadiusScrubChips(
     ctx.strokeStyle = "rgba(63, 198, 255, 0.85)";
     ctx.lineWidth = 1.5 / zoom;
     ctx.strokeRect(x, y, w, h);
-    // Live radius chip near top-right
-    const label = `Radius ${Math.round(n.radius)}`;
+
+    // Small chip near top-right
+    const r = Math.round(n.radius);
+    const label = `Radius ${r}`;
     ctx.font = `${Math.max(9, 11 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
@@ -4171,6 +4345,77 @@ function drawRadiusScrubChips(
     const cx = x + w - chipW;
     const cy = y - 2 / zoom;
     drawPhosphorValueChip(ctx, label, cx, cy, zoom);
+
+    // Larger on-canvas radius live preview plate near bottom-right:
+    // rounded-corner glyph + readout.
+    const plateLabel = `${r}`;
+    ctx.font = `${Math.max(11, 14 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+    const ptw = ctx.measureText(plateLabel).width;
+    const glyph = 12 / zoom;
+    const plateW = ptw + glyph + 18 / zoom;
+    const plateH = 22 / zoom;
+    const px = n.x + n.w + 6 / zoom;
+    const py = n.y + n.h - plateH / 2;
+
+    ctx.save();
+    // Dual-glow rings
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 4.2 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 3 / zoom, py - 3 / zoom, plateW + 6 / zoom, plateH + 6 / zoom, 4 / zoom);
+    } else {
+      ctx.rect(px - 3 / zoom, py - 3 / zoom, plateW + 6 / zoom, plateH + 6 / zoom);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 0.22;
+    ctx.lineWidth = 7 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 5.5 / zoom, py - 5.5 / zoom, plateW + 11 / zoom, plateH + 11 / zoom, 5 / zoom);
+    } else {
+      ctx.rect(px - 5.5 / zoom, py - 5.5 / zoom, plateW + 11 / zoom, plateH + 11 / zoom);
+    }
+    ctx.stroke();
+
+    // Plate fill
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(10, 14, 16, 0.92)";
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px, py, plateW, plateH, 3 / zoom);
+    } else {
+      ctx.rect(px, py, plateW, plateH);
+    }
+    ctx.fill();
+
+    // Crisp phosphor border
+    ctx.strokeStyle = "#a8f0ff";
+    ctx.lineWidth = 1.4 / zoom;
+    ctx.stroke();
+
+    // Rounded-corner glyph
+    const gx = px + 5 / zoom;
+    const gy = py + (plateH - glyph) / 2;
+    const rr = Math.max(1 / zoom, Math.min(glyph / 2, r * 0.15 / zoom));
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.lineWidth = 1.3 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(gx, gy, glyph, glyph, rr);
+    } else {
+      ctx.rect(gx, gy, glyph, glyph);
+    }
+    ctx.stroke();
+
+    // Radius text
+    ctx.fillStyle = "#e8f7ff";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(plateLabel, gx + glyph + 3 / zoom, py + plateH / 2);
+
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -4579,16 +4824,113 @@ function drawStrokeWidthScrubChips(
   vp: Viewport,
   dpr: number,
 ) {
-  drawLiveScrubChips(
-    ctx,
-    nodes,
-    scrubId,
-    selection,
-    vp,
-    dpr,
-    (n) => "strokeWidth" in n && typeof (n as { strokeWidth?: number }).strokeWidth === "number",
-    (n) => `Width ${Math.round(((n as { strokeWidth?: number }).strokeWidth) ?? 0)}`,
-  );
+  if (!scrubId) return;
+  const multi = selection.length > 1 && selection.includes(scrubId);
+  const targets = multi
+    ? nodes.filter((n) => selection.includes(n.id) && n.visible && "strokeWidth" in n)
+    : nodes.filter((n) => n.id === scrubId && n.visible && "strokeWidth" in n);
+  if (!targets.length) return;
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.translate(vp.x, vp.y);
+  ctx.scale(vp.zoom, vp.zoom);
+  const zoom = vp.zoom;
+  for (const n of targets) {
+    const pad = 4 / zoom;
+    const x = n.x - pad;
+    const y = n.y - pad;
+    const w = n.w + pad * 2;
+    const h = n.h + pad * 2;
+    // Transient phosphor edge
+    ctx.strokeStyle = "rgba(63, 198, 255, 0.35)";
+    ctx.lineWidth = 6 / zoom;
+    ctx.strokeRect(x, y, w, h);
+    ctx.strokeStyle = "rgba(63, 198, 255, 0.85)";
+    ctx.lineWidth = 1.5 / zoom;
+    ctx.strokeRect(x, y, w, h);
+
+    // Small chip near top-right
+    const sw = Math.round((n as { strokeWidth?: number }).strokeWidth ?? 0);
+    const label = `Width ${sw}`;
+    ctx.font = `${Math.max(9, 11 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    const tw = ctx.measureText(label).width;
+    const chipW = tw + 8 / zoom;
+    const cx = x + w - chipW;
+    const cy = y - 2 / zoom;
+    drawPhosphorValueChip(ctx, label, cx, cy, zoom);
+
+    // Larger on-canvas stroke-width live preview plate near bottom-right:
+    // thick line glyph scaled to current width + readout.
+    const plateLabel = `${sw}`;
+    ctx.font = `${Math.max(11, 14 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+    const ptw = ctx.measureText(plateLabel).width;
+    const glyphW = 18 / zoom;
+    const plateW = ptw + glyphW + 20 / zoom;
+    const plateH = 22 / zoom;
+    const px = n.x + n.w + 6 / zoom;
+    const py = n.y + n.h - plateH / 2;
+
+    ctx.save();
+    // Dual-glow rings
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 4.2 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 3 / zoom, py - 3 / zoom, plateW + 6 / zoom, plateH + 6 / zoom, 4 / zoom);
+    } else {
+      ctx.rect(px - 3 / zoom, py - 3 / zoom, plateW + 6 / zoom, plateH + 6 / zoom);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 0.22;
+    ctx.lineWidth = 7 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 5.5 / zoom, py - 5.5 / zoom, plateW + 11 / zoom, plateH + 11 / zoom, 5 / zoom);
+    } else {
+      ctx.rect(px - 5.5 / zoom, py - 5.5 / zoom, plateW + 11 / zoom, plateH + 11 / zoom);
+    }
+    ctx.stroke();
+
+    // Plate fill
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(10, 14, 16, 0.92)";
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px, py, plateW, plateH, 3 / zoom);
+    } else {
+      ctx.rect(px, py, plateW, plateH);
+    }
+    ctx.fill();
+
+    // Crisp phosphor border
+    ctx.strokeStyle = "#a8f0ff";
+    ctx.lineWidth = 1.4 / zoom;
+    ctx.stroke();
+
+    // Thick line glyph representing stroke width
+    const gx = px + 6 / zoom;
+    const gy = py + plateH / 2;
+    const lineH = Math.max(1.2 / zoom, Math.min(8 / zoom, sw * 0.35 / zoom));
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.lineWidth = lineH;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.lineTo(gx + glyphW - 4 / zoom, gy);
+    ctx.stroke();
+
+    // Width text
+    ctx.fillStyle = "#e8f7ff";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(plateLabel, gx + glyphW + 2 / zoom, gy);
+
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 function drawStrokeDashScrubChips(
@@ -4599,16 +4941,116 @@ function drawStrokeDashScrubChips(
   vp: Viewport,
   dpr: number,
 ) {
-  drawLiveScrubChips(
-    ctx,
-    nodes,
-    scrubId,
-    selection,
-    vp,
-    dpr,
-    (n) => "strokeDash" in n,
-    (n) => `Dash ${Math.round(((n as { strokeDash?: number }).strokeDash) ?? 0)}`,
-  );
+  if (!scrubId) return;
+  const multi = selection.length > 1 && selection.includes(scrubId);
+  const targets = multi
+    ? nodes.filter((n) => selection.includes(n.id) && n.visible && "strokeDash" in n)
+    : nodes.filter((n) => n.id === scrubId && n.visible && "strokeDash" in n);
+  if (!targets.length) return;
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.translate(vp.x, vp.y);
+  ctx.scale(vp.zoom, vp.zoom);
+  const zoom = vp.zoom;
+  for (const n of targets) {
+    const pad = 4 / zoom;
+    const x = n.x - pad;
+    const y = n.y - pad;
+    const w = n.w + pad * 2;
+    const h = n.h + pad * 2;
+    // Transient phosphor edge
+    ctx.strokeStyle = "rgba(63, 198, 255, 0.35)";
+    ctx.lineWidth = 6 / zoom;
+    ctx.strokeRect(x, y, w, h);
+    ctx.strokeStyle = "rgba(63, 198, 255, 0.85)";
+    ctx.lineWidth = 1.5 / zoom;
+    ctx.strokeRect(x, y, w, h);
+
+    // Small chip near top-right
+    const dash = Math.round((n as { strokeDash?: number }).strokeDash ?? 0);
+    const label = `Dash ${dash}`;
+    ctx.font = `${Math.max(9, 11 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    const tw = ctx.measureText(label).width;
+    const chipW = tw + 8 / zoom;
+    const cx = x + w - chipW;
+    const cy = y - 2 / zoom;
+    drawPhosphorValueChip(ctx, label, cx, cy, zoom);
+
+    // Larger on-canvas dash live preview plate near bottom-right:
+    // dashed-line glyph whose dash length scales with the value + readout.
+    const plateLabel = `${dash}`;
+    ctx.font = `${Math.max(11, 14 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+    const ptw = ctx.measureText(plateLabel).width;
+    const glyphW = 22 / zoom;
+    const plateW = ptw + glyphW + 20 / zoom;
+    const plateH = 22 / zoom;
+    const px = n.x + n.w + 6 / zoom;
+    const py = n.y + n.h - plateH / 2;
+
+    ctx.save();
+    // Dual-glow rings
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 4.2 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 3 / zoom, py - 3 / zoom, plateW + 6 / zoom, plateH + 6 / zoom, 4 / zoom);
+    } else {
+      ctx.rect(px - 3 / zoom, py - 3 / zoom, plateW + 6 / zoom, plateH + 6 / zoom);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 0.22;
+    ctx.lineWidth = 7 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 5.5 / zoom, py - 5.5 / zoom, plateW + 11 / zoom, plateH + 11 / zoom, 5 / zoom);
+    } else {
+      ctx.rect(px - 5.5 / zoom, py - 5.5 / zoom, plateW + 11 / zoom, plateH + 11 / zoom);
+    }
+    ctx.stroke();
+
+    // Plate fill
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(10, 14, 16, 0.92)";
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px, py, plateW, plateH, 3 / zoom);
+    } else {
+      ctx.rect(px, py, plateW, plateH);
+    }
+    ctx.fill();
+
+    // Crisp phosphor border
+    ctx.strokeStyle = "#a8f0ff";
+    ctx.lineWidth = 1.4 / zoom;
+    ctx.stroke();
+
+    // Dashed line glyph — dash length scales with value (clamped)
+    const gx = px + 6 / zoom;
+    const gy = py + plateH / 2;
+    const dashLen = Math.max(1.5 / zoom, Math.min(8 / zoom, (dash || 1) * 0.25 / zoom));
+    const gapLen = Math.max(1.2 / zoom, dashLen * 0.7);
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.lineWidth = 1.8 / zoom;
+    ctx.lineCap = "round";
+    ctx.setLineDash([dashLen, gapLen]);
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.lineTo(gx + glyphW - 4 / zoom, gy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Dash text
+    ctx.fillStyle = "#e8f7ff";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(plateLabel, gx + glyphW + 2 / zoom, gy);
+
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 function drawStrokeDashOffsetScrubChips(
@@ -4619,16 +5061,127 @@ function drawStrokeDashOffsetScrubChips(
   vp: Viewport,
   dpr: number,
 ) {
-  drawLiveScrubChips(
-    ctx,
-    nodes,
-    scrubId,
-    selection,
-    vp,
-    dpr,
-    (n) => "strokeDashOffset" in n,
-    (n) => `Offset ${Math.round(((n as { strokeDashOffset?: number }).strokeDashOffset) ?? 0)}`,
-  );
+  if (!scrubId) return;
+  const multi = selection.length > 1 && selection.includes(scrubId);
+  const targets = multi
+    ? nodes.filter((n) => selection.includes(n.id) && n.visible && "strokeDashOffset" in n)
+    : nodes.filter((n) => n.id === scrubId && n.visible && "strokeDashOffset" in n);
+  if (!targets.length) return;
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.translate(vp.x, vp.y);
+  ctx.scale(vp.zoom, vp.zoom);
+  const zoom = vp.zoom;
+  for (const n of targets) {
+    const pad = 4 / zoom;
+    const x = n.x - pad;
+    const y = n.y - pad;
+    const w = n.w + pad * 2;
+    const h = n.h + pad * 2;
+    // Transient phosphor edge
+    ctx.strokeStyle = "rgba(63, 198, 255, 0.35)";
+    ctx.lineWidth = 6 / zoom;
+    ctx.strokeRect(x, y, w, h);
+    ctx.strokeStyle = "rgba(63, 198, 255, 0.85)";
+    ctx.lineWidth = 1.5 / zoom;
+    ctx.strokeRect(x, y, w, h);
+
+    // Small chip near top-right
+    const off = Math.round((n as { strokeDashOffset?: number }).strokeDashOffset ?? 0);
+    const label = `Offset ${off}`;
+    ctx.font = `${Math.max(9, 11 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    const tw = ctx.measureText(label).width;
+    const chipW = tw + 8 / zoom;
+    const cx = x + w - chipW;
+    const cy = y - 2 / zoom;
+    drawPhosphorValueChip(ctx, label, cx, cy, zoom);
+
+    // Larger on-canvas dash-offset live preview plate near bottom-right:
+    // dashed line with phase tick + readout.
+    const plateLabel = `${off}`;
+    ctx.font = `${Math.max(11, 14 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+    const ptw = ctx.measureText(plateLabel).width;
+    const glyphW = 22 / zoom;
+    const plateW = ptw + glyphW + 20 / zoom;
+    const plateH = 22 / zoom;
+    const px = n.x + n.w + 6 / zoom;
+    const py = n.y + n.h - plateH / 2;
+
+    ctx.save();
+    // Dual-glow rings
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 4.2 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 3 / zoom, py - 3 / zoom, plateW + 6 / zoom, plateH + 6 / zoom, 4 / zoom);
+    } else {
+      ctx.rect(px - 3 / zoom, py - 3 / zoom, plateW + 6 / zoom, plateH + 6 / zoom);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 0.22;
+    ctx.lineWidth = 7 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 5.5 / zoom, py - 5.5 / zoom, plateW + 11 / zoom, plateH + 11 / zoom, 5 / zoom);
+    } else {
+      ctx.rect(px - 5.5 / zoom, py - 5.5 / zoom, plateW + 11 / zoom, plateH + 11 / zoom);
+    }
+    ctx.stroke();
+
+    // Plate fill
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(10, 14, 16, 0.92)";
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px, py, plateW, plateH, 3 / zoom);
+    } else {
+      ctx.rect(px, py, plateW, plateH);
+    }
+    ctx.fill();
+
+    // Crisp phosphor border
+    ctx.strokeStyle = "#a8f0ff";
+    ctx.lineWidth = 1.4 / zoom;
+    ctx.stroke();
+
+    // Dashed line with phase tick
+    const gx = px + 6 / zoom;
+    const gy = py + plateH / 2;
+    const dashLen = 3.2 / zoom;
+    const gapLen = 2.4 / zoom;
+    const phase = (Math.abs(off) % 12) / zoom;
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.lineWidth = 1.8 / zoom;
+    ctx.lineCap = "round";
+    ctx.setLineDash([dashLen, gapLen]);
+    ctx.lineDashOffset = phase;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.lineTo(gx + glyphW - 4 / zoom, gy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineDashOffset = 0;
+
+    // Small phase tick
+    ctx.strokeStyle = "#a8f0ff";
+    ctx.lineWidth = 1.2 / zoom;
+    ctx.beginPath();
+    ctx.moveTo(gx + phase, gy - 4 / zoom);
+    ctx.lineTo(gx + phase, gy + 4 / zoom);
+    ctx.stroke();
+
+    // Offset text
+    ctx.fillStyle = "#e8f7ff";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(plateLabel, gx + glyphW + 2 / zoom, gy);
+
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 function drawMiterLimitScrubChips(
@@ -4639,16 +5192,115 @@ function drawMiterLimitScrubChips(
   vp: Viewport,
   dpr: number,
 ) {
-  drawLiveScrubChips(
-    ctx,
-    nodes,
-    scrubId,
-    selection,
-    vp,
-    dpr,
-    (n) => "miterLimit" in n,
-    (n) => `Miter ${Math.round(((n as { miterLimit?: number }).miterLimit) ?? 4)}`,
-  );
+  if (!scrubId) return;
+  const multi = selection.length > 1 && selection.includes(scrubId);
+  const targets = multi
+    ? nodes.filter((n) => selection.includes(n.id) && n.visible && "miterLimit" in n)
+    : nodes.filter((n) => n.id === scrubId && n.visible && "miterLimit" in n);
+  if (!targets.length) return;
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.translate(vp.x, vp.y);
+  ctx.scale(vp.zoom, vp.zoom);
+  const zoom = vp.zoom;
+  for (const n of targets) {
+    const pad = 4 / zoom;
+    const x = n.x - pad;
+    const y = n.y - pad;
+    const w = n.w + pad * 2;
+    const h = n.h + pad * 2;
+    // Transient phosphor edge
+    ctx.strokeStyle = "rgba(63, 198, 255, 0.35)";
+    ctx.lineWidth = 6 / zoom;
+    ctx.strokeRect(x, y, w, h);
+    ctx.strokeStyle = "rgba(63, 198, 255, 0.85)";
+    ctx.lineWidth = 1.5 / zoom;
+    ctx.strokeRect(x, y, w, h);
+
+    // Small chip near top-right
+    const mit = Math.round((n as { miterLimit?: number }).miterLimit ?? 4);
+    const label = `Miter ${mit}`;
+    ctx.font = `${Math.max(9, 11 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    const tw = ctx.measureText(label).width;
+    const chipW = tw + 8 / zoom;
+    const cx = x + w - chipW;
+    const cy = y - 2 / zoom;
+    drawPhosphorValueChip(ctx, label, cx, cy, zoom);
+
+    // Denser on-canvas miter-limit live preview plate near bottom-right:
+    // compact sharp corner glyph + readout.
+    const plateLabel = `${mit}`;
+    ctx.font = `${Math.max(8, 10 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+    const ptw = ctx.measureText(plateLabel).width;
+    const glyphW = 12 / zoom;
+    const plateW = ptw + glyphW + 14 / zoom;
+    const plateH = 16 / zoom;
+    const px = n.x + n.w + 4 / zoom;
+    const py = n.y + n.h - plateH / 2;
+
+    ctx.save();
+    // Dual-glow rings (tighter)
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 3.2 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 2 / zoom, py - 2 / zoom, plateW + 4 / zoom, plateH + 4 / zoom, 3 / zoom);
+    } else {
+      ctx.rect(px - 2 / zoom, py - 2 / zoom, plateW + 4 / zoom, plateH + 4 / zoom);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 0.18;
+    ctx.lineWidth = 5.5 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 4 / zoom, py - 4 / zoom, plateW + 8 / zoom, plateH + 8 / zoom, 4 / zoom);
+    } else {
+      ctx.rect(px - 4 / zoom, py - 4 / zoom, plateW + 8 / zoom, plateH + 8 / zoom);
+    }
+    ctx.stroke();
+
+    // Plate fill
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(10, 14, 16, 0.92)";
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px, py, plateW, plateH, 2.5 / zoom);
+    } else {
+      ctx.rect(px, py, plateW, plateH);
+    }
+    ctx.fill();
+
+    // Crisp phosphor border
+    ctx.strokeStyle = "#a8f0ff";
+    ctx.lineWidth = 1.2 / zoom;
+    ctx.stroke();
+
+    // Compact miter corner glyph
+    const gx = px + 4 / zoom;
+    const gy = py + plateH / 2;
+    const arm = 5.5 / zoom;
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.lineWidth = 1.5 / zoom;
+    ctx.lineJoin = "miter";
+    ctx.miterLimit = Math.max(1, Math.min(20, mit));
+    ctx.beginPath();
+    ctx.moveTo(gx, gy - arm * 0.55);
+    ctx.lineTo(gx + arm * 0.45, gy);
+    ctx.lineTo(gx, gy + arm * 0.55);
+    ctx.stroke();
+
+    // Miter text
+    ctx.fillStyle = "#e8f7ff";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(plateLabel, gx + glyphW + 1.5 / zoom, gy);
+
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 function gradientAngleHandle(n: DesignNode, zoom: number) {
@@ -5543,16 +6195,119 @@ function drawSidesScrubChips(
   vp: Viewport,
   dpr: number,
 ) {
-  drawLiveScrubChips(
-    ctx,
-    nodes,
-    scrubId,
-    selection,
-    vp,
-    dpr,
-    (n) => "sides" in n && typeof (n as { sides?: number }).sides === "number",
-    (n) => `Sides ${Math.round(((n as { sides?: number }).sides) ?? 5)}`,
-  );
+  if (!scrubId) return;
+  const multi = selection.length > 1 && selection.includes(scrubId);
+  const targets = multi
+    ? nodes.filter((n) => selection.includes(n.id) && n.visible && "sides" in n && typeof (n as { sides?: number }).sides === "number")
+    : nodes.filter((n) => n.id === scrubId && n.visible && "sides" in n && typeof (n as { sides?: number }).sides === "number");
+  if (!targets.length) return;
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.translate(vp.x, vp.y);
+  ctx.scale(vp.zoom, vp.zoom);
+  const zoom = vp.zoom;
+  for (const n of targets) {
+    const pad = 4 / zoom;
+    const x = n.x - pad;
+    const y = n.y - pad;
+    const w = n.w + pad * 2;
+    const h = n.h + pad * 2;
+    // Transient phosphor edge
+    ctx.strokeStyle = "rgba(63, 198, 255, 0.35)";
+    ctx.lineWidth = 6 / zoom;
+    ctx.strokeRect(x, y, w, h);
+    ctx.strokeStyle = "rgba(63, 198, 255, 0.85)";
+    ctx.lineWidth = 1.5 / zoom;
+    ctx.strokeRect(x, y, w, h);
+
+    // Small chip near top-right
+    const sides = Math.round(((n as { sides?: number }).sides) ?? 5);
+    const label = `Sides ${sides}`;
+    ctx.font = `${Math.max(9, 11 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    const tw = ctx.measureText(label).width;
+    const chipW = tw + 8 / zoom;
+    const cx = x + w - chipW;
+    const cy = y - 2 / zoom;
+    drawPhosphorValueChip(ctx, label, cx, cy, zoom);
+
+    // Denser on-canvas sides live preview plate near bottom-right:
+    // compact polygon glyph + readout.
+    const plateLabel = `${sides}`;
+    ctx.font = `${Math.max(8, 10 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+    const ptw = ctx.measureText(plateLabel).width;
+    const glyphW = 12 / zoom;
+    const plateW = ptw + glyphW + 14 / zoom;
+    const plateH = 16 / zoom;
+    const px = n.x + n.w + 4 / zoom;
+    const py = n.y + n.h - plateH / 2;
+
+    ctx.save();
+    // Dual-glow rings (tighter)
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 3.2 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 2 / zoom, py - 2 / zoom, plateW + 4 / zoom, plateH + 4 / zoom, 3 / zoom);
+    } else {
+      ctx.rect(px - 2 / zoom, py - 2 / zoom, plateW + 4 / zoom, plateH + 4 / zoom);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 0.18;
+    ctx.lineWidth = 5.5 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 4 / zoom, py - 4 / zoom, plateW + 8 / zoom, plateH + 8 / zoom, 4 / zoom);
+    } else {
+      ctx.rect(px - 4 / zoom, py - 4 / zoom, plateW + 8 / zoom, plateH + 8 / zoom);
+    }
+    ctx.stroke();
+
+    // Plate fill
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(10, 14, 16, 0.92)";
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px, py, plateW, plateH, 2.5 / zoom);
+    } else {
+      ctx.rect(px, py, plateW, plateH);
+    }
+    ctx.fill();
+
+    // Crisp phosphor border
+    ctx.strokeStyle = "#a8f0ff";
+    ctx.lineWidth = 1.2 / zoom;
+    ctx.stroke();
+
+    // Compact polygon glyph (hex-ish for sides)
+    const gx = px + 4 / zoom;
+    const gy = py + plateH / 2;
+    const r = 5 / zoom;
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.lineWidth = 1.4 / zoom;
+    ctx.beginPath();
+    const sidesToDraw = Math.min(8, Math.max(3, sides));
+    for (let i = 0; i < sidesToDraw; i++) {
+      const a = (i / sidesToDraw) * Math.PI * 2 - Math.PI / 2;
+      const pxg = gx + r * Math.cos(a);
+      const pyg = gy + r * Math.sin(a);
+      if (i === 0) ctx.moveTo(pxg, pyg);
+      else ctx.lineTo(pxg, pyg);
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    // Sides text
+    ctx.fillStyle = "#e8f7ff";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(plateLabel, gx + glyphW + 1.5 / zoom, gy);
+
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 function drawHeadScaleScrubChips(
@@ -5563,19 +6318,115 @@ function drawHeadScaleScrubChips(
   vp: Viewport,
   dpr: number,
 ) {
-  drawLiveScrubChips(
-    ctx,
-    nodes,
-    scrubId,
-    selection,
-    vp,
-    dpr,
-    (n) => "headScale" in n && typeof (n as { headScale?: number }).headScale === "number",
-    (n) => {
-      const h = ((n as { headScale?: number }).headScale) ?? 1;
-      return `Head ${Math.round(h * 100)}%`;
-    },
-  );
+  if (!scrubId) return;
+  const multi = selection.length > 1 && selection.includes(scrubId);
+  const targets = multi
+    ? nodes.filter((n) => selection.includes(n.id) && n.visible && "headScale" in n && typeof (n as { headScale?: number }).headScale === "number")
+    : nodes.filter((n) => n.id === scrubId && n.visible && "headScale" in n && typeof (n as { headScale?: number }).headScale === "number");
+  if (!targets.length) return;
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.translate(vp.x, vp.y);
+  ctx.scale(vp.zoom, vp.zoom);
+  const zoom = vp.zoom;
+  for (const n of targets) {
+    const pad = 4 / zoom;
+    const x = n.x - pad;
+    const y = n.y - pad;
+    const w = n.w + pad * 2;
+    const h = n.h + pad * 2;
+    // Transient phosphor edge
+    ctx.strokeStyle = "rgba(63, 198, 255, 0.35)";
+    ctx.lineWidth = 6 / zoom;
+    ctx.strokeRect(x, y, w, h);
+    ctx.strokeStyle = "rgba(63, 198, 255, 0.85)";
+    ctx.lineWidth = 1.5 / zoom;
+    ctx.strokeRect(x, y, w, h);
+
+    // Small chip near top-right
+    const hScale = ((n as { headScale?: number }).headScale) ?? 1;
+    const label = `Head ${Math.round(hScale * 100)}%`;
+    ctx.font = `${Math.max(9, 11 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    const tw = ctx.measureText(label).width;
+    const chipW = tw + 8 / zoom;
+    const cx = x + w - chipW;
+    const cy = y - 2 / zoom;
+    drawPhosphorValueChip(ctx, label, cx, cy, zoom);
+
+    // Denser on-canvas head-scale live preview plate near bottom-right:
+    // compact arrow-head glyph + percent readout.
+    const plateLabel = `${Math.round(hScale * 100)}%`;
+    ctx.font = `${Math.max(8, 10 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+    const ptw = ctx.measureText(plateLabel).width;
+    const glyphW = 12 / zoom;
+    const plateW = ptw + glyphW + 14 / zoom;
+    const plateH = 16 / zoom;
+    const px = n.x + n.w + 4 / zoom;
+    const py = n.y + n.h - plateH / 2;
+
+    ctx.save();
+    // Dual-glow rings (tighter)
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 3.2 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 2 / zoom, py - 2 / zoom, plateW + 4 / zoom, plateH + 4 / zoom, 3 / zoom);
+    } else {
+      ctx.rect(px - 2 / zoom, py - 2 / zoom, plateW + 4 / zoom, plateH + 4 / zoom);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 0.18;
+    ctx.lineWidth = 5.5 / zoom;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px - 4 / zoom, py - 4 / zoom, plateW + 8 / zoom, plateH + 8 / zoom, 4 / zoom);
+    } else {
+      ctx.rect(px - 4 / zoom, py - 4 / zoom, plateW + 8 / zoom, plateH + 8 / zoom);
+    }
+    ctx.stroke();
+
+    // Plate fill
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(10, 14, 16, 0.92)";
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(px, py, plateW, plateH, 2.5 / zoom);
+    } else {
+      ctx.rect(px, py, plateW, plateH);
+    }
+    ctx.fill();
+
+    // Crisp phosphor border
+    ctx.strokeStyle = "#a8f0ff";
+    ctx.lineWidth = 1.2 / zoom;
+    ctx.stroke();
+
+    // Compact arrow-head glyph
+    const gx = px + 4 / zoom;
+    const gy = py + plateH / 2;
+    const arm = 5 / zoom;
+    ctx.strokeStyle = "#3fc6ff";
+    ctx.fillStyle = "#3fc6ff";
+    ctx.lineWidth = 1.3 / zoom;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy - arm * 0.7);
+    ctx.lineTo(gx + arm * 0.9, gy);
+    ctx.lineTo(gx, gy + arm * 0.7);
+    ctx.closePath();
+    ctx.fill();
+
+    // Head scale text
+    ctx.fillStyle = "#e8f7ff";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(plateLabel, gx + glyphW + 1.5 / zoom, gy);
+
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 
