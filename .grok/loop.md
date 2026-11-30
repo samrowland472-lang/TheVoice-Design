@@ -1,4 +1,10 @@
 ## Done
+- 2026-11-30T02:10Z — Denser mixed geometry primary rows for rotation and radius: Rotate and Radius ranges now h-1 / gap-1 with w-10 text-[8px] NumFields, matching the sides/head and stroke density. Complements existing denser on-canvas rotation/radius live plates (compact needle and corner glyphs + readouts). Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-11-30T00:05Z — Denser mixed geometry primary rows for sides and arrow head: Sides and Head ranges now h-1 / gap-1 with w-10 text-[8px] NumFields, matching the stroke width/dash/offset density. Complements existing denser on-canvas sides/head-scale live plates (compact polygon/arrow glyphs + readouts). Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-11-29T22:07Z — Denser on-canvas stroke width/dash/offset live plates: compact phosphor-bordered plates (16px height, 10px font, tighter dual-glow) near the bottom-right of each selected outline while scrubbing Width, Dash, or Offset. Small thick-line / dashed-line / phase-tick glyphs + numeric readouts. Mixed primary rows densified (h-1 ranges, gap-1, w-10 text-[8px] NumFields) for stroke width/dash/offset and opacity. Complements prior filter/fill-rule/path density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
 - 2026-11-29T21:06Z — Mixed selection primary control density pass (gradient type toggles, etc.): Linear/Radial buttons now h-5 / text-[7px] / gap-0.5; apply-key and make-solid buttons densified to match; dimension rows (angle/len/offset/centre/focal/inner) use h-1 ranges, text-[8px] labels/spans, w-10 text-[8px] NumFields, tighter gaps. MixedHexField densified to h-6 w-8. Complements prior secondary densification. Typecheck, build, smoke clean (hub content visible, canvas present).
 
 - 2026-11-29T11:10Z — Denser on-canvas path-point align live plates: compact phosphor-bordered plates (16px height, 10px font, tighter dual-glow) near the bottom-right of the selected path node while hovering Align / Dist buttons in the path inspector. Small align glyph (bars for L/C/R/T/M/B, dots for Dist) + edge name readout (Left, Center, Dist H, etc.). Inspector path-point align/distribute buttons densified to h-5 / text-[7px] / gap-0.5 to match prior mixed density. Typecheck, build, smoke clean (hub content visible, canvas present).
@@ -62,8 +68,9 @@
 - 2026-11-25T05:09Z — On-canvas linear gradient length / offset handle.
 
 ## Next recommended
-- Denser on-canvas plates for remaining path or filter hover properties
-- Further mixed primary density (stroke width/opacity primary rows if still sparse)
+- Further single-node primary density for stroke/opacity if sparse
+- Denser filter secondary controls if still large
+- Polish remaining on-canvas plates for consistency
 ## Backlog
 24. Reorder gradient stops by dragging past each other (done this pass)
 23. Inspector fields for linear length and offset (done)
