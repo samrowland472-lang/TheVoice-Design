@@ -116,7 +116,7 @@ export function Inspector() {
       data-inspector-rail={rail ? "1" : "0"}
     >
       <div className="flex items-center justify-between border-b border-border px-3 py-2">
-        <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint uppercase">
+        <span className="font-mono text-[8px] tracking-[0.18em] text-ink-faint uppercase">
           {selectedNodes.length === 0 ? "Artboard" : selectedNodes.length === 1 ? node!.kind : `${selectedNodes.length} layers`}
         </span>
         <button
@@ -131,7 +131,7 @@ export function Inspector() {
       </div>
 
       {rail ? (
-        <div className="px-3 py-2 text-[11px] text-ink-dim">
+        <div className="px-3 py-2 text-[8px] text-ink-dim">
           Inspector collapsed. Equal-gap size lives on the canvas tick.
         </div>
       ) : (
@@ -142,14 +142,14 @@ export function Inspector() {
               <div className="flex gap-1" data-align-target={target} data-align-target-chip={target}>
                 <button
                   type="button"
-                  className={cn("h-7 flex-1 rounded-[8px] border text-[11px]", target === "key" ? "border-phosphor bg-phosphor/10 text-phosphor" : "border-border text-ink-dim")}
+                  className={cn("h-5 flex-1 rounded-[6px] border text-[7px] gap-0.5", target === "key" ? "border-phosphor bg-phosphor/10 text-phosphor" : "border-border text-ink-dim")}
                   onClick={() => setAlignTarget("key")}
                 >
                   Align to key
                 </button>
                 <button
                   type="button"
-                  className={cn("h-7 flex-1 rounded-[8px] border text-[11px]", target === "board" ? "border-phosphor bg-phosphor/10 text-phosphor" : "border-border text-ink-dim")}
+                  className={cn("h-5 flex-1 rounded-[6px] border text-[7px] gap-0.5", target === "board" ? "border-phosphor bg-phosphor/10 text-phosphor" : "border-border text-ink-dim")}
                   onClick={() => setAlignTarget("board")}
                 >
                   Align to board
@@ -164,7 +164,7 @@ export function Inspector() {
                     data-align-edge={edge}
                     data-align-board={target === "board" ? edge : undefined}
                     className={cn(
-                      "h-7 rounded-[8px] border text-[10px]",
+                      "h-5 rounded-[6px] border text-[7px]",
                       live?.edge === edge && live.target === target
                         ? "border-phosphor bg-phosphor/15 text-phosphor"
                         : "border-border text-ink-dim hover:text-ink",
@@ -178,7 +178,7 @@ export function Inspector() {
               </div>
               {target === "key" && <span className="sr-only">Key</span>}
               {live && (
-                <div className="flex flex-col gap-1 text-[10px] text-ink-dim">
+                <div className="flex flex-col gap-0.5 text-[8px] text-ink-dim">
                   <div data-align-key-name={live.keyName}>{live.keyName}</div>
                   {/* Same chip as the layers row */}
                   <div
@@ -189,7 +189,7 @@ export function Inspector() {
                   >
                     {alignEdgeChipLabel(live)}
                   </div>
-                  <button type="button" className="h-7 rounded-[8px] bg-phosphor text-phosphor-ink" onClick={() => commitAlignPreview()}>
+                  <button type="button" className="h-5 rounded-[6px] bg-phosphor text-phosphor-ink text-[7px]" onClick={() => commitAlignPreview()}>
                     Commit left
                   </button>
                 </div>
@@ -199,7 +199,7 @@ export function Inspector() {
                   data-align-commit-line
                   data-align-commit-pill={echo.fadePill ?? ""}
                   data-align-commit-chip={echo.chipLabel}
-                  className="text-[10px] text-ink-dim"
+                  className="text-[8px] text-ink-dim"
                 >
                   {solidLead}
                   {echo.fadePill ? ` · ${commitLine}` : ""}
@@ -218,7 +218,7 @@ export function Inspector() {
                     type="button"
                     data-distribute={axis}
                     className={cn(
-                      "h-7 flex-1 rounded-[8px] border text-[11px]",
+                      "h-5 flex-1 rounded-[6px] border text-[7px]",
                       distribute?.axis === axis ? "border-phosphor bg-phosphor/10 text-phosphor" : "border-border text-ink-dim",
                     )}
                     onClick={() => armDistributePreview(axis)}
@@ -228,13 +228,13 @@ export function Inspector() {
                 ))}
               </div>
               {distribute && (
-                <div className="flex flex-col gap-1.5 text-[10px] text-ink-dim">
+                <div className="flex flex-col gap-0.5 text-[8px] text-ink-dim">
                   <div className="flex items-center gap-2">
                     <span className="w-8 shrink-0">Gap</span>
                     <NumField
                       value={distribute.gap}
                       min={0}
-                      className="field h-7 flex-1 font-mono text-[11px]"
+                      className="field h-5 flex-1 font-mono text-[8px]"
                       aria-label="distribute gap"
                       onDraft={(n) => {
                         if (n != null && Number.isFinite(n)) setLiveDistributePreview(distribute.axis, Math.max(0, n));
@@ -245,7 +245,7 @@ export function Inspector() {
                   </div>
                   <input
                     type="range"
-                    className="range-phosphor w-full"
+                    className="range-phosphor h-1 w-full"
                     min={0}
                     max={Math.max(40, Math.round(distribute.gap * 2) || 80)}
                     step={1}
@@ -256,13 +256,13 @@ export function Inspector() {
                   <div className="flex gap-1">
                     <button
                       type="button"
-                      className="h-7 flex-1 rounded-[8px] border border-border text-[10px] text-ink-dim hover:border-phosphor hover:text-ink"
+                      className="h-5 flex-1 rounded-[6px] border border-border text-[7px] text-ink-dim hover:border-phosphor hover:text-ink"
                       onClick={() => armDistributePreview(distribute.axis)}
                       title="Reset to natural even spacing"
                     >
                       Natural
                     </button>
-                    <button type="button" className="h-7 flex-1 rounded-[8px] bg-phosphor text-phosphor-ink" onClick={() => commitDistributePreview()}>
+                    <button type="button" className="h-5 flex-1 rounded-[6px] bg-phosphor text-phosphor-ink text-[7px]" onClick={() => commitDistributePreview()}>
                       Commit
                     </button>
                   </div>
@@ -299,15 +299,15 @@ export function Inspector() {
             <>
               <Section title="Transform">
                 <div className="grid grid-cols-2 gap-2">
-                  <Field label="X"><NumField value={node.x} onCommit={(v) => updateNodes([node.id], { x: v })} aria-label="x" /></Field>
-                  <Field label="Y"><NumField value={node.y} onCommit={(v) => updateNodes([node.id], { y: v })} aria-label="y" /></Field>
-                  <Field label="W"><NumField value={node.w} onCommit={(v) => { updateNodes([node.id], { w: Math.max(1, v) }); useDesign.getState().setSizeScrubId(null); }} onFocus={() => useDesign.getState().setSizeScrubId(node.id)} aria-label="w" /></Field>
-                  <Field label="H"><NumField value={node.h} onCommit={(v) => { updateNodes([node.id], { h: Math.max(1, v) }); useDesign.getState().setSizeScrubId(null); }} onFocus={() => useDesign.getState().setSizeScrubId(node.id)} aria-label="h" /></Field>
+                  <Field label="X"><NumField className="field w-full text-[8px] font-mono" value={node.x} onCommit={(v) => updateNodes([node.id], { x: v })} aria-label="x" /></Field>
+                  <Field label="Y"><NumField className="field w-full text-[8px] font-mono" value={node.y} onCommit={(v) => updateNodes([node.id], { y: v })} aria-label="y" /></Field>
+                  <Field label="W"><NumField className="field w-full text-[8px] font-mono" value={node.w} onCommit={(v) => { updateNodes([node.id], { w: Math.max(1, v) }); useDesign.getState().setSizeScrubId(null); }} onFocus={() => useDesign.getState().setSizeScrubId(node.id)} aria-label="w" /></Field>
+                  <Field label="H"><NumField className="field w-full text-[8px] font-mono" value={node.h} onCommit={(v) => { updateNodes([node.id], { h: Math.max(1, v) }); useDesign.getState().setSizeScrubId(null); }} onFocus={() => useDesign.getState().setSizeScrubId(node.id)} aria-label="h" /></Field>
                 </div>
                 <Field label={`Rotate ${Math.round(node.rotation)}°`}>
                   <input
                     type="range"
-                    className="range-phosphor w-full"
+                    className="range-phosphor h-1 w-full"
                     min={-180}
                     max={180}
                     value={node.rotation}
@@ -325,28 +325,38 @@ export function Inspector() {
               </Section>
 
               <Section title="Appearance">
-                <Field label="Opacity">
-                  <input
-                    type="range"
-                    className="range-phosphor h-1 w-full"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={node.opacity}
-                    data-opacity-range="inspector"
-                    onChange={(e) => setOpacity(Number(e.target.value))}
-                    onPointerDown={() => setOpacityScrubId(node.id)}
-                    onPointerUp={() => {
-                      setOpacityScrubId(null);
-                      useDesign.getState().commit();
-                    }}
-                    onPointerCancel={() => setOpacityScrubId(null)}
-                    onLostPointerCapture={() => setOpacityScrubId(null)}
-                  />
+                <Field label={`Opacity ${Math.round(node.opacity * 100)}%`}>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="range"
+                      className="range-phosphor h-1 min-w-0 flex-1"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={node.opacity}
+                      data-opacity-range="inspector"
+                      onChange={(e) => setOpacity(Number(e.target.value))}
+                      onPointerDown={() => setOpacityScrubId(node.id)}
+                      onPointerUp={() => {
+                        setOpacityScrubId(null);
+                        useDesign.getState().commit();
+                      }}
+                      onPointerCancel={() => setOpacityScrubId(null)}
+                      onLostPointerCapture={() => setOpacityScrubId(null)}
+                    />
+                    <NumField
+                      className="field w-10 text-[8px] font-mono"
+                      value={Math.round(node.opacity * 100)}
+                      min={0}
+                      max={100}
+                      aria-label="opacity percent"
+                      onCommit={(n) => setOpacity(Math.max(0, Math.min(1, n / 100)))}
+                    />
+                  </div>
                 </Field>
                 <Field label="Blend">
                   <select
-                    className="field"
+                    className="field h-5 text-[8px]"
                     value={node.blend}
                     onChange={(e) => {
                       const v = e.target.value as DesignNode["blend"];
@@ -388,7 +398,7 @@ export function Inspector() {
 
               {isGroup(node) && (
                 <Section title="Group">
-                  <p className="text-[10px] text-ink-dim">
+                  <p className="text-[8px] text-ink-dim">
                     Rotation rides the group on the board, PNG, and SVG. The nest turns as one unit against the artboard.
                     Children still wrap that nest. Each layer still keeps its own opacity. Isolates this group. Do not paint a box.
                   </p>
@@ -397,8 +407,8 @@ export function Inspector() {
 
               {(node.kind === "ellipse" || node.kind === "line" || node.kind === "rect") && (
                 <Section title="Shape">
-                  {node.kind === "ellipse" && <span className="text-[10px] text-ink-dim">Ellipse</span>}
-                  {node.kind === "line" && <span className="text-[10px] text-ink-dim">Line</span>}
+                  {node.kind === "ellipse" && <span className="text-[8px] text-ink-dim">Ellipse</span>}
+                  {node.kind === "line" && <span className="text-[8px] text-ink-dim">Line</span>}
                   {node.kind === "rect" && (
                     <Field label={`Radius ${Math.round(node.radius)}`}>
                       <input
@@ -426,29 +436,41 @@ export function Inspector() {
           {multi && (
             <>
               <Section title="Shared">
-                <Field label={mixedOpacity ? "Opacity · mixed" : `Opacity ${Math.round((selectedNodes[0]?.opacity ?? 1) * 100)}`}>
-                  <input
-                    type="range"
-                    className={cn("range-phosphor h-1 w-full", mixedOpacity && "opacity-70")}
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={mixedOpacity ? 1 : selectedNodes[0]?.opacity ?? 1}
-                    aria-label={mixedOpacity ? "opacity mixed" : "opacity"}
-                    data-opacity-range="inspector"
-                    onChange={(e) => setOpacity(Number(e.target.value))}
-                    onPointerDown={() => setOpacityScrubId(selectedNodes[0]?.id ?? null)}
-                    onPointerUp={() => {
-                      setOpacityScrubId(null);
-                      useDesign.getState().commit();
-                    }}
-                    onPointerCancel={() => setOpacityScrubId(null)}
-                    onLostPointerCapture={() => setOpacityScrubId(null)}
-                  />
+                <Field label={mixedOpacity ? "Opacity · mixed" : `Opacity ${Math.round((selectedNodes[0]?.opacity ?? 1) * 100)}%`}>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="range"
+                      className={cn("range-phosphor h-1 min-w-0 flex-1", mixedOpacity && "opacity-70")}
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={mixedOpacity ? 1 : selectedNodes[0]?.opacity ?? 1}
+                      aria-label={mixedOpacity ? "opacity mixed" : "opacity"}
+                      data-opacity-range="inspector"
+                      onChange={(e) => setOpacity(Number(e.target.value))}
+                      onPointerDown={() => setOpacityScrubId(selectedNodes[0]?.id ?? null)}
+                      onPointerUp={() => {
+                        setOpacityScrubId(null);
+                        useDesign.getState().commit();
+                      }}
+                      onPointerCancel={() => setOpacityScrubId(null)}
+                      onLostPointerCapture={() => setOpacityScrubId(null)}
+                    />
+                    {!mixedOpacity && (
+                      <NumField
+                        className="field w-10 text-[8px] font-mono"
+                        value={Math.round((selectedNodes[0]?.opacity ?? 1) * 100)}
+                        min={0}
+                        max={100}
+                        aria-label="opacity percent"
+                        onCommit={(n) => setOpacity(Math.max(0, Math.min(1, n / 100)))}
+                      />
+                    )}
+                  </div>
                 </Field>
                 <Field label={mixedBlend ? "Blend · mixed" : "Blend"}>
                   <select
-                    className="field"
+                    className="field h-5 text-[8px]"
                     value={mixedBlend ? "source-over" : selectedNodes[0]?.blend ?? "source-over"}
                     aria-label={mixedBlend ? "blend mixed" : "blend"}
                     onChange={(e) => {
@@ -516,21 +538,21 @@ function BleedFields() {
     <Section title="Print marks">
       <button
         type="button"
-        className={cn("h-7 rounded-[8px] border px-2 text-[11px]", printMarks ? "border-phosphor text-phosphor" : "border-border text-ink-dim")}
+        className={cn("h-5 rounded-[6px] border px-1 text-[7px]", printMarks ? "border-phosphor text-phosphor" : "border-border text-ink-dim")}
         onClick={() => togglePrintMarks()}
       >
         Print marks {printMarks ? "on" : "off"}
       </button>
       <div className="flex gap-1">
-        <button type="button" className="h-7 flex-1 rounded-[8px] border border-border text-[11px] text-ink-dim" onClick={() => setBleed(0)}>None</button>
-        <button type="button" className="h-7 flex-1 rounded-[8px] border border-border text-[11px] text-ink-dim" onClick={() => setBleed(11.34)}>3 mm</button>
-        <button type="button" className="h-7 flex-1 rounded-[8px] border border-border text-[11px] text-ink-dim" onClick={() => setBleed(22.68)}>6 mm</button>
+        <button type="button" className="h-5 flex-1 rounded-[6px] border border-border text-[7px] text-ink-dim" onClick={() => setBleed(0)}>None</button>
+        <button type="button" className="h-5 flex-1 rounded-[6px] border border-border text-[7px] text-ink-dim" onClick={() => setBleed(11.34)}>3 mm</button>
+        <button type="button" className="h-5 flex-1 rounded-[6px] border border-border text-[7px] text-ink-dim" onClick={() => setBleed(22.68)}>6 mm</button>
       </div>
       <div className="flex gap-1">
-        <button type="button" className="h-7 flex-1 rounded-[8px] border border-border text-[11px] text-ink-dim" onClick={() => addGuide?.("x", doc.artboard.w / 2)}>+ V</button>
-        <button type="button" className="h-7 flex-1 rounded-[8px] border border-border text-[11px] text-ink-dim" onClick={() => addGuide?.("y", doc.artboard.h / 2)}>+ H</button>
+        <button type="button" className="h-5 flex-1 rounded-[6px] border border-border text-[7px] text-ink-dim" onClick={() => addGuide?.("x", doc.artboard.w / 2)}>+ V</button>
+        <button type="button" className="h-5 flex-1 rounded-[6px] border border-border text-[7px] text-ink-dim" onClick={() => addGuide?.("y", doc.artboard.h / 2)}>+ H</button>
       </div>
-      <button type="button" className="h-7 rounded-[8px] border border-border text-[11px] text-ink-dim" onClick={() => addGuide?.("y", 40)}>
+      <button type="button" className="h-5 rounded-[6px] border border-border text-[7px] text-ink-dim" onClick={() => addGuide?.("y", 40)}>
         Add vertical
       </button>
       {edges.map((edge) => (
