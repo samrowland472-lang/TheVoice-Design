@@ -1,4 +1,32 @@
 ## Done
+- 2026-12-01T22:08Z — AI Director panel density: outer padding densified to px-2.5 / py-1.5; header to text-[8px] / tracking-[0.18em]; prompt field to min-h-12 / text-[9px]; mode toggles and action/preview buttons to h-5 / text-[8px] / rounded-[6px]; preview card to rounded-[6px] / p-1.5 with denser rows (h-6 / text-[9px] / size-2.5 swatches). Matches prior layers, tool rail, and inspector density passes. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T21:10Z — Layers panel density: header padding densified to px-2.5 / py-1.5; search field to h-6 / text-[9px] with smaller icons and Aa/clear buttons; layer rows to h-7 / rounded-[6px] / text-[10px]; grip, chevron, eye, lock, and reorder icons densified to size-3 / size-5; rename field to h-6. Matches prior tool rail and inspector density passes. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T19:09Z — Tool rail density: primary and overflow tool buttons densified from size-10 / rounded-[12px] / icon size-4 to size-8 / rounded-[8px] / icon size-3.5; rail padding to p-1.5 and width md:w-12; mobile more popup tighter. Matches prior inspector and panel density passes. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T12:05Z — Inspector rail toggle density: header padding densified to px-2.5 / py-1.5; Rail/Open button to h-5 / text-[8px] / px-1 / rounded-[6px]; collapsed note padding matched. Completes remaining sparse primary header controls. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T11:06Z — Mixed Ink / Type colour inspector density: section headers and notes densified to text-[8px] / tracking-[0.18em] / mb-1.5; type colour picker to h-6 w-8 rounded-[6px]; stop offset NumField, Width label, Remove/Add stop, and lock/visibility labels to text-[8px]. Matches prior mixed density passes. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T10:15Z — Stroke inspector density: mixed Stroke section header and note densified to text-[8px] / tracking-[0.18em] / mb-1.5. Matches prior inspector density passes. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T09:08Z — Type inspector secondary density: Optical-size “Auto from size” button, Contrast meter, and Linked/Instance row (Select all / Unlink / Instance) densified to h-5 / text-[7–8px] / rounded-[6px]. Matches prior inspector density passes. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T08:07Z — On-canvas plate glyph consistency completion: radius, size/scale, and rotation live plates now use uniform glyphW = 10 / zoom (radius and size box glyphs densified from 9/7; rotation circle diameter set to 10). Plate widths and dual-glow rings matched to other plates. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T06:06Z — On-canvas plate glyph consistency: all live preview plates (type size/leading/weight/tracking, crop, dash/offset, cap/join, blend, fill-rule, path, align, and others) now use uniform glyphW = 10 / zoom. Former 12px and 14px glyphs densified to match the tightest plates. Plate width calculations and dual-glow rings unchanged. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T05:06Z — Appearance / Group / Shape inspector density pass: Opacity ranges now paired with compact percent NumField (w-10 text-[8px]) in single and mixed Shared sections; Blend selects densified to h-5 / text-[8px]; Group note and Shape kind labels densified to text-[8px]. Matches prior inspector density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T04:06Z — Align / Distribute / Transform inspector density pass: shared Field labels densified to text-[8px] / tighter margin; Align target/edge/commit buttons, Distribute axis/Natural/Commit buttons and gap NumField to h-5 / text-[7-8px] / rounded-[6px]; ranges to h-1; Transform X/Y/W/H NumFields compact text-[8px]; collapsed note and header tracking densified. Matches prior inspector density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T03:08Z — Print / Guides inspector density pass: bleed edge chips, Marks, bleed presets, Add V/H/Clear/Even/Gap/Lock/Dash/Tight buttons densified to h-5 / text-[7px] / gap-0.5; per-guide label/color/dash/lock controls to h-5 / text-[7px]/[8px]; headers and status text to text-[8px]; shared Section header densified. Matches prior inspector density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T00:11Z — On-canvas measurement plate consistency: length hover, distribute-gap cursor label, path-point rotate angle badge, knife piece labels, and eyedropper preview densified to match denser style (10px font, 16px height, dual-glow phosphor rings, tighter padding). Complements existing denser scrub/coordinate plates. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-11-30T23:09Z — Path point and handle on-canvas coordinate plates densified: numeric previews for path point X/Y and handle length/axis now draw compact phosphor-bordered plates (16px height, 10px font, tighter dual-glow) near the proposed tip with small axis or length glyphs + readout. Matches denser plates used for size, rotation, align, blend, and other live controls. Typecheck, build, smoke clean (hub content visible, canvas present).
+
 - 2026-11-30T21:05Z — Layers panel primary density pass: headers densified to text-[8px], action buttons (Group/Ungroup/Duplicate/Rev) and Isolate to h-5 / text-[7px] / gap-0.5, search to h-7, opacity range to h-1 with w-10 text-[8px] NumField, history list items and undo/redo to compact h-6 / h-5. Matches inspector density. Typecheck, build, smoke clean (hub content visible, canvas present).
 
 - 2026-11-30T12:10Z — Path inspector density pass: PointRow and path-inspector primary/secondary controls densified to h-5 / text-[7px] / gap-0.5 / text-[8px] labels and NumFields (matching prior geometry/stroke/crop density). Headers, action buttons (Open/Close/Smooth/Corner/Drop), point rows, hole controls, and align/distribute chips tightened. Typecheck, build, smoke clean (hub content visible, canvas present).
@@ -82,11 +110,11 @@
 - 2026-11-25T05:09Z — On-canvas linear gradient length / offset handle.
 
 ## Next recommended
-- Further on-canvas plate consistency for any larger glyphs
-- Polish remaining mixed or single-node sparse primary rows (layers density done this pass)
-- Denser secondary controls for any remaining sparse inspectors
-- Path point on-canvas coordinate plates if sparse
-- Geometry secondary density polish if any remain
+- Further geometry or remaining sparse inspector secondary density if any
+- Polish any leftover single-node primary rows
+- On-canvas plate or measurement consistency polish
+- Denser secondary controls in any remaining sparse panels
+
 
 ## Backlog
 24. Reorder gradient stops by dragging past each other (done this pass)
@@ -185,10 +213,9 @@
 - 2026-11-25T05:09Z — On-canvas linear gradient length / offset handle.
 
 ## Next recommended
-- Further on-canvas plate consistency for any larger glyphs
-- Polish remaining mixed or single-node sparse primary rows (layers density done this pass)
+- Further on-canvas plate consistency for any remaining larger glyphs
+- Polish remaining mixed or single-node sparse primary rows
 - Denser secondary controls for any remaining sparse inspectors
-- Path point on-canvas coordinate plates if sparse
 - Geometry secondary density polish if any remain
 
 ## Backlog
