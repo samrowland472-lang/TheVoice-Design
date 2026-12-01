@@ -480,22 +480,34 @@ export default function CanvasStage() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.translate(viewport.x, viewport.y);
       ctx.scale(zoom, zoom);
-      ctx.font = `${Math.max(9, 11 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+      ctx.font = `${Math.max(8, 10 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const pad = 5 / zoom;
+      const pad = 4 / zoom;
       const tw = ctx.measureText(label).width;
       const bw = tw + pad * 2;
-      const bh = 14 / zoom;
-      // Hover preview: slightly more transparent phosphor plate
-      ctx.fillStyle = "rgba(6, 23, 15, 0.72)";
-      ctx.strokeStyle = "rgba(63, 198, 255, 0.75)";
-      ctx.lineWidth = 1 / zoom;
+      const bh = 16 / zoom;
+      // Denser phosphor plate with dual-glow for consistency
+      ctx.strokeStyle = "#3fc6ff";
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 2.8 / zoom;
       ctx.beginPath();
-      ctx.roundRect(lx - bw / 2, ly - bh / 2, bw, bh, 3 / zoom);
+      ctx.roundRect(lx - bw / 2 - 1.5 / zoom, ly - bh / 2 - 1.5 / zoom, bw + 3 / zoom, bh + 3 / zoom, 3 / zoom);
+      ctx.stroke();
+      ctx.globalAlpha = 0.16;
+      ctx.lineWidth = 4.8 / zoom;
+      ctx.beginPath();
+      ctx.roundRect(lx - bw / 2 - 3 / zoom, ly - bh / 2 - 3 / zoom, bw + 6 / zoom, bh + 6 / zoom, 4 / zoom);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(6, 23, 15, 0.85)";
+      ctx.strokeStyle = "#a8f0ff";
+      ctx.lineWidth = 1.1 / zoom;
+      ctx.beginPath();
+      ctx.roundRect(lx - bw / 2, ly - bh / 2, bw, bh, 2.5 / zoom);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "rgba(63, 198, 255, 0.9)";
+      ctx.fillStyle = "rgba(63, 198, 255, 0.95)";
       ctx.fillText(label, lx, ly);
       ctx.restore();
     }
@@ -838,19 +850,32 @@ export default function CanvasStage() {
       const text = flush
         ? `flush · ${formatDistributeGap(distCursorLabel.gap)} px`
         : `${formatDistributeGap(distCursorLabel.gap)} px`;
-      ctx.font = `${11 / z}px "IBM Plex Mono", ui-monospace, monospace`;
+      ctx.font = `${Math.max(8, 10 / z)}px "IBM Plex Mono", ui-monospace, monospace`;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       const metrics = ctx.measureText(text);
-      const padX = 5 / z;
-      const padY = 3 / z;
+      const padX = 4 / z;
+      const padY = 2 / z;
       const bw = metrics.width + padX * 2;
-      const bh = 14 / z;
-      ctx.fillStyle = "rgba(6, 23, 15, 0.78)";
-      ctx.strokeStyle = "rgba(63, 198, 255, 0.85)";
-      ctx.lineWidth = 1 / z;
+      const bh = 16 / z;
+      // Denser phosphor plate with dual-glow for consistency
+      ctx.strokeStyle = "#3fc6ff";
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 2.8 / z;
       ctx.beginPath();
-      ctx.roundRect(lx - padX, ly - bh / 2, bw, bh, 3 / z);
+      ctx.roundRect(lx - padX - 1.5 / z, ly - bh / 2 - 1.5 / z, bw + 3 / z, bh + 3 / z, 3 / z);
+      ctx.stroke();
+      ctx.globalAlpha = 0.16;
+      ctx.lineWidth = 4.8 / z;
+      ctx.beginPath();
+      ctx.roundRect(lx - padX - 3 / z, ly - bh / 2 - 3 / z, bw + 6 / z, bh + 6 / z, 4 / z);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(6, 23, 15, 0.85)";
+      ctx.strokeStyle = "#a8f0ff";
+      ctx.lineWidth = 1.1 / z;
+      ctx.beginPath();
+      ctx.roundRect(lx - padX, ly - bh / 2, bw, bh, 2.5 / z);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "rgba(63, 198, 255, 0.95)";
@@ -974,22 +999,34 @@ export default function CanvasStage() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.translate(viewport.x, viewport.y);
       ctx.scale(zoom, zoom);
-      ctx.font = `${Math.max(9, 11 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+      ctx.font = `${Math.max(8, 10 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const pad = 5 / zoom;
+      const pad = 4 / zoom;
       const tw = ctx.measureText(label).width;
       const bw = tw + pad * 2;
-      const bh = 14 / zoom;
-      // Hover preview: slightly more transparent phosphor plate
-      ctx.fillStyle = "rgba(6, 23, 15, 0.72)";
-      ctx.strokeStyle = "rgba(63, 198, 255, 0.75)";
-      ctx.lineWidth = 1 / zoom;
+      const bh = 16 / zoom;
+      // Denser phosphor plate with dual-glow for consistency
+      ctx.strokeStyle = "#3fc6ff";
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 2.8 / zoom;
       ctx.beginPath();
-      ctx.roundRect(lx - bw / 2, ly - bh / 2, bw, bh, 3 / zoom);
+      ctx.roundRect(lx - bw / 2 - 1.5 / zoom, ly - bh / 2 - 1.5 / zoom, bw + 3 / zoom, bh + 3 / zoom, 3 / zoom);
+      ctx.stroke();
+      ctx.globalAlpha = 0.16;
+      ctx.lineWidth = 4.8 / zoom;
+      ctx.beginPath();
+      ctx.roundRect(lx - bw / 2 - 3 / zoom, ly - bh / 2 - 3 / zoom, bw + 6 / zoom, bh + 6 / zoom, 4 / zoom);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(6, 23, 15, 0.85)";
+      ctx.strokeStyle = "#a8f0ff";
+      ctx.lineWidth = 1.1 / zoom;
+      ctx.beginPath();
+      ctx.roundRect(lx - bw / 2, ly - bh / 2, bw, bh, 2.5 / zoom);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "rgba(63, 198, 255, 0.9)";
+      ctx.fillStyle = "rgba(63, 198, 255, 0.95)";
       ctx.fillText(label, lx, ly);
       ctx.restore();
     }
@@ -3039,14 +3076,14 @@ export default function CanvasStage() {
       />
       {eyedropperPreview && (
         <div
-          className="pointer-events-none absolute z-50 flex items-center gap-1.5 rounded border border-phosphor/70 bg-ground/95 px-1.5 py-1 text-[11px] text-ink shadow-lg"
+          className="pointer-events-none absolute z-50 flex items-center gap-1 rounded border border-phosphor/70 bg-ground/95 px-1 py-0.5 text-[10px] text-ink shadow-lg"
           style={{
             left: Math.min(Math.max(eyedropperPreview.sx + 18, 8), (wrapRef.current?.clientWidth ?? 800) - 120),
             top: Math.min(Math.max(eyedropperPreview.sy + 18, 8), (wrapRef.current?.clientHeight ?? 600) - 36),
           }}
         >
           <div
-            className="size-5 rounded border border-phosphor/40"
+            className="size-4 rounded border border-phosphor/40"
             style={{
               background: eyedropperPreview.hex
                 ? eyedropperPreview.hex
@@ -3389,43 +3426,102 @@ function drawPathPointNumericPreview(
   ctx.restore();
   ctx.setLineDash([]);
 
-  // Live phosphor value chip next to the proposed point
+  // Denser on-canvas path point coordinate live plate near the proposed point:
+  // compact phosphor-bordered plate (16px height, 10px font, tighter dual-glow)
+  // with small axis glyph + coordinate readout. Matches other denser plates.
   const zoom = vp.zoom;
   const val = Math.round(preview.axis === "x" ? preview.toX : preview.toY);
   const label = `${preview.axis.toUpperCase()} ${val}`;
-  ctx.font = `${Math.max(9, 11 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "bottom";
-  const tw = ctx.measureText(label).width;
-  const chipW = tw + 8 / zoom;
-  const chipH = 14 / zoom;
+  ctx.font = `${Math.max(8, 10 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+  const ptw = ctx.measureText(label).width;
+  const glyphW = 10 / zoom;
+  const plateW = ptw + glyphW + 14 / zoom;
+  const plateH = 16 / zoom;
   const pad = 6 / zoom;
-  let cx = tx + pad;
-  let cy = ty - pad;
-  // soft outer glow on the chip plate — dual phosphor rings matching tip ghosts
+  const px = tx + pad;
+  const py = ty - plateH - pad;
+
   ctx.save();
-  ctx.globalAlpha = 0.28;
-  ctx.strokeStyle = "rgba(63, 198, 255, 0.85)";
+  // Dual-glow rings (tighter)
+  ctx.strokeStyle = "#3fc6ff";
+  ctx.globalAlpha = 0.5;
   ctx.lineWidth = 3.2 / zoom;
   ctx.beginPath();
-  ctx.roundRect(cx - 1.6 / zoom, cy - chipH - 1.6 / zoom, chipW + 3.2 / zoom, chipH + 3.2 / zoom, 4.2 / zoom);
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(px - 2 / zoom, py - 2 / zoom, plateW + 4 / zoom, plateH + 4 / zoom, 3 / zoom);
+  } else {
+    ctx.rect(px - 2 / zoom, py - 2 / zoom, plateW + 4 / zoom, plateH + 4 / zoom);
+  }
   ctx.stroke();
-  ctx.globalAlpha = 0.12;
+  ctx.globalAlpha = 0.18;
   ctx.lineWidth = 5.5 / zoom;
   ctx.beginPath();
-  ctx.roundRect(cx - 3.2 / zoom, cy - chipH - 3.2 / zoom, chipW + 6.4 / zoom, chipH + 6.4 / zoom, 5.5 / zoom);
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(px - 3.5 / zoom, py - 3.5 / zoom, plateW + 7 / zoom, plateH + 7 / zoom, 4 / zoom);
+  } else {
+    ctx.rect(px - 3.5 / zoom, py - 3.5 / zoom, plateW + 7 / zoom, plateH + 7 / zoom);
+  }
   ctx.stroke();
-  ctx.restore();
-  // keep chip roughly on-canvas relative to node
-  ctx.fillStyle = "rgba(6, 23, 15, 0.82)";
-  ctx.strokeStyle = "rgba(63, 198, 255, 0.7)";
-  ctx.lineWidth = 1 / zoom;
+
+  // Plate fill
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "rgba(6, 23, 15, 0.88)";
   ctx.beginPath();
-  ctx.roundRect(cx, cy - chipH, chipW, chipH, 3 / zoom);
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(px, py, plateW, plateH, 2.5 / zoom);
+  } else {
+    ctx.rect(px, py, plateW, plateH);
+  }
   ctx.fill();
+
+  // Crisp phosphor border
+  ctx.strokeStyle = "#a8f0ff";
+  ctx.lineWidth = 1.2 / zoom;
+  ctx.beginPath();
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(px, py, plateW, plateH, 2.5 / zoom);
+  } else {
+    ctx.rect(px, py, plateW, plateH);
+  }
   ctx.stroke();
-  ctx.fillStyle = "rgba(63, 198, 255, 0.95)";
-  ctx.fillText(label, cx + 4 / zoom, cy - 2 / zoom);
+
+  // Small axis glyph (cross or bars)
+  const gx = px + 4 / zoom;
+  const gy = py + plateH / 2;
+  ctx.strokeStyle = "#3fc6ff";
+  ctx.lineWidth = 1.1 / zoom;
+  ctx.lineCap = "round";
+  if (preview.axis === "x") {
+    // horizontal axis bar
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.lineTo(gx + 8 / zoom, gy);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(gx + 6 / zoom, gy - 2 / zoom);
+    ctx.lineTo(gx + 8 / zoom, gy);
+    ctx.lineTo(gx + 6 / zoom, gy + 2 / zoom);
+    ctx.stroke();
+  } else {
+    // vertical axis bar
+    ctx.beginPath();
+    ctx.moveTo(gx + 4 / zoom, gy - 4 / zoom);
+    ctx.lineTo(gx + 4 / zoom, gy + 4 / zoom);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(gx + 2 / zoom, gy + 2 / zoom);
+    ctx.lineTo(gx + 4 / zoom, gy + 4 / zoom);
+    ctx.lineTo(gx + 6 / zoom, gy + 2 / zoom);
+    ctx.stroke();
+  }
+
+  // Label text
+  ctx.fillStyle = "#a8f0ff";
+  ctx.font = `${Math.max(8, 10 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, gx + glyphW + 2 / zoom, gy);
+  ctx.restore();
 
   ctx.restore();
 }
@@ -3516,7 +3612,9 @@ function drawPathPointHandleNumericPreview(
   }
   ctx.setLineDash([]);
 
-  // Live phosphor value chip next to the proposed handle tip
+  // Denser on-canvas path handle coordinate / length live plate near the proposed tip:
+  // compact phosphor-bordered plate (16px height, 10px font, tighter dual-glow)
+  // with small glyph + readout. Matches denser path point and other plates.
   const zoom = vp.zoom;
   let label: string;
   if (preview.axis === "len") {
@@ -3526,38 +3624,110 @@ function drawPathPointHandleNumericPreview(
     const val = Math.round(preview.axis === "x" ? preview.toX : preview.toY);
     label = `${preview.axis.toUpperCase()} ${val}`;
   }
-  ctx.font = `${Math.max(9, 11 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "bottom";
-  const tw = ctx.measureText(label).width;
-  const chipW = tw + 8 / zoom;
-  const chipH = 14 / zoom;
+  ctx.font = `${Math.max(8, 10 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+  const ptw = ctx.measureText(label).width;
+  const glyphW = 10 / zoom;
+  const plateW = ptw + glyphW + 14 / zoom;
+  const plateH = 16 / zoom;
   const pad = 5 / zoom;
-  const cx = tx + pad;
-  const cy = ty - pad;
-  // soft outer glow on the chip plate — dual phosphor rings matching point and tip ghosts
+  const px = tx + pad;
+  const py = ty - plateH - pad;
+
   ctx.save();
-  ctx.globalAlpha = 0.28;
-  ctx.strokeStyle = "rgba(63, 198, 255, 0.85)";
+  // Dual-glow rings (tighter)
+  ctx.strokeStyle = "#3fc6ff";
+  ctx.globalAlpha = 0.5;
   ctx.lineWidth = 3.2 / zoom;
   ctx.beginPath();
-  ctx.roundRect(cx - 1.6 / zoom, cy - chipH - 1.6 / zoom, chipW + 3.2 / zoom, chipH + 3.2 / zoom, 4.2 / zoom);
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(px - 2 / zoom, py - 2 / zoom, plateW + 4 / zoom, plateH + 4 / zoom, 3 / zoom);
+  } else {
+    ctx.rect(px - 2 / zoom, py - 2 / zoom, plateW + 4 / zoom, plateH + 4 / zoom);
+  }
   ctx.stroke();
-  ctx.globalAlpha = 0.12;
+  ctx.globalAlpha = 0.18;
   ctx.lineWidth = 5.5 / zoom;
   ctx.beginPath();
-  ctx.roundRect(cx - 3.2 / zoom, cy - chipH - 3.2 / zoom, chipW + 6.4 / zoom, chipH + 6.4 / zoom, 5.5 / zoom);
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(px - 3.5 / zoom, py - 3.5 / zoom, plateW + 7 / zoom, plateH + 7 / zoom, 4 / zoom);
+  } else {
+    ctx.rect(px - 3.5 / zoom, py - 3.5 / zoom, plateW + 7 / zoom, plateH + 7 / zoom);
+  }
   ctx.stroke();
-  ctx.restore();
-  ctx.fillStyle = "rgba(6, 23, 15, 0.82)";
-  ctx.strokeStyle = "rgba(63, 198, 255, 0.7)";
-  ctx.lineWidth = 1 / zoom;
+
+  // Plate fill
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "rgba(6, 23, 15, 0.88)";
   ctx.beginPath();
-  ctx.roundRect(cx, cy - chipH, chipW, chipH, 3 / zoom);
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(px, py, plateW, plateH, 2.5 / zoom);
+  } else {
+    ctx.rect(px, py, plateW, plateH);
+  }
   ctx.fill();
+
+  // Crisp phosphor border
+  ctx.strokeStyle = "#a8f0ff";
+  ctx.lineWidth = 1.2 / zoom;
+  ctx.beginPath();
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(px, py, plateW, plateH, 2.5 / zoom);
+  } else {
+    ctx.rect(px, py, plateW, plateH);
+  }
   ctx.stroke();
-  ctx.fillStyle = "rgba(63, 198, 255, 0.95)";
-  ctx.fillText(label, cx + 4 / zoom, cy - 2 / zoom);
+
+  // Small glyph (length bar or axis)
+  const gx = px + 4 / zoom;
+  const gy = py + plateH / 2;
+  ctx.strokeStyle = "#3fc6ff";
+  ctx.lineWidth = 1.1 / zoom;
+  ctx.lineCap = "round";
+  if (preview.axis === "len") {
+    // double-headed length bar
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.lineTo(gx + 8 / zoom, gy);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(gx + 1 / zoom, gy - 2 / zoom);
+    ctx.lineTo(gx, gy);
+    ctx.lineTo(gx + 1 / zoom, gy + 2 / zoom);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(gx + 7 / zoom, gy - 2 / zoom);
+    ctx.lineTo(gx + 8 / zoom, gy);
+    ctx.lineTo(gx + 7 / zoom, gy + 2 / zoom);
+    ctx.stroke();
+  } else if (preview.axis === "x") {
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.lineTo(gx + 8 / zoom, gy);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(gx + 6 / zoom, gy - 2 / zoom);
+    ctx.lineTo(gx + 8 / zoom, gy);
+    ctx.lineTo(gx + 6 / zoom, gy + 2 / zoom);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(gx + 4 / zoom, gy - 4 / zoom);
+    ctx.lineTo(gx + 4 / zoom, gy + 4 / zoom);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(gx + 2 / zoom, gy + 2 / zoom);
+    ctx.lineTo(gx + 4 / zoom, gy + 4 / zoom);
+    ctx.lineTo(gx + 6 / zoom, gy + 2 / zoom);
+    ctx.stroke();
+  }
+
+  // Label text
+  ctx.fillStyle = "#a8f0ff";
+  ctx.font = `${Math.max(8, 10 / zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, gx + glyphW + 2 / zoom, gy);
+  ctx.restore();
 
   ctx.restore();
 }
@@ -7479,33 +7649,41 @@ function drawSelection(
           ctx.lineWidth = 1.2 / vp.zoom;
           ctx.stroke();
 
-          // Live angle badge while rotating the path-point group
+          // Live angle badge while rotating the path-point group (denser plate)
           if (rotateAngle != null) {
             const label = `${Math.round(rotateAngle)}°`;
             const offX = 22 / vp.zoom;
             const lx = lcx + offX;
             const ly = ry;
             ctx.save();
-            ctx.font = `${Math.max(9, 11 / vp.zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+            ctx.font = `${Math.max(8, 10 / vp.zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            const pad = 5 / vp.zoom;
+            const pad = 4 / vp.zoom;
             const tw = ctx.measureText(label).width;
             const bw = tw + pad * 2;
-            const bh = 14 / vp.zoom;
-            ctx.fillStyle = "rgba(6, 23, 15, 0.95)";
-            ctx.strokeStyle = "#7ee0ff";
-            ctx.lineWidth = 1.5 / vp.zoom;
+            const bh = 16 / vp.zoom;
+            // Denser phosphor plate with dual-glow for consistency
+            ctx.strokeStyle = "#3fc6ff";
+            ctx.globalAlpha = 0.45;
+            ctx.lineWidth = 2.8 / vp.zoom;
             ctx.beginPath();
-            ctx.roundRect(lx - bw / 2, ly - bh / 2, bw, bh, 3 / vp.zoom);
+            ctx.roundRect(lx - bw / 2 - 1.5 / vp.zoom, ly - bh / 2 - 1.5 / vp.zoom, bw + 3 / vp.zoom, bh + 3 / vp.zoom, 3 / vp.zoom);
+            ctx.stroke();
+            ctx.globalAlpha = 0.16;
+            ctx.lineWidth = 4.8 / vp.zoom;
+            ctx.beginPath();
+            ctx.roundRect(lx - bw / 2 - 3 / vp.zoom, ly - bh / 2 - 3 / vp.zoom, bw + 6 / vp.zoom, bh + 6 / vp.zoom, 4 / vp.zoom);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = "rgba(6, 23, 15, 0.88)";
+            ctx.strokeStyle = "#a8f0ff";
+            ctx.lineWidth = 1.1 / vp.zoom;
+            ctx.beginPath();
+            ctx.roundRect(lx - bw / 2, ly - bh / 2, bw, bh, 2.5 / vp.zoom);
             ctx.fill();
             ctx.stroke();
-            // small phosphor core
-            ctx.fillStyle = "#3fc6ff";
-            ctx.beginPath();
-            ctx.arc(lx, ly, 1.2 / vp.zoom, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#7ee0ff";
+            ctx.fillStyle = "rgba(63, 198, 255, 0.95)";
             ctx.fillText(label, lx, ly);
             ctx.restore();
           }
@@ -8093,22 +8271,35 @@ function drawKnifeHover(
   ctx.setLineDash([]);
 
   if (hoverLabeled.length > 1) {
-    ctx.font = `${Math.max(9, 11 / vp.zoom)}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.font = `${Math.max(8, 10 / vp.zoom)}px ui-sans-serif, system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (const lab of hoverLabeled) {
-      const pad = 5 / vp.zoom;
+      const pad = 4 / vp.zoom;
       const tw = ctx.measureText(lab.label).width;
       const bw = tw + pad * 2;
-      const bh = 14 / vp.zoom;
-      ctx.fillStyle = "rgba(6, 23, 15, 0.82)";
+      const bh = 16 / vp.zoom;
+      // Denser phosphor plate with dual-glow for consistency
       ctx.strokeStyle = "#3fc6ff";
-      ctx.lineWidth = 1 / vp.zoom;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 2.8 / vp.zoom;
       ctx.beginPath();
-      ctx.roundRect(lab.cx - bw / 2, lab.cy - bh / 2, bw, bh, 3 / vp.zoom);
+      ctx.roundRect(lab.cx - bw / 2 - 1.5 / vp.zoom, lab.cy - bh / 2 - 1.5 / vp.zoom, bw + 3 / vp.zoom, bh + 3 / vp.zoom, 3 / vp.zoom);
+      ctx.stroke();
+      ctx.globalAlpha = 0.16;
+      ctx.lineWidth = 4.8 / vp.zoom;
+      ctx.beginPath();
+      ctx.roundRect(lab.cx - bw / 2 - 3 / vp.zoom, lab.cy - bh / 2 - 3 / vp.zoom, bw + 6 / vp.zoom, bh + 6 / vp.zoom, 4 / vp.zoom);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(6, 23, 15, 0.85)";
+      ctx.strokeStyle = "#a8f0ff";
+      ctx.lineWidth = 1.1 / vp.zoom;
+      ctx.beginPath();
+      ctx.roundRect(lab.cx - bw / 2, lab.cy - bh / 2, bw, bh, 2.5 / vp.zoom);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#3fc6ff";
+      ctx.fillStyle = "rgba(63, 198, 255, 0.95)";
       ctx.fillText(lab.label, lab.cx, lab.cy);
     }
   }
