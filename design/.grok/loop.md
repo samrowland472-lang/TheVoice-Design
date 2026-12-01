@@ -1,4 +1,14 @@
 ## Done
+- 2026-12-01T23:07Z — Paint dock density: outer padding densified to px-2.5 / py-1.5; brush buttons to h-6 / rounded-[6px] / text-[9px]; range labels to text-[9px] with tighter gaps and shorter sliders; colour picker to h-5 w-7; mirror select to h-6 / text-[9px] / rounded-[6px]; brush preview canvas to h-7 w-32 / rounded-[6px]. Matches prior layers, tool rail, inspector, and AI Director density passes. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T22:08Z — AI Director panel density: outer padding densified to px-2.5 / py-1.5; header to text-[8px] / tracking-[0.18em]; prompt field to min-h-12 / text-[9px]; mode toggles and action/preview buttons to h-5 / text-[8px] / rounded-[6px]; preview card to rounded-[6px] / p-1.5 with denser rows (h-6 / text-[9px] / size-2.5 swatches). Matches prior layers, tool rail, and inspector density passes. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T21:10Z — Layers panel density: header padding densified to px-2.5 / py-1.5; search field to h-6 / text-[9px] with smaller icons and Aa/clear buttons; layer rows to h-7 / rounded-[6px] / text-[10px]; grip, chevron, eye, lock, and reorder icons densified to size-3 / size-5; rename field to h-6. Matches prior tool rail and inspector density passes. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T19:09Z — Tool rail density: primary and overflow tool buttons densified from size-10 / rounded-[12px] / icon size-4 to size-8 / rounded-[8px] / icon size-3.5; rail padding to p-1.5 and width md:w-12; mobile more popup tighter. Matches prior inspector and panel density passes. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-01T12:05Z — Inspector rail toggle density: header padding densified to px-2.5 / py-1.5; Rail/Open button to h-5 / text-[8px] / px-1 / rounded-[6px]; collapsed note padding matched. Completes remaining sparse primary header controls. Typecheck, build, smoke clean (hub content visible, canvas present).
+
 - 2026-12-01T11:06Z — Mixed Ink / Type colour inspector density: section headers and notes densified to text-[8px] / tracking-[0.18em] / mb-1.5; type colour picker to h-6 w-8 rounded-[6px]; stop offset NumField, Width label, Remove/Add stop, and lock/visibility labels to text-[8px]. Matches prior mixed density passes. Typecheck, build, smoke clean (hub content visible, canvas present).
 
 - 2026-12-01T10:15Z — Stroke inspector density: mixed Stroke section header and note densified to text-[8px] / tracking-[0.18em] / mb-1.5. Matches prior inspector density passes. Typecheck, build, smoke clean (hub content visible, canvas present).
@@ -102,10 +112,11 @@
 - 2026-11-25T05:09Z — On-canvas linear gradient length / offset handle.
 
 ## Next recommended
-- Denser secondary controls for any remaining sparse inspectors
-- Geometry secondary density polish if any remain
-- Polish remaining mixed or single-node sparse primary rows if any left
-- Further on-canvas measurement or coordinate plate polish if sparse
+- Further geometry or remaining sparse inspector secondary density if any
+- Polish any leftover single-node primary rows
+- On-canvas plate or measurement consistency polish
+- Denser secondary controls in any remaining sparse panels
+
 
 ## Backlog
 24. Reorder gradient stops by dragging past each other (done this pass)
