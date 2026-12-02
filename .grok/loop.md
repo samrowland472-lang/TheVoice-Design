@@ -1,4 +1,30 @@
 ## Done
+- 2026-12-02T13:06Z — Type rhythm depth: TypeRhythmPreview canvas now renders a faint phosphor sample of the live text (or "Aa") sitting on the rhythm baseline, scaled to the strip and respecting ghosted weight, size, family, tracking, and the chosen baseline alignment (hanging/alphabetic/middle). Ticks and density marks now relate to real type metrics. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T12:05Z — Secondary chrome density consistency: densified GroupNameChip (on-canvas rename) from h-6 / text-[11px] / rounded-[6px] to h-5 / text-[9px] / rounded-[5px]; BooleanButtons from h-6 / text-[9px] to h-5 / text-[8px]; CampaignStrip chips, inputs, and readout from h-6 / text-[9px] / h-8 container to h-5 / text-[8px] / h-7; eyedropper preview plate from text-[10px] / size-4 to text-[9px] / size-3.5 with tighter gap. Aligns remaining secondary and on-canvas affordances with phosphor-on-ground density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T11:04Z — Shared Section + swatch density consistency: densified the shared Section component (used by Align, Distribute, Transform, Appearance, Type, Path, Image, Group, Shape, Shared, Print marks, Guides) from py-2.5 / mb-1.5 / gap-1.5 to py-1.5 / mb-1 / gap-1, matching the recent mixed-inspector densification. Brand/recent swatches densified from size-6 / gap-1.5 to size-5 / gap-1. Aligns primary inspector rhythm with phosphor-on-ground density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T10:15Z — Mixed inspector section density consistency: densified remaining mixed-selection inspector sections (ink, filters, type, type-colour, fill-rule, path-dash, print, image-adjust) from py-3 to py-1.5 (and matching space-y where present). Aligns with prior mixed-geometry, layers, and chrome densification for tighter phosphor-on-ground rhythm. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T09:04Z — On-canvas measurement chip density consistency: densified the complementary top-right phosphor value chips (size, rotation, filters, type, crop, etc.) from 11px font / 14px height to 9px / 12px with tighter padding, dual-glow, and corner radius. Matches the recent bottom-right live plate density (14px/9px). Emphasized (focused) chips remain larger for affordance. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-02T07:15Z — On-canvas live plate density: densified the compact phosphor-bordered live preview plates (scale, align, path numeric, filters, type, crop, radius, shadow, size, rotation, etc.) from 16px height / 10px font to 14px / 9px, with matching tighter glyph widths. Aligns on-canvas measurement and property plates with the recent UI chrome density (export, menus, inspectors). Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T06:05Z — Export menu preview + campaign readout density: added compact phosphor export chip at top of dropdown showing artboard size and current scale (text-[8px], rounded-[6px], tight py). CampaignExportReadout densified from mt-2 / rounded-[8px] / px-2 / py-1.5 / text-[10px] to mt-1.5 / rounded-[6px] / px-1.5 / py-1 / text-[8px] leading-tight. Aligns export chrome with prior top-bar, present, and inspector density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T04:03Z — Command palette, canvas menu, and boolean buttons density: palette input densified from h-12 / text-sm / px-4 to h-8 / text-xs / px-3; items from h-9 / text-sm / rounded-[10px] to h-7 / text-xs / rounded-[6px]; group labels to text-[8px]; dialog max-w-md / rounded-[12px]. Canvas context menu from h-9 / text-sm / px-3 / rounded-[12px] to h-7 / text-xs / px-2 / rounded-[8px] with tighter min-width and shadow. Boolean ops from h-8 / text-[10px] / rounded-[8px] / px-3 to h-6 / text-[9px] / rounded-[6px] / px-2.5 with mono header. Aligns remaining menus and secondary controls with prior top-bar, layers, inspector, and chrome density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T03:05Z — Mixed geometry inspector density: section padding densified from py-3 to py-1.5; header and note margins to mb-1. ScaleScrub range densified to h-1 for consistency with other phosphor ranges. Matches prior inspector, layers, and chrome density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
 - 2026-12-02T02:05Z — Present notes panel density: notes drawer padding densified to px-2.5 / py-1.5; header and jump labels to text-[8px] / tracking-[0.18em]; word/char readout to text-[8px]; textarea to text-[10px] leading-snug. Matches prior present chrome, campaign strip, and inspector density. Typecheck, build, smoke clean (hub content visible, canvas present).
 
 - 2026-12-02T01:05Z — Campaign strip + present chrome density: campaign strip densified from h-9 / h-7 buttons / text-[10px] / rounded-[8px] to h-8 / h-6 / text-[9px] / rounded-[6px] with tighter padding/gaps; present chrome header from h-12 / gap-3 / px-3 / text-sm to h-9 / gap-1.5 / px-2 / text-xs with denser Exit/Prev/Next buttons and readouts; present chip menus and status strip matched (text-[9px], tighter py). Aligns with prior top-bar, layers, tool rail, and inspector density. Typecheck, build, smoke clean (hub content visible, canvas present).
@@ -118,10 +144,10 @@
 - 2026-11-25T05:09Z — On-canvas linear gradient length / offset handle.
 
 ## Next recommended
-- Further geometry or remaining sparse inspector secondary density if any
-- Polish any leftover single-node primary rows
 - On-canvas plate or measurement consistency polish
-- Remaining sparse chrome or secondary controls density if any
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Export preview or type rhythm depth
 
 
 ## Backlog
@@ -221,10 +247,10 @@
 - 2026-11-25T05:09Z — On-canvas linear gradient length / offset handle.
 
 ## Next recommended
-- Further on-canvas plate consistency for any remaining larger glyphs
+- Further sparse secondary controls or dialog density if any remain
 - Polish remaining mixed or single-node sparse primary rows
-- Denser secondary controls for any remaining sparse inspectors
 - Geometry secondary density polish if any remain
+- Export preview or type rhythm depth
 
 ## Backlog
 24. Reorder gradient stops by dragging past each other (done this pass)
