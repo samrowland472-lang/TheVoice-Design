@@ -1,4 +1,18 @@
 ## Done
+- 2026-12-02T11:04Z — Shared Section + swatch density consistency: densified the shared Section component (used by Align, Distribute, Transform, Appearance, Type, Path, Image, Group, Shape, Shared, Print marks, Guides) from py-2.5 / mb-1.5 / gap-1.5 to py-1.5 / mb-1 / gap-1, matching the recent mixed-inspector densification. Brand/recent swatches densified from size-6 / gap-1.5 to size-5 / gap-1. Aligns primary inspector rhythm with phosphor-on-ground density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T10:15Z — Mixed inspector section density consistency: densified remaining mixed-selection inspector sections (ink, filters, type, type-colour, fill-rule, path-dash, print, image-adjust) from py-3 to py-1.5 (and matching space-y where present). Aligns with prior mixed-geometry, layers, and chrome densification for tighter phosphor-on-ground rhythm. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T09:04Z — On-canvas measurement chip density consistency: densified the complementary top-right phosphor value chips (size, rotation, filters, type, crop, etc.) from 11px font / 14px height to 9px / 12px with tighter padding, dual-glow, and corner radius. Matches the recent bottom-right live plate density (14px/9px). Emphasized (focused) chips remain larger for affordance. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+- 2026-12-02T07:15Z — On-canvas live plate density: densified the compact phosphor-bordered live preview plates (scale, align, path numeric, filters, type, crop, radius, shadow, size, rotation, etc.) from 16px height / 10px font to 14px / 9px, with matching tighter glyph widths. Aligns on-canvas measurement and property plates with the recent UI chrome density (export, menus, inspectors). Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T06:05Z — Export menu preview + campaign readout density: added compact phosphor export chip at top of dropdown showing artboard size and current scale (text-[8px], rounded-[6px], tight py). CampaignExportReadout densified from mt-2 / rounded-[8px] / px-2 / py-1.5 / text-[10px] to mt-1.5 / rounded-[6px] / px-1.5 / py-1 / text-[8px] leading-tight. Aligns export chrome with prior top-bar, present, and inspector density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
 - 2026-12-02T04:03Z — Command palette, canvas menu, and boolean buttons density: palette input densified from h-12 / text-sm / px-4 to h-8 / text-xs / px-3; items from h-9 / text-sm / rounded-[10px] to h-7 / text-xs / rounded-[6px]; group labels to text-[8px]; dialog max-w-md / rounded-[12px]. Canvas context menu from h-9 / text-sm / px-3 / rounded-[12px] to h-7 / text-xs / px-2 / rounded-[8px] with tighter min-width and shadow. Boolean ops from h-8 / text-[10px] / rounded-[8px] / px-3 to h-6 / text-[9px] / rounded-[6px] / px-2.5 with mono header. Aligns remaining menus and secondary controls with prior top-bar, layers, inspector, and chrome density. Typecheck, build, smoke clean (hub content visible, canvas present).
 
 ## Done
