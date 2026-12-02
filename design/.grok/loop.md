@@ -1,4 +1,10 @@
 ## Done
+- 2026-12-02T19:12Z — Export preview: live phosphor-framed artboard thumbnail in the Export panel. Canvas draws the current document (via drawDocument, fitted to the plate) and shows the scaled output size (width×height px) that updates with the 1×/2×/3× selector. Compact density matching the rest of the panel. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T13:06Z — Type rhythm depth: TypeRhythmPreview canvas now renders a faint phosphor sample of the live text (or "Aa") sitting on the rhythm baseline, scaled to the strip and respecting ghosted weight, size, family, tracking, and the chosen baseline alignment (hanging/alphabetic/middle). Ticks and density marks now relate to real type metrics. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
 - 2026-12-02T12:05Z — Secondary chrome density consistency: densified GroupNameChip (on-canvas rename) from h-6 / text-[11px] / rounded-[6px] to h-5 / text-[9px] / rounded-[5px]; BooleanButtons from h-6 / text-[9px] to h-5 / text-[8px]; CampaignStrip chips, inputs, and readout from h-6 / text-[9px] / h-8 container to h-5 / text-[8px] / h-7; eyedropper preview plate from text-[10px] / size-4 to text-[9px] / size-3.5 with tighter gap. Aligns remaining secondary and on-canvas affordances with phosphor-on-ground density. Typecheck, build, smoke clean (hub content visible, canvas present).
 
 ## Done
@@ -144,7 +150,7 @@
 - On-canvas plate or measurement consistency polish
 - Polish any leftover single-node primary rows
 - Further sparse secondary controls or dialog density if any
-- Export preview or type rhythm depth
+- Selection-aware export preview (show crop/selection slice when relevant)
 
 
 ## Backlog
