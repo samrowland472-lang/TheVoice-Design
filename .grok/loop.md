@@ -1,4 +1,22 @@
 ## Done
+- 2026-12-03T02:05Z — On-canvas value chip measurement consistency: pre-measure font for top-right phosphor value chips updated from 11px to denser 9px (Math.max(7.5, 9 / zoom)), and chip width pad aligned from +8 to +6 to match the actual rendered denser plate in drawPhosphorValueChip. Positioning now tracks the live denser size exactly for size, rotation, filters, type, crop, stroke, blend, and related chips. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-03T01:10Z — Export preview crop polish: selection crop marks are now drawn on the canvas (precise 6px L-brackets at 1× dpr, independent of CSS overlay) and the size readout shows the cropped output plus the original artboard dimensions when a selection is active (e.g. 120×80 sel · 800×600). SEL·N badge, scale badge, and phosphor frame remain. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-03T00:07Z — Export preview selection depth: when a crop is active, the thumbnail gains phosphor corner crop marks (6px L-brackets on all four corners) and the SEL badge now reads SEL·N (layer count in the crop). Scale badge, size readout, and glow intensity remain. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T22:32Z — Selection-aware export preview: when layers are selected, the Export panel thumbnail renders the tight crop of those nodes (via cropSelectionDocument) instead of the full artboard, with a compact SEL badge and "sel" size readout. Full artboard remains the default when nothing is selected. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T20:07Z — Export preview polish: scale-aware phosphor frame (border/glow intensity rises with 1×/2×/3×) plus a compact ×N badge on the thumbnail. Output size readout remains live. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-02T19:12Z — Export preview: live phosphor-framed artboard thumbnail in the Export panel. Canvas draws the current document (via drawDocument, fitted to the plate) and shows the scaled output size (width×height px) that updates with the 1×/2×/3× selector. Compact density matching the rest of the panel. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
 - 2026-12-02T13:06Z — Type rhythm depth: TypeRhythmPreview canvas now renders a faint phosphor sample of the live text (or "Aa") sitting on the rhythm baseline, scaled to the strip and respecting ghosted weight, size, family, tracking, and the chosen baseline alignment (hanging/alphabetic/middle). Ticks and density marks now relate to real type metrics. Typecheck, build, smoke clean (hub content visible, canvas present).
 
 ## Done
@@ -147,7 +165,7 @@
 - On-canvas plate or measurement consistency polish
 - Polish any leftover single-node primary rows
 - Further sparse secondary controls or dialog density if any
-- Export preview or type rhythm depth
+- Selection-aware export preview (show crop/selection slice when relevant)
 
 
 ## Backlog
