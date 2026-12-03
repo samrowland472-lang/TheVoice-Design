@@ -16,7 +16,7 @@ import { fillChipLabel, strokeChipLabel } from "@/lib/design/ink";
 import { applyHandle, hitHandle, hitTop, type Handle } from "@/lib/design/hit";
 import { applyCropHandle, drawCropHandles, hitCropHandle, sourceBoxFor, type CropHandle } from "@/lib/design/crop-handles";
 import { isBitmap } from "@/lib/design/types";
-import { nodeCenter, degToRad, rotatePoint } from "@/lib/design/geometry";
+import { nodeCenter, degToRad, rotatePoint, nodeCorners } from "@/lib/design/geometry";
 import { makeShape, makeText } from "@/lib/design/store";
 import { setStudioStatus, holdStudioStatus } from "@/lib/design/studio-status";
 import {
@@ -384,7 +384,7 @@ export default function CanvasStage() {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawDocument(ctx, doc, { viewport, dpr });
-    drawSelection(ctx, doc.nodes, selection, viewport, dpr, pathEditHit, pathPointSelection, scaleFlip, showTangentLengths, rotateAngle, alignHover);
+    drawSelection(ctx, doc.nodes, selection, viewport, dpr, pathEditHit, pathPointSelection, scaleFlip, showTangentLengths, rotateAngle, alignHover, drag.current?.type === "resize" || drag.current?.type === "rotate");
     if (selection.length === 1) {
       const n = doc.nodes.find((x) => x.id === selection[0]);
       if (n && n.visible && isBitmap(n)) {
@@ -903,7 +903,7 @@ export default function CanvasStage() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       drawDocument(ctx, doc, { viewport, dpr });
-      drawSelection(ctx, doc.nodes, selection, viewport, dpr, pathEditHit, pathPointSelection, scaleFlip, showTangentLengths, rotateAngle, alignHover);
+      drawSelection(ctx, doc.nodes, selection, viewport, dpr, pathEditHit, pathPointSelection, scaleFlip, showTangentLengths, rotateAngle, alignHover, drag.current?.type === "resize" || drag.current?.type === "rotate");
       if (selection.length === 1) {
         const n = doc.nodes.find((x) => x.id === selection[0]);
         if (n && n.visible && isBitmap(n)) {
@@ -7471,6 +7471,7 @@ function drawSelection(
   showLengths = false,
   rotateAngle: number | null = null,
   alignHover: AlignEdge | null = null,
+  onCanvasTransform = false,
 ) {
   const selected = nodes.filter((n) => selection.includes(n.id) && n.visible);
   if (!selected.length) return;
@@ -7920,29 +7921,84 @@ function drawSelection(
     ctx.stroke();
     ctx.restore();
   }
-  // Multi-selection union bounds + size chip (measurement consistency)
+  // Multi-selection union bounds + size chip (rotation-aware measurement)
   if (selection.length > 1 && pathPointSelection.length === 0) {
     const roots = nodes.filter((n) => selection.includes(n.id) && n.visible);
     if (roots.length > 1) {
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
       for (const n of roots) {
-        minX = Math.min(minX, n.x);
-        minY = Math.min(minY, n.y);
-        maxX = Math.max(maxX, n.x + n.w);
-        maxY = Math.max(maxY, n.y + n.h);
+        const corners = nodeCorners(n);
+        for (const p of corners) {
+          minX = Math.min(minX, p.x);
+          minY = Math.min(minY, p.y);
+          maxX = Math.max(maxX, p.x);
+          maxY = Math.max(maxY, p.y);
+        }
       }
       if (Number.isFinite(minX)) {
         const ux = minX, uy = minY, uw = maxX - minX, uh = maxY - minY;
         drawPhosphorSelectionOutline(ctx, ux, uy, uw, uh, vp.zoom, true);
         const sizeLabel = `${Math.round(uw)}×${Math.round(uh)}`;
-        ctx.font = `${Math.max(7.5, 9 / vp.zoom)}px "IBM Plex Mono", ui-monospace, monospace`;
+        const state = useDesign.getState();
+        const liveTransform =
+          (state.sizeScrubId && selection.includes(state.sizeScrubId)) ||
+          (state.rotationScrubId && selection.includes(state.rotationScrubId)) ||
+          onCanvasTransform;
+        const denser = !liveTransform;
+        const fontPx = denser
+          ? Math.max(7.5, 9 / vp.zoom)
+          : Math.max(10, 13.5 / vp.zoom);
+        ctx.font = `${fontPx}px "IBM Plex Mono", ui-monospace, monospace`;
         ctx.textAlign = "left";
         ctx.textBaseline = "bottom";
         const tw = ctx.measureText(sizeLabel).width;
-        const chipW = tw + 6 / vp.zoom;
+        const padX = (denser ? 4.5 : 10) / vp.zoom;
+        const chipW = tw + padX;
         const cx = ux + uw - chipW;
         const cy = uy - 2 / vp.zoom;
-        drawPhosphorValueChip(ctx, sizeLabel, cx, cy, vp.zoom, false, true);
+        drawPhosphorValueChip(ctx, sizeLabel, cx, cy, vp.zoom, liveTransform, denser);
+        if (liveTransform && roots.length > 1) {
+          const countLabel = `${roots.length} nodes`;
+          const ctw = ctx.measureText(countLabel).width;
+          const cChipW = ctw + 6 / vp.zoom;
+          const ccx = ux + uw - cChipW;
+          const ccy = cy + 16 / vp.zoom;
+          drawPhosphorValueChip(ctx, countLabel, ccx, ccy, vp.zoom, false, true);
+        }
+      }
+    }
+  }
+  // Single-node size chip parity (persistent when selected, matching multi density)
+  if (selection.length === 1 && pathPointSelection.length === 0) {
+    const n = nodes.find((nn) => nn.id === selection[0] && nn.visible);
+    if (n && !isPath(n)) {
+      const corners = nodeCorners(n);
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const p of corners) {
+        minX = Math.min(minX, p.x);
+        minY = Math.min(minY, p.y);
+        maxX = Math.max(maxX, p.x);
+        maxY = Math.max(maxY, p.y);
+      }
+      if (Number.isFinite(minX)) {
+        const ux = minX, uy = minY, uw = maxX - minX, uh = maxY - minY;
+        const sizeLabel = `${Math.round(n.w)}×${Math.round(n.h)}`;
+        const state = useDesign.getState();
+        const liveTransform =
+          state.sizeScrubId === n.id || state.rotationScrubId === n.id || onCanvasTransform;
+        const denser = !liveTransform;
+        const fontPx = denser
+          ? Math.max(7.5, 9 / vp.zoom)
+          : Math.max(10, 13.5 / vp.zoom);
+        ctx.font = `${fontPx}px "IBM Plex Mono", ui-monospace, monospace`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        const tw = ctx.measureText(sizeLabel).width;
+        const padX = (denser ? 4.5 : 10) / vp.zoom;
+        const chipW = tw + padX;
+        const cx = ux + uw - chipW;
+        const cy = uy - 2 / vp.zoom;
+        drawPhosphorValueChip(ctx, sizeLabel, cx, cy, vp.zoom, liveTransform, denser);
       }
     }
   }
