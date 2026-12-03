@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Crop, Download, Grid3x3, Maximize2, Minus, Plus, Redo2, Ruler, Save, Scan, Search, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { campaignPages } from "@/lib/design/campaign";
 import { campaignDocsFromIndex, campaignReadoutFromSizes, downloadCampaignPdf, downloadCampaignSvg } from "@/lib/design/export-campaign";
 import { downloadDataUrl, downloadPrintPdf, downloadSvg, exportJpeg, exportPng, exportPrintPng, slug } from "@/lib/design/export";
+import { drawDocument } from "@/lib/design/render";
 import {
   cropIsolateDocument,
   cropSelectionDocument,
@@ -266,7 +267,7 @@ export function TopBar() {
               </div>
             </div>
             <select
-              className="mb-1.5 h-6 w-full rounded-[6px] border border-border bg-surface-alt px-1 font-mono text-[9px] text-ink"
+              className="mb-1 h-6 w-full rounded-[6px] border border-border bg-surface-alt px-1 font-mono text-[9px] text-ink"
               value={scale}
               onChange={(e) => setScale(Number(e.target.value))}
               aria-label="Export scale"
@@ -275,6 +276,7 @@ export function TopBar() {
               <option value={2}>2×</option>
               <option value={3}>3×</option>
             </select>
+            <ExportPreview doc={doc} scale={scale} selection={selection} />
             <Button size="sm" className="mb-0.5 h-6 w-full rounded-[6px] px-2 text-[9px]" onClick={() => exportFile("png")}>
               PNG
             </Button>
@@ -387,6 +389,100 @@ export function TopBar() {
         )}
       </div>
     </header>
+  );
+}
+
+
+function ExportPreview({ doc, scale, selection }: { doc: DesignDocument; scale: number; selection: string[] }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const previewDoc = selection.length > 0 ? cropSelectionDocument(doc, selection) ?? doc : doc;
+  const isSel = selection.length > 0 && previewDoc !== doc;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const dpr = window.devicePixelRatio || 1;
+    const maxW = 168;
+    const maxH = 96;
+    const aw = Math.max(1, previewDoc.artboard.width);
+    const ah = Math.max(1, previewDoc.artboard.height);
+    const fit = Math.min(maxW / aw, maxH / ah);
+    const cssW = Math.max(32, Math.round(aw * fit));
+    const cssH = Math.max(24, Math.round(ah * fit));
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    canvas.style.width = `${cssW}px`;
+    canvas.style.height = `${cssH}px`;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawDocument(ctx, previewDoc, {
+      dpr,
+      viewport: { zoom: fit, x: 0, y: 0 },
+      skipChrome: true,
+    });
+    if (isSel) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(63,198,255,0.85)";
+      ctx.lineWidth = 1 * dpr;
+      const m = 3 * dpr;
+      const len = 6 * dpr;
+      // top-left
+      ctx.beginPath();
+      ctx.moveTo(m, m + len);
+      ctx.lineTo(m, m);
+      ctx.lineTo(m + len, m);
+      ctx.stroke();
+      // top-right
+      ctx.beginPath();
+      ctx.moveTo(canvas.width - m, m + len);
+      ctx.lineTo(canvas.width - m, m);
+      ctx.lineTo(canvas.width - m - len, m);
+      ctx.stroke();
+      // bottom-left
+      ctx.beginPath();
+      ctx.moveTo(m, canvas.height - m - len);
+      ctx.lineTo(m, canvas.height - m);
+      ctx.lineTo(m + len, canvas.height - m);
+      ctx.stroke();
+      // bottom-right
+      ctx.beginPath();
+      ctx.moveTo(canvas.width - m, canvas.height - m - len);
+      ctx.lineTo(canvas.width - m, canvas.height - m);
+      ctx.lineTo(canvas.width - m - len, canvas.height - m);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }, [previewDoc, isSel]);
+
+  const outW = Math.round(previewDoc.artboard.width * scale);
+  const outH = Math.round(previewDoc.artboard.height * scale);
+  const glow = 0.18 + scale * 0.12;
+  const ring = 0.35 + scale * 0.15;
+  return (
+    <div className="mb-1.5 flex flex-col items-center gap-0.5" data-export-preview>
+      <div
+        className="relative rounded-[4px] border bg-black/40 p-0.5"
+        style={{
+          borderColor: `rgba(63,198,255,${ring})`,
+          boxShadow: `0 0 ${4 + scale * 3}px rgba(63,198,255,${glow})`,
+        }}
+      >
+        <canvas ref={canvasRef} className="block rounded-[2px]" aria-label="Export preview" />
+        <div className="absolute -right-1 -top-1 rounded-[3px] border border-phosphor/60 bg-black/70 px-0.5 py-px font-mono text-[7px] leading-none text-phosphor">
+          {scale}×
+        </div>
+        {isSel && (
+          <div className="absolute -left-1 -top-1 rounded-[3px] border border-phosphor/60 bg-black/70 px-0.5 py-px font-mono text-[7px] leading-none text-phosphor">
+            SEL·{previewDoc.nodes.length}
+          </div>
+        )}
+      </div>
+      <div className="font-mono text-[8px] leading-none tracking-wide text-phosphor">
+        {outW}×{outH}
+        {isSel ? ` sel · ${doc.artboard.width}×${doc.artboard.height}` : ""}
+      </div>
+    </div>
   );
 }
 
