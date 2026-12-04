@@ -1,4 +1,31 @@
 ## Done
+- 2026-12-04T06:07Z — Export preview keyboard crop fine control + live readout: Ctrl/Cmd+arrows nudges at 0.2% steps (Shift remains 5%). While a handle is focused and arrows are used, a phosphor chip appears beside the active handle showing live W/H %; the bottom readout emphasizes (brighter dual-glow) and shows origin + size to 0.1% precision. CLR chip title updated. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (more chip density or live during other transforms)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Keyboard crop nudge with numeric entry or absolute set
+
+## Done
+- 2026-12-04T05:03Z — Export preview focused crop handle arrow nudge: with a handle focused (Tab cycle), plain arrow keys edge-nudge that handle (1% steps, Shift for 5%) without requiring Alt. Alt+arrows still translates the frame when no handle is focused. CLR chip title updated. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (more chip density or live during other transforms)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Fine control or live readout during keyboard crop nudge
+
+## Done
+- 2026-12-04T04:05Z — Export preview crop handles keyboard focus: Tab cycles the eight phosphor handles (nw→ne→se→sw→n→e→s→w). Focused handle gets dual-glow ring + scale parity with hover. Alt+arrows now prefers the focused handle for edge nudge (falls back to hover). CLR chip title mentions Tab. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (more chip density or live during other transforms)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Keyboard arrow nudge of focused crop handle without Alt (or fine control)
+
+## Done
 - 2026-12-04T02:01Z — Export preview edge-specific crop nudge: hovering a crop handle (phosphor scale + glow) then Alt+arrows adjusts that edge (1% steps, Shift for 5%). Without hover, Alt+Shift+arrows expands the matching side (Left=left edge, Right=right, etc.). Plain Alt+arrows still translates the frame. CLR chip title updated. Typecheck, build, smoke clean (hub content visible, canvas present).
 
 ## Next recommended

@@ -420,6 +420,9 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [aspectLock, setAspectLock] = useState(false);
   const [hoverHandle, setHoverHandle] = useState<string | null>(null);
+  const [focusedHandle, setFocusedHandle] = useState<string | null>(null);
+  const [liveNudge, setLiveNudge] = useState(false);
+  const nudgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previewDoc = selection.length > 0 ? cropSelectionDocument(doc, selection) ?? doc : doc;
   const isSel = selection.length > 0 && previewDoc !== doc;
   useEffect(() => {
@@ -488,8 +491,9 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
     }
   }, [previewDoc, isSel, scale, crop]);
 
-  // Keyboard clear (Esc / Delete / Backspace) and Alt+arrows nudge while export preview is open.
-  // Alt+arrows moves the frame; Alt+Shift+arrows or a hovered handle + Alt+arrows adjusts the matching edge.
+  // Keyboard clear (Esc / Delete / Backspace) and arrows nudge while export preview is open.
+  // Focused handle + arrows edge-nudges (Shift for 5%, Ctrl/Cmd for 0.2%). Alt+arrows translates the frame (or edge if hovered/Shift).
+  // Tab cycles focus among the eight crop handles. Live phosphor chip appears beside the active handle during nudge.
   useEffect(() => {
     if (!crop) return;
     const onKey = (e: KeyboardEvent) => {
@@ -498,15 +502,15 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
         setCrop(null);
         return;
       }
-      if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      if ((e.altKey || focusedHandle) && (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown")) {
         e.preventDefault();
-        const step = e.shiftKey ? 0.05 : 0.01;
+        const step = (e.ctrlKey || e.metaKey) ? 0.002 : e.shiftKey ? 0.05 : 0.01;
         let { x, y, w, h } = crop;
-        const edge = hoverHandle && (e.shiftKey || true) ? hoverHandle : null; // prefer hovered handle
-        // If no hover, Alt+Shift still does edge in arrow direction
-        const doEdge = Boolean(edge) || e.shiftKey;
+        // Focused handle always edge-nudges (arrows alone). Hover prefers edge. Alt without focus translates unless Shift.
+        const edge = focusedHandle || (hoverHandle && (e.altKey || e.shiftKey) ? hoverHandle : null);
+        const doEdge = Boolean(focusedHandle) || Boolean(edge) || e.shiftKey;
         if (doEdge) {
-          const target = edge || (e.key === "ArrowLeft" ? "w" : e.key === "ArrowRight" ? "e" : e.key === "ArrowUp" ? "n" : "s");
+          const target = edge || focusedHandle || (e.key === "ArrowLeft" ? "w" : e.key === "ArrowRight" ? "e" : e.key === "ArrowUp" ? "n" : "s");
           if (target === "w" || target === "nw" || target === "sw") {
             const nx = Math.max(0, x - step);
             const dw = x - nx;
@@ -524,18 +528,21 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
             h = Math.min(1 - y, h + step);
           }
         } else {
-          // plain Alt+arrows: translate the frame
+          // plain Alt+arrows (no focus/hover): translate the frame
           if (e.key === "ArrowLeft") x = Math.max(0, Math.min(1 - w, x - step));
           if (e.key === "ArrowRight") x = Math.max(0, Math.min(1 - w, x + step));
           if (e.key === "ArrowUp") y = Math.max(0, Math.min(1 - h, y - step));
           if (e.key === "ArrowDown") y = Math.max(0, Math.min(1 - h, y + step));
         }
         setCrop({ x, y, w, h });
+        setLiveNudge(true);
+        if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
+        nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [crop, setCrop, hoverHandle]);
+  }, [crop, setCrop, hoverHandle, focusedHandle]);
 
   const baseW = crop ? Math.round(previewDoc.artboard.width * crop.w) : previewDoc.artboard.width;
   const baseH = crop ? Math.round(previewDoc.artboard.height * crop.h) : previewDoc.artboard.height;
@@ -579,8 +586,13 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
           return (
             <div
               key={k}
-              className={`absolute -ml-1 -mt-1 rounded-full border border-phosphor ${isCorner ? "size-2.5 bg-phosphor/50 shadow-[0_0_6px_rgba(63,198,255,0.7)]" : "size-1.5 bg-phosphor/30"} ${hoverHandle === k ? "scale-125 bg-phosphor shadow-[0_0_10px_rgba(63,198,255,0.9)]" : ""}`}
+              tabIndex={0}
+              role="button"
+              aria-label={`Crop ${k} handle`}
+              className={`absolute -ml-1 -mt-1 rounded-full border border-phosphor outline-none focus-visible:ring-2 focus-visible:ring-phosphor focus-visible:ring-offset-1 focus-visible:ring-offset-black ${isCorner ? "size-2.5 bg-phosphor/50 shadow-[0_0_6px_rgba(63,198,255,0.7)]" : "size-1.5 bg-phosphor/30"} ${hoverHandle === k || focusedHandle === k ? "scale-125 bg-phosphor shadow-[0_0_10px_rgba(63,198,255,0.9)]" : ""} ${focusedHandle === k ? "ring-2 ring-phosphor" : ""}`}
               style={{ left: `${cx * 100}%`, top: `${cy * 100}%`, cursor }}
+              onFocus={() => setFocusedHandle(k)}
+              onBlur={() => setFocusedHandle(null)}
               onPointerEnter={() => setHoverHandle(k)}
               onPointerLeave={() => setHoverHandle(null)}
               onPointerDown={(e) => {
@@ -624,6 +636,25 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
             />
           );
         })}
+        {focusedHandle && liveNudge && crop && (() => {
+          const h = handles.find((hh) => hh.k === focusedHandle);
+          if (!h) return null;
+          const cx = crop.x + h.px * crop.w;
+          const cy = crop.y + h.py * crop.h;
+          const label = (focusedHandle === "w" || focusedHandle === "e" || focusedHandle.includes("w") || focusedHandle.includes("e"))
+            ? `W ${Math.round(crop.w * 1000) / 10}%`
+            : `H ${Math.round(crop.h * 1000) / 10}%`;
+          const corner = focusedHandle.length === 2;
+          const full = corner ? `W${Math.round(crop.w*1000)/10} H${Math.round(crop.h*1000)/10}` : label;
+          return (
+            <div
+              className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-[3px] border border-phosphor bg-black/80 px-1 py-px font-mono text-[7px] leading-none text-phosphor shadow-[0_0_8px_rgba(63,198,255,0.8)]"
+              style={{ left: `${cx * 100}%`, top: `${(cy * 100) + 3}%` }}
+            >
+              {full}
+            </div>
+          );
+        })()}
         <div className="absolute -right-1 -top-1 rounded-[3px] border border-phosphor/60 bg-black/70 px-0.5 py-px font-mono text-[7px] leading-none text-phosphor">
           {scale}×
         </div>
@@ -646,14 +677,14 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
             type="button"
             className="absolute -left-1 -bottom-1 rounded-[3px] border border-phosphor/60 bg-black/70 px-0.5 py-px font-mono text-[7px] leading-none text-phosphor"
             onClick={() => setCrop(null)}
-            title="Clear crop frame (Esc / Del / double-click) · Alt+arrows move · hover handle + Alt+arrows or Alt+Shift+arrows edge nudge"
+            title="Clear crop frame (Esc / Del / double-click) · Tab to cycle handles · arrows on focused handle edge-nudge (Shift 5% · Ctrl 0.2%) · Alt+arrows move frame"
           >
             CLR
           </button>
         )}
       </div>
-      <div className="rounded-[3px] border border-phosphor/50 bg-black/50 px-1 py-px font-mono text-[9px] leading-none tracking-wide text-phosphor">
-        {outW}×{outH}{isSel ? ` · sel` : ""}{crop ? ` · crop ${Math.round(crop.x*100)}%,${Math.round(crop.y*100)}% · ${aspect}` : ""}
+      <div className={`rounded-[3px] border px-1 py-px font-mono text-[9px] leading-none tracking-wide ${liveNudge ? "border-phosphor bg-phosphor/15 text-phosphor shadow-[0_0_8px_rgba(63,198,255,0.6)]" : "border-phosphor/50 bg-black/50 text-phosphor"}`}>
+        {outW}×{outH}{isSel ? ` · sel` : ""}{crop ? ` · crop ${Math.round(crop.x*1000)/10}%,${Math.round(crop.y*1000)/10}% · ${Math.round(crop.w*1000)/10}×${Math.round(crop.h*1000)/10}% · ${aspect}` : ""}
       </div>
     </div>
   );
