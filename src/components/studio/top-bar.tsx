@@ -55,6 +55,7 @@ export function TopBar() {
   const selection = useDesign((s) => s.selection);
   const isolateSnapshot = useDesign((s) => s.isolateSnapshot);
   const [scale, setScale] = useState(2);
+  const [crop, setCrop] = useState<{x:number;y:number;w:number;h:number} | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [socialPreset, setSocialPreset] = useState("ig-post");
 
@@ -133,7 +134,26 @@ export function TopBar() {
     } else if (kind === "campaign-pdf") {
       downloadCampaignPdf(campaign, doc.name, scale);
     } else {
-      downloadDataUrl(exportPng(doc, scale), `${slug(doc.name)}.png`);
+      let url = exportPng(doc, scale);
+      if (crop) {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * crop.w);
+          c.height = Math.round(img.height * crop.h);
+          const ctx = c.getContext("2d");
+          if (ctx) {
+            ctx.drawImage(img, crop.x * img.width, crop.y * img.height, crop.w * img.width, crop.h * img.height, 0, 0, c.width, c.height);
+            downloadDataUrl(c.toDataURL("image/png"), `${slug(doc.name)}.png`);
+          }
+        };
+        img.src = url;
+        toast.success(`Exported PNG @${scale}× · cropped`);
+        setExportOpen(false);
+        return;
+      }
+      downloadDataUrl(url, `${slug(doc.name)}.png`);
+      // cropped or full handled above
     }
     toast.success(
       kind === "campaign-pdf"
@@ -266,17 +286,20 @@ export function TopBar() {
                 {doc.artboard.width}×{doc.artboard.height} @ {scale}×
               </div>
             </div>
-            <select
-              className="mb-1 h-6 w-full rounded-[6px] border border-border bg-surface-alt px-1 font-mono text-[9px] text-ink"
-              value={scale}
-              onChange={(e) => setScale(Number(e.target.value))}
-              aria-label="Export scale"
-            >
-              <option value={1}>1×</option>
-              <option value={2}>2×</option>
-              <option value={3}>3×</option>
-            </select>
-            <ExportPreview doc={doc} scale={scale} selection={selection} />
+            <div className="mb-1 flex items-center gap-1.5">
+              <input
+                type="range"
+                min={1}
+                max={4}
+                step={1}
+                value={scale}
+                onChange={(e) => setScale(Number(e.target.value))}
+                aria-label="Export scale"
+                className="range-phosphor h-1.5 flex-1" data-fill-range style={{ ["--fill-percent" as any]: String((scale - 1) / 3) }}
+              />
+              <span className="w-6 shrink-0 text-right font-mono text-[9px] text-phosphor">{scale}×</span>
+            </div>
+            <ExportPreview doc={doc} scale={scale} selection={selection} crop={crop} setCrop={setCrop} />
             <Button size="sm" className="mb-0.5 h-6 w-full rounded-[6px] px-2 text-[9px]" onClick={() => exportFile("png")}>
               PNG
             </Button>
@@ -393,8 +416,9 @@ export function TopBar() {
 }
 
 
-function ExportPreview({ doc, scale, selection }: { doc: DesignDocument; scale: number; selection: string[] }) {
+function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDocument; scale: number; selection: string[]; crop: {x:number;y:number;w:number;h:number} | null; setCrop: (c: {x:number;y:number;w:number;h:number} | null) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [aspectLock, setAspectLock] = useState(false);
   const previewDoc = selection.length > 0 ? cropSelectionDocument(doc, selection) ?? doc : doc;
   const isSel = selection.length > 0 && previewDoc !== doc;
   useEffect(() => {
@@ -421,31 +445,39 @@ function ExportPreview({ doc, scale, selection }: { doc: DesignDocument; scale: 
       viewport: { zoom: fit, x: 0, y: 0 },
       skipChrome: true,
     });
+    if (crop) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(63,198,255,0.9)";
+      ctx.lineWidth = 1 * dpr;
+      ctx.setLineDash([4 * dpr, 3 * dpr]);
+      const cx = crop.x * canvas.width;
+      const cy = crop.y * canvas.height;
+      const cw = crop.w * canvas.width;
+      const ch = crop.h * canvas.height;
+      ctx.strokeRect(cx, cy, cw, ch);
+      ctx.restore();
+    }
     if (isSel) {
       ctx.save();
       ctx.strokeStyle = "rgba(63,198,255,0.85)";
       ctx.lineWidth = 1 * dpr;
       const m = 3 * dpr;
       const len = 6 * dpr;
-      // top-left
       ctx.beginPath();
       ctx.moveTo(m, m + len);
       ctx.lineTo(m, m);
       ctx.lineTo(m + len, m);
       ctx.stroke();
-      // top-right
       ctx.beginPath();
       ctx.moveTo(canvas.width - m, m + len);
       ctx.lineTo(canvas.width - m, m);
       ctx.lineTo(canvas.width - m - len, m);
       ctx.stroke();
-      // bottom-left
       ctx.beginPath();
       ctx.moveTo(m, canvas.height - m - len);
       ctx.lineTo(m, canvas.height - m);
       ctx.lineTo(m + len, canvas.height - m);
       ctx.stroke();
-      // bottom-right
       ctx.beginPath();
       ctx.moveTo(canvas.width - m, canvas.height - m - len);
       ctx.lineTo(canvas.width - m, canvas.height - m);
@@ -453,12 +485,40 @@ function ExportPreview({ doc, scale, selection }: { doc: DesignDocument; scale: 
       ctx.stroke();
       ctx.restore();
     }
-  }, [previewDoc, isSel]);
+  }, [previewDoc, isSel, scale, crop]);
 
-  const outW = Math.round(previewDoc.artboard.width * scale);
-  const outH = Math.round(previewDoc.artboard.height * scale);
+  // Keyboard clear (Esc / Delete / Backspace) while export preview is open
+  useEffect(() => {
+    if (!crop) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" || e.key === "Delete" || e.key === "Backspace") {
+        e.preventDefault();
+        setCrop(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [crop, setCrop]);
+
+  const baseW = crop ? Math.round(previewDoc.artboard.width * crop.w) : previewDoc.artboard.width;
+  const baseH = crop ? Math.round(previewDoc.artboard.height * crop.h) : previewDoc.artboard.height;
+  const outW = Math.round(baseW * scale);
+  const outH = Math.round(baseH * scale);
+  const aspect = baseH > 0 ? (baseW / baseH).toFixed(2) : "—";
   const glow = 0.18 + scale * 0.12;
   const ring = 0.35 + scale * 0.15;
+
+  const handles = [
+    { px: 0, py: 0, k: "nw", cursor: "nwse-resize" },
+    { px: 1, py: 0, k: "ne", cursor: "nesw-resize" },
+    { px: 1, py: 1, k: "se", cursor: "nwse-resize" },
+    { px: 0, py: 1, k: "sw", cursor: "nesw-resize" },
+    { px: 0.5, py: 0, k: "n", cursor: "ns-resize" },
+    { px: 1, py: 0.5, k: "e", cursor: "ew-resize" },
+    { px: 0.5, py: 1, k: "s", cursor: "ns-resize" },
+    { px: 0, py: 0.5, k: "w", cursor: "ew-resize" },
+  ] as const;
+
   return (
     <div className="mb-1.5 flex flex-col items-center gap-0.5" data-export-preview>
       <div
@@ -468,7 +528,63 @@ function ExportPreview({ doc, scale, selection }: { doc: DesignDocument; scale: 
           boxShadow: `0 0 ${4 + scale * 3}px rgba(63,198,255,${glow})`,
         }}
       >
-        <canvas ref={canvasRef} className="block rounded-[2px]" aria-label="Export preview" />
+        <canvas
+          ref={canvasRef}
+          className="block rounded-[2px]"
+          aria-label="Export preview"
+          onDoubleClick={() => crop && setCrop(null)}
+          title={crop ? "Double-click to clear crop" : undefined}
+        />
+        {handles.map(({ px, py, k, cursor }) => {
+          const cx = crop ? crop.x + px * crop.w : px;
+          const cy = crop ? crop.y + py * crop.h : py;
+          const isCorner = k.length === 2;
+          return (
+            <div
+              key={k}
+              className={`absolute -ml-1 -mt-1 rounded-full border border-phosphor ${isCorner ? "size-2.5 bg-phosphor/50 shadow-[0_0_6px_rgba(63,198,255,0.7)]" : "size-1.5 bg-phosphor/30"}`}
+              style={{ left: `${cx * 100}%`, top: `${cy * 100}%`, cursor }}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                const startX = e.clientX;
+                const startY = e.clientY;
+                const startCrop = crop || { x: 0, y: 0, w: 1, h: 1 };
+                const startAspect = startCrop.h > 0 ? startCrop.w / startCrop.h : 1;
+                const move = (ev: PointerEvent) => {
+                  const dx = (ev.clientX - startX) / 160;
+                  const dy = (ev.clientY - startY) / 90;
+                  let nx = startCrop.x, ny = startCrop.y, nw = startCrop.w, nh = startCrop.h;
+                  const shiftLock = aspectLock || ev.shiftKey;
+                  if (k === "nw") { nx += dx; ny += dy; nw -= dx; nh -= dy; }
+                  else if (k === "ne") { ny += dy; nw += dx; nh -= dy; }
+                  else if (k === "se") { nw += dx; nh += dy; }
+                  else if (k === "sw") { nx += dx; nw -= dx; nh += dy; }
+                  else if (k === "n") { ny += dy; nh -= dy; }
+                  else if (k === "s") { nh += dy; }
+                  else if (k === "e") { nw += dx; }
+                  else if (k === "w") { nx += dx; nw -= dx; }
+                  if (shiftLock && (k === "nw" || k === "ne" || k === "se" || k === "sw")) {
+                    if (Math.abs(dx) > Math.abs(dy)) {
+                      nh = nw / startAspect;
+                      if (k === "nw" || k === "ne") ny = startCrop.y + startCrop.h - nh;
+                    } else {
+                      nw = nh * startAspect;
+                      if (k === "nw" || k === "sw") nx = startCrop.x + startCrop.w - nw;
+                    }
+                  }
+                  nw = Math.max(0.05, Math.min(1 - nx, nw));
+                  nh = Math.max(0.05, Math.min(1 - ny, nh));
+                  nx = Math.max(0, Math.min(1 - nw, nx));
+                  ny = Math.max(0, Math.min(1 - nh, ny));
+                  setCrop({ x: nx, y: ny, w: nw, h: nh });
+                };
+                const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+                window.addEventListener("pointermove", move);
+                window.addEventListener("pointerup", up);
+              }}
+            />
+          );
+        })}
         <div className="absolute -right-1 -top-1 rounded-[3px] border border-phosphor/60 bg-black/70 px-0.5 py-px font-mono text-[7px] leading-none text-phosphor">
           {scale}×
         </div>
@@ -477,10 +593,28 @@ function ExportPreview({ doc, scale, selection }: { doc: DesignDocument; scale: 
             SEL·{previewDoc.nodes.length}
           </div>
         )}
+        <button
+          type="button"
+          className={`absolute -right-1 -bottom-1 rounded-[3px] border px-0.5 py-px font-mono text-[7px] leading-none ${aspectLock ? "border-phosphor bg-phosphor/20 text-phosphor" : "border-phosphor/40 bg-black/70 text-ink-faint"}`}
+          onClick={() => setAspectLock((v) => !v)}
+          title="Aspect lock (or hold Shift)"
+          aria-pressed={aspectLock}
+        >
+          {aspectLock ? "LOCK" : "FREE"}
+        </button>
+        {crop && (
+          <button
+            type="button"
+            className="absolute -left-1 -bottom-1 rounded-[3px] border border-phosphor/60 bg-black/70 px-0.5 py-px font-mono text-[7px] leading-none text-phosphor"
+            onClick={() => setCrop(null)}
+            title="Clear crop frame (Esc / Del / double-click)"
+          >
+            CLR
+          </button>
+        )}
       </div>
-      <div className="font-mono text-[8px] leading-none tracking-wide text-phosphor">
-        {outW}×{outH}
-        {isSel ? ` sel · ${doc.artboard.width}×${doc.artboard.height}` : ""}
+      <div className="rounded-[3px] border border-phosphor/50 bg-black/50 px-1 py-px font-mono text-[9px] leading-none tracking-wide text-phosphor">
+        {outW}×{outH}{isSel ? ` · sel` : ""}{crop ? ` · crop · ${aspect}` : ""}
       </div>
     </div>
   );

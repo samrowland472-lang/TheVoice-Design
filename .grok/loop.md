@@ -1,4 +1,61 @@
 ## Done
+- 2026-12-04T00:03Z — Export preview crop clear via keyboard + double-click: Esc, Delete, or Backspace clears the active crop frame while the export menu is open. Double-clicking the preview canvas does the same. CLR chip title now mentions the shortcuts. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (more chip density or live during other transforms)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Keyboard nudge of crop frame edges (Alt+arrows already in image crop)
+
+## Done
+- 2026-12-03T23:04Z — Export preview crop clear: phosphor CLR chip appears at bottom-left of the preview when a crop frame is active. Click clears the crop (resets to full frame) while keeping the denser handles, FREE/LOCK aspect, and live size/aspect readout. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (more chip density or live during other transforms)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Crop reset / clear in export preview (done) → next: keyboard clear or double-click canvas to clear
+
+## Done
+- 2026-12-03T20:05Z — Export preview crop density + aspect lock: added mid-edge handles (N/E/S/W) alongside denser corner handles (phosphor dual-glow). FREE/LOCK toggle (or hold Shift) constrains corner drags to the starting aspect. Size chip now shows live aspect ratio when cropped. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (more chip density or live during other transforms)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Crop reset / clear in export preview
+
+## Done
+- 2026-12-03T13:10Z — Export preview interactive crop: phosphor range scrubber now uses filled range-phosphor track (live fill from 1–4×). Added draggable corner handles on the preview canvas for a custom crop frame (dashed phosphor stroke). Size readout and PNG export respect the crop (post-crops the high-res canvas). Complements existing selection crop and scale badge. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Done
+- 2026-12-03T12:15Z — Export preview depth: replaced discrete scale select with a live phosphor range scrubber (1–4×) in the export menu. Preview canvas and output size chip now update continuously as the slider moves; size readout is denser with a bordered phosphor plate. Complements existing selection crop frame and scale badge. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (more chip density or live during other transforms)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Interactive crop handles in export preview
+
+## Done
+- 2026-12-03T11:08Z — Live position readout during on-canvas node move: while dragging a node, an emphasized phosphor X,Y chip appears upright near the top-left corner showing the live origin coordinates. Complements existing live size (scale) and angle (rotate) readouts. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (more chip density or live during other transforms)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Export preview depth (e.g. live scale preview or crop handles)
+
+## Done
+- 2026-12-03T10:07Z — Live size readout during on-canvas node scale: while dragging a resize handle, an emphasized phosphor W×H chip appears upright beside the active handle showing the live snapped size. Complements existing size-chip emphasis and the live angle readout on rotate. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (more chip density or live during other transforms)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Export preview depth (e.g. live scale preview or crop handles)
+
+## Done
 - 2026-12-03T08:05Z — Live angle readout during on-canvas node rotate: while dragging the rotate handle, an emphasized phosphor ° chip appears upright beside the handle showing the live snapped angle. Complements existing size-chip emphasis on scale/rotate. Typecheck, build, smoke clean (hub content visible, canvas present).
 
 ## Next recommended
