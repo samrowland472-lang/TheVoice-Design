@@ -536,7 +536,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
 
   // Keyboard clear (Esc / Delete / Backspace) and arrows nudge while export preview is open.
   // Focused handle or edge chip + arrows edge-nudges. In % mode: Shift 5%, Ctrl/Cmd 0.2%. In PX mode: 1px / Shift 10px / Ctrl 0.2px (axis-aware). Alt+arrows translates the frame (or edge if hovered/Shift).
-  // Tab cycles focus among the eight crop handles and the four always-on edge chips. Live phosphor chip appears beside the active handle during nudge. Edge chips brighten when focused and Enter focuses the matching numeric field.
+  // Tab cycles focus among the eight crop handles and the four always-on edge chips. Live phosphor chip appears beside the active handle during nudge. Edge chips brighten + scale with smooth transition on focus, drag, or hover; Enter focuses the matching numeric field.
   useEffect(() => {
     if (!crop) return;
     const aw = Math.max(1, previewDoc.artboard.width);
@@ -545,6 +545,14 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
       if (e.key === "Escape" || e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault();
         setCrop(null);
+        return;
+      }
+      // Keyboard shortcut: P toggles absolute PX / percent mode while export preview is active (not typing in a field).
+      if ((e.key === "p" || e.key === "P") && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+        const target = e.target as HTMLElement | null;
+        if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+        e.preventDefault();
+        setAbsMode((v) => !v);
         return;
       }
       if ((e.altKey || focusedHandle) && (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown")) {
@@ -659,7 +667,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
                 key={field}
                 type="button"
                 tabIndex={0}
-                className={`pointer-events-auto absolute z-20 rounded-[3px] border px-1 py-px font-mono text-[7px] leading-none shadow-[0_0_6px_rgba(63,198,255,0.6)] outline-none focus-visible:ring-2 focus-visible:ring-phosphor focus-visible:ring-offset-1 focus-visible:ring-offset-black ${active ? "border-phosphor bg-black/85 text-phosphor shadow-[0_0_10px_rgba(63,198,255,0.9)] scale-105" : "border-phosphor/55 bg-black/65 text-phosphor/80"}`}
+                className={`pointer-events-auto absolute z-20 rounded-[3px] border px-1 py-px font-mono text-[7px] leading-none shadow-[0_0_6px_rgba(63,198,255,0.6)] outline-none transition-all duration-200 ease-out focus-visible:ring-2 focus-visible:ring-phosphor focus-visible:ring-offset-1 focus-visible:ring-offset-black ${active ? "border-phosphor bg-black/85 text-phosphor shadow-[0_0_12px_rgba(63,198,255,0.95)] scale-105" : "border-phosphor/55 bg-black/65 text-phosphor/80 hover:border-phosphor/80 hover:bg-black/75"} ${absMode ? "ring-1 ring-phosphor/40" : ""}`}
                 style={style}
                 onFocus={() => setFocusedField(field)}
                 onBlur={() => setFocusedField((f) => (f === field ? null : f))}
@@ -668,6 +676,11 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
                 onClick={() => {
                   setFocusedField(field);
                   fieldRefs.current[field]?.focus();
+                }}
+                onDoubleClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setAbsMode((v) => !v);
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -703,7 +716,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
                     nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
                   }
                 }}
-                title={`Focus ${field.toUpperCase()} field · ${label} · hover brightens · Tab cycle · Enter focuses field · arrows nudge`}
+                title={`Focus ${field.toUpperCase()} field · ${label} · hover/focus brightens · Tab cycle · Enter focuses field · arrows nudge · double-click or P toggles % / PX`}
                 aria-label={`Crop ${field} measurement`}
               >
                 {label}
@@ -820,7 +833,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
             type="button"
             className="absolute -left-1 -bottom-1 rounded-[3px] border border-phosphor/60 bg-black/70 px-0.5 py-px font-mono text-[7px] leading-none text-phosphor"
             onClick={() => setCrop(null)}
-            title="Clear crop frame (Esc / Del / double-click) · Tab cycles handles + edge chips · arrows on focused handle or edge chip edge-nudge (%: Shift 5% Ctrl 0.2%; PX: 1px Shift 10px Ctrl 0.2px) · Alt+arrows move frame · type % or absolute px in fields (toggle PX/% · arrows ±0.1%/1px Shift ±1%/10px · LOCK keeps aspect · Enter commits) · click or Tab or hover edge chips to focus/brighten the matching field (mode-mirrored %·px or px·%; brighter on focus/drag/hover)"
+            title="Clear crop frame (Esc / Del / double-click) · Tab cycles handles + edge chips · arrows on focused handle or edge chip edge-nudge (%: Shift 5% Ctrl 0.2%; PX: 1px Shift 10px Ctrl 0.2px) · Alt+arrows move frame · type % or absolute px in fields (toggle PX/% · P key or double-click edge chip · arrows ±0.1%/1px Shift ±1%/10px · LOCK keeps aspect · Enter commits) · click or Tab or hover edge chips to focus/brighten the matching field (mode-mirrored %·px or px·%; brighter on focus/drag/hover) · double-click edge chip or P toggles % / PX"
           >
             CLR
           </button>
@@ -1021,7 +1034,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
             type="button"
             className={`rounded-[2px] border px-0.5 py-px font-mono text-[7px] leading-none ${absMode ? "border-phosphor bg-phosphor/20 text-phosphor" : "border-phosphor/40 bg-black/70 text-ink-faint"}`}
             onClick={() => setAbsMode((v) => !v)}
-            title={absMode ? "Switch to percent" : "Switch to absolute pixels"}
+            title={absMode ? "Switch to percent (P)" : "Switch to absolute pixels (P)"}
             aria-pressed={absMode}
           >
             {absMode ? "PX" : "%"}

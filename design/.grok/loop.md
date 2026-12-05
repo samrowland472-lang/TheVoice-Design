@@ -1,4 +1,49 @@
 ## Done
+- 2026-12-05T12:05Z — Appearance primary rows densified: single-node Opacity + Blend and multi Shared Opacity + Blend now sit side-by-side in a 2-col grid (gap-1). Opacity range + percent field tighter (gap-0.5, text-[7px], w-9); Blend select text-[7px] w-full. Matches Transform densification parity. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any
+- Optional: live edge chips also during pure keyboard nudge (already covered by focused field)
+- On-canvas crop readout that mirrors absolute PX mode when the toggle is on (done)
+- Further densify Fill/Stroke primary rows if needed
+
+## Done
+- 2026-12-05T11:05Z — Single-node primary Transform rows densified: X/Y/W/H grid gap reduced from gap-2 to gap-1 for tighter parity with mixed/multi secondary density (h-5 / text-[7px] style). Labels and fields remain compact mono. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any
+- Optional: live edge chips also during pure keyboard nudge (already covered by focused field)
+- On-canvas crop readout that mirrors absolute PX mode when the toggle is on (done)
+- Further densify Appearance primary rows (opacity/blend) if needed
+
+## Done
+- 2026-12-05T09:04Z — Export preview: keyboard shortcut P toggles absolute PX / percent mode while the preview is active (ignored when typing in a numeric field). Matches the field toggle and double-click on edge chips. Tooltips, CLR title, and the %/PX button now mention the P key. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any
+- Polish any leftover single-node primary rows
+- Optional: live edge chips also during pure keyboard nudge (already covered by focused field)
+- On-canvas crop readout that mirrors absolute PX mode when the toggle is on (done)
+
+## Done
+- 2026-12-05T08:05Z — Export preview edge chips: double-click any of the four always-on %·px / px·% plates toggles absolute PX mode live (same as the field toggle). Subtle ring cue on plates while in PX mode. Tooltips and CLR title updated. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any
+- Polish any leftover single-node primary rows
+- Optional: keyboard shortcut for PX/% toggle while export preview focused
+- On-canvas crop readout that mirrors absolute PX mode when the toggle is on (done)
+
+## Done
+- 2026-12-05T07:10Z — Export preview edge chips polish: smooth CSS transition (duration-200) on brighten/scale for hover/focus/drag, slightly stronger active glow, and refined inactive hover intermediate state. Individual chip tooltips clarified. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any
+- Polish any leftover single-node primary rows
+- Optional: live edge chips also during pure keyboard nudge (already covered by focused field)
+- On-canvas crop readout that mirrors absolute PX mode when the toggle is on (done)
+
+## Done
 - 2026-12-05T06:15Z — Export preview edge chips now brighten and scale on mouse hover (same dual-glow + scale as focus/drag). Hover sets the edge active so the plate reads as the live affordance; focus and drag unchanged. Tooltips updated to mention hover. Typecheck, build, smoke clean (hub content visible, canvas present).
 
 ## Next recommended
