@@ -1,4 +1,48 @@
 ## Done
+- 2026-12-05T00:18Z — Export preview keyboard crop nudge respects absolute PX mode: when PX/% toggle is on, focused-handle or Alt+arrow nudges use 1px (Shift 10px, Ctrl/Cmd 0.2px) converted axis-aware to artboard fractions instead of fixed percentages. % mode unchanged (1%/5%/0.2%). CLR tooltip updated. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (live chips for all edges)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Keyboard crop nudge with absolute px when PX mode is on (done)
+
+## Done
+- 2026-12-04T22:07Z — Export preview absolute px crop fields: toggle PX/% on the X/Y/W/H numeric row switches between percent and absolute artboard pixels. Inputs, arrow nudge (Shift ×10), aspect lock, and bottom readout all respect the mode. CLR tooltip updated. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (live chips for all edges)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Keyboard crop nudge with absolute px when PX mode is on
+
+- 2026-12-04T13:10Z — Export preview live denser %·px measurement chips during handle drag: dragging any crop handle now draws dual-glow phosphor plates for the primary affected edges (x/y/w/h) showing live percentage · absolute pixels. Supports multi-edge (up to 2). CLR title updated. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (live chips for all edges or absolute set)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Keyboard crop nudge with numeric entry or absolute set
+
+## Done
+- 2026-12-04T12:04Z — Export preview denser %·px measurement chips: focused crop edge chips now show live percentage and absolute pixels (e.g. 42.5% · 320px) with stronger dual-glow rings. Nudge handle chips also denser with %·px. CLR title updated. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (live chips during handle drag or multi-edge)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Keyboard crop nudge with numeric entry or absolute set
+
+## Done
+- 2026-12-04T11:05Z — Export preview denser live measurement chips on focused crop edges: focusing any X/Y/W/H numeric field now draws a compact dual-glow phosphor plate (black fill, phosphor stroke + shadow, mono label) beside the solid emphasized edge showing the live percentage. Chip position clamps inside the preview canvas. Complements the existing edge brightening and denser bottom readout. CLR title notes the live chip. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further on-canvas measurement polish (more chip density or live during other transforms)
+- Polish any leftover single-node primary rows
+- Further sparse secondary controls or dialog density if any
+- Keyboard crop nudge with numeric entry or absolute set
+
+## Done
 - 2026-12-04T10:05Z — Export preview focused numeric crop fields + arrow nudge + edge emphasis: focusing any X/Y/W/H field brightens the matching crop edge (solid phosphor) and densifies the bottom readout with origin+size percentages (active dimension in white). ArrowUp/Down on a focused field nudges ±0.1% (Shift ±1%), respecting LOCK aspect. Enter still commits. CLR title updated. Typecheck, build, smoke clean (hub content visible, canvas present).
 
 ## Next recommended

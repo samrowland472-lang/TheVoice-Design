@@ -423,6 +423,8 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
   const [focusedHandle, setFocusedHandle] = useState<string | null>(null);
   const [liveNudge, setLiveNudge] = useState(false);
   const [focusedField, setFocusedField] = useState<"x" | "y" | "w" | "h" | null>(null);
+  const [draggingHandle, setDraggingHandle] = useState<string | null>(null);
+  const [absMode, setAbsMode] = useState(false);
   const nudgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previewDoc = selection.length > 0 ? cropSelectionDocument(doc, selection) ?? doc : doc;
   const isSel = selection.length > 0 && previewDoc !== doc;
@@ -460,7 +462,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
       const cw = crop.w * canvas.width;
       const ch = crop.h * canvas.height;
       ctx.strokeRect(cx, cy, cw, ch);
-      // Emphasize the active numeric dimension with a solid brighter edge
+      // Emphasize the active numeric dimension with a solid brighter edge + denser live value chip
       if (focusedField) {
         ctx.setLineDash([]);
         ctx.strokeStyle = "#3fc6ff";
@@ -480,7 +482,142 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
           ctx.lineTo(cx + cw, cy + ch);
         }
         ctx.stroke();
+
+        // Denser phosphor value chip beside the active edge (% + absolute px)
+        const val = Math.round((crop as any)[focusedField] * 1000) / 10;
+        const aw = previewDoc.artboard.width;
+        const ah = previewDoc.artboard.height;
+        let px = 0;
+        if (focusedField === "x") px = Math.round(crop.x * aw);
+        else if (focusedField === "y") px = Math.round(crop.y * ah);
+        else if (focusedField === "w") px = Math.round(crop.w * aw);
+        else if (focusedField === "h") px = Math.round(crop.h * ah);
+        const label = `${val}% · ${px}px`;
+        const fontSize = Math.max(6.5, 7.5 * dpr);
+        ctx.font = `${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        const metrics = ctx.measureText(label);
+        const padX = 3.5 * dpr;
+        const padY = 1.8 * dpr;
+        const chipW = metrics.width + padX * 2;
+        const chipH = fontSize + padY * 2;
+        let chipX = 0;
+        let chipY = 0;
+        const margin = 5 * dpr;
+        if (focusedField === "x") {
+          chipX = cx - chipW - margin;
+          chipY = cy + ch / 2 - chipH / 2;
+        } else if (focusedField === "y") {
+          chipX = cx + cw / 2 - chipW / 2;
+          chipY = cy - chipH - margin;
+        } else if (focusedField === "w") {
+          chipX = cx + cw + margin;
+          chipY = cy + ch / 2 - chipH / 2;
+        } else if (focusedField === "h") {
+          chipX = cx + cw / 2 - chipW / 2;
+          chipY = cy + ch + margin;
+        }
+        // Clamp inside canvas
+        chipX = Math.max(2, Math.min(canvas.width - chipW - 2, chipX));
+        chipY = Math.max(2, Math.min(canvas.height - chipH - 2, chipY));
+
+        // Dual-glow plate (stronger outer ring + inner)
+        ctx.save();
+        ctx.shadowColor = "rgba(63,198,255,0.85)";
+        ctx.shadowBlur = 8 * dpr;
+        ctx.fillStyle = "rgba(0,0,0,0.82)";
+        ctx.strokeStyle = "#3fc6ff";
+        ctx.lineWidth = 1.2 * dpr;
+        ctx.beginPath();
+        const r = 2.2 * dpr;
+        ctx.roundRect(chipX, chipY, chipW, chipH, r);
+        ctx.fill();
+        ctx.stroke();
+        // second softer outer glow ring
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 0.45;
+        ctx.lineWidth = 2.8 * dpr;
+        ctx.beginPath();
+        ctx.roundRect(chipX - 1.4 * dpr, chipY - 1.4 * dpr, chipW + 2.8 * dpr, chipH + 2.8 * dpr, r + 1);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#3fc6ff";
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "center";
+        ctx.fillText(label, chipX + chipW / 2, chipY + chipH / 2);
+        ctx.restore();
       }
+
+      // Live denser %·px chips during handle drag (primary edges affected)
+      if (draggingHandle && crop) {
+        const aw = previewDoc.artboard.width;
+        const ah = previewDoc.artboard.height;
+        const edges: Array<"x" | "y" | "w" | "h"> = [];
+        if (["w", "nw", "sw"].includes(draggingHandle)) edges.push("x");
+        if (["e", "ne", "se"].includes(draggingHandle)) edges.push("w");
+        if (["n", "nw", "ne"].includes(draggingHandle)) edges.push("y");
+        if (["s", "sw", "se"].includes(draggingHandle)) edges.push("h");
+        // Prefer size edges for corners if both
+        const unique = [...new Set(edges)];
+        for (const field of unique.slice(0, 2)) { // multi-edge support, max 2
+          const val = Math.round((crop as any)[field] * 1000) / 10;
+          let px = 0;
+          if (field === "x") px = Math.round(crop.x * aw);
+          else if (field === "y") px = Math.round(crop.y * ah);
+          else if (field === "w") px = Math.round(crop.w * aw);
+          else if (field === "h") px = Math.round(crop.h * ah);
+          const label = `${val}% · ${px}px`;
+          const fontSize = Math.max(6.5, 7.5 * dpr);
+          ctx.font = `${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+          const metrics = ctx.measureText(label);
+          const padX = 3.5 * dpr;
+          const padY = 1.8 * dpr;
+          const chipW = metrics.width + padX * 2;
+          const chipH = fontSize + padY * 2;
+          let chipX = 0;
+          let chipY = 0;
+          const margin = 5 * dpr;
+          if (field === "x") {
+            chipX = cx - chipW - margin;
+            chipY = cy + ch / 2 - chipH / 2;
+          } else if (field === "y") {
+            chipX = cx + cw / 2 - chipW / 2;
+            chipY = cy - chipH - margin;
+          } else if (field === "w") {
+            chipX = cx + cw + margin;
+            chipY = cy + ch / 2 - chipH / 2;
+          } else if (field === "h") {
+            chipX = cx + cw / 2 - chipW / 2;
+            chipY = cy + ch + margin;
+          }
+          chipX = Math.max(2, Math.min(canvas.width - chipW - 2, chipX));
+          chipY = Math.max(2, Math.min(canvas.height - chipH - 2, chipY));
+
+          ctx.save();
+          ctx.shadowColor = "rgba(63,198,255,0.85)";
+          ctx.shadowBlur = 8 * dpr;
+          ctx.fillStyle = "rgba(0,0,0,0.82)";
+          ctx.strokeStyle = "#3fc6ff";
+          ctx.lineWidth = 1.2 * dpr;
+          ctx.beginPath();
+          const r = 2.2 * dpr;
+          ctx.roundRect(chipX, chipY, chipW, chipH, r);
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 2.8 * dpr;
+          ctx.beginPath();
+          ctx.roundRect(chipX - 1.4 * dpr, chipY - 1.4 * dpr, chipW + 2.8 * dpr, chipH + 2.8 * dpr, r + 1);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "#3fc6ff";
+          ctx.textBaseline = "middle";
+          ctx.textAlign = "center";
+          ctx.fillText(label, chipX + chipW / 2, chipY + chipH / 2);
+          ctx.restore();
+        }
+      }
+
       ctx.restore();
     }
     if (isSel) {
@@ -511,13 +648,15 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
       ctx.stroke();
       ctx.restore();
     }
-  }, [previewDoc, isSel, scale, crop, focusedField]);
+  }, [previewDoc, isSel, scale, crop, focusedField, draggingHandle]);
 
   // Keyboard clear (Esc / Delete / Backspace) and arrows nudge while export preview is open.
-  // Focused handle + arrows edge-nudges (Shift for 5%, Ctrl/Cmd for 0.2%). Alt+arrows translates the frame (or edge if hovered/Shift).
+  // Focused handle + arrows edge-nudges. In % mode: Shift 5%, Ctrl/Cmd 0.2%. In PX mode: 1px / Shift 10px / Ctrl 0.2px (axis-aware). Alt+arrows translates the frame (or edge if hovered/Shift).
   // Tab cycles focus among the eight crop handles. Live phosphor chip appears beside the active handle during nudge.
   useEffect(() => {
     if (!crop) return;
+    const aw = Math.max(1, previewDoc.artboard.width);
+    const ah = Math.max(1, previewDoc.artboard.height);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" || e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault();
@@ -526,7 +665,17 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
       }
       if ((e.altKey || focusedHandle) && (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown")) {
         e.preventDefault();
-        const step = (e.ctrlKey || e.metaKey) ? 0.002 : e.shiftKey ? 0.05 : 0.01;
+        let stepX = 0.01;
+        let stepY = 0.01;
+        if (absMode) {
+          const pxStep = (e.ctrlKey || e.metaKey) ? 0.2 : e.shiftKey ? 10 : 1;
+          stepX = pxStep / aw;
+          stepY = pxStep / ah;
+        } else {
+          const pctStep = (e.ctrlKey || e.metaKey) ? 0.002 : e.shiftKey ? 0.05 : 0.01;
+          stepX = pctStep;
+          stepY = pctStep;
+        }
         let { x, y, w, h } = crop;
         // Focused handle always edge-nudges (arrows alone). Hover prefers edge. Alt without focus translates unless Shift.
         const edge = focusedHandle || (hoverHandle && (e.altKey || e.shiftKey) ? hoverHandle : null);
@@ -534,27 +683,27 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
         if (doEdge) {
           const target = edge || focusedHandle || (e.key === "ArrowLeft" ? "w" : e.key === "ArrowRight" ? "e" : e.key === "ArrowUp" ? "n" : "s");
           if (target === "w" || target === "nw" || target === "sw") {
-            const nx = Math.max(0, x - step);
+            const nx = Math.max(0, x - stepX);
             const dw = x - nx;
             w = Math.min(1 - nx, w + dw);
             x = nx;
           } else if (target === "e" || target === "ne" || target === "se") {
-            w = Math.min(1 - x, w + step);
+            w = Math.min(1 - x, w + stepX);
           }
           if (target === "n" || target === "nw" || target === "ne") {
-            const ny = Math.max(0, y - step);
+            const ny = Math.max(0, y - stepY);
             const dh = y - ny;
             h = Math.min(1 - ny, h + dh);
             y = ny;
           } else if (target === "s" || target === "sw" || target === "se") {
-            h = Math.min(1 - y, h + step);
+            h = Math.min(1 - y, h + stepY);
           }
         } else {
           // plain Alt+arrows (no focus/hover): translate the frame
-          if (e.key === "ArrowLeft") x = Math.max(0, Math.min(1 - w, x - step));
-          if (e.key === "ArrowRight") x = Math.max(0, Math.min(1 - w, x + step));
-          if (e.key === "ArrowUp") y = Math.max(0, Math.min(1 - h, y - step));
-          if (e.key === "ArrowDown") y = Math.max(0, Math.min(1 - h, y + step));
+          if (e.key === "ArrowLeft") x = Math.max(0, Math.min(1 - w, x - stepX));
+          if (e.key === "ArrowRight") x = Math.max(0, Math.min(1 - w, x + stepX));
+          if (e.key === "ArrowUp") y = Math.max(0, Math.min(1 - h, y - stepY));
+          if (e.key === "ArrowDown") y = Math.max(0, Math.min(1 - h, y + stepY));
         }
         setCrop({ x, y, w, h });
         setLiveNudge(true);
@@ -564,7 +713,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [crop, setCrop, hoverHandle, focusedHandle]);
+  }, [crop, setCrop, hoverHandle, focusedHandle, absMode, previewDoc]);
 
   const baseW = crop ? Math.round(previewDoc.artboard.width * crop.w) : previewDoc.artboard.width;
   const baseH = crop ? Math.round(previewDoc.artboard.height * crop.h) : previewDoc.artboard.height;
@@ -619,6 +768,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
               onPointerLeave={() => setHoverHandle(null)}
               onPointerDown={(e) => {
                 e.stopPropagation();
+                setDraggingHandle(k);
                 const startX = e.clientX;
                 const startY = e.clientY;
                 const startCrop = crop || { x: 0, y: 0, w: 1, h: 1 };
@@ -651,7 +801,11 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
                   ny = Math.max(0, Math.min(1 - nh, ny));
                   setCrop({ x: nx, y: ny, w: nw, h: nh });
                 };
-                const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+                const up = () => {
+                  window.removeEventListener("pointermove", move);
+                  window.removeEventListener("pointerup", up);
+                  setDraggingHandle(null);
+                };
                 window.addEventListener("pointermove", move);
                 window.addEventListener("pointerup", up);
               }}
@@ -663,11 +817,17 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
           if (!h) return null;
           const cx = crop.x + h.px * crop.w;
           const cy = crop.y + h.py * crop.h;
+          const aw = previewDoc.artboard.width;
+          const ah = previewDoc.artboard.height;
+          const wPct = Math.round(crop.w * 1000) / 10;
+          const hPct = Math.round(crop.h * 1000) / 10;
+          const wPx = Math.round(crop.w * aw);
+          const hPx = Math.round(crop.h * ah);
           const label = (focusedHandle === "w" || focusedHandle === "e" || focusedHandle.includes("w") || focusedHandle.includes("e"))
-            ? `W ${Math.round(crop.w * 1000) / 10}%`
-            : `H ${Math.round(crop.h * 1000) / 10}%`;
+            ? `W ${wPct}% · ${wPx}px`
+            : `H ${hPct}% · ${hPx}px`;
           const corner = focusedHandle.length === 2;
-          const full = corner ? `W${Math.round(crop.w*1000)/10} H${Math.round(crop.h*1000)/10}` : label;
+          const full = corner ? `W${wPct}%·${wPx} H${hPct}%·${hPx}` : label;
           return (
             <div
               className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-[3px] border border-phosphor bg-black/80 px-1 py-px font-mono text-[7px] leading-none text-phosphor shadow-[0_0_8px_rgba(63,198,255,0.8)]"
@@ -699,7 +859,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
             type="button"
             className="absolute -left-1 -bottom-1 rounded-[3px] border border-phosphor/60 bg-black/70 px-0.5 py-px font-mono text-[7px] leading-none text-phosphor"
             onClick={() => setCrop(null)}
-            title="Clear crop frame (Esc / Del / double-click) · Tab to cycle handles · arrows on focused handle edge-nudge (Shift 5% · Ctrl 0.2%) · Alt+arrows move frame · type absolute % in fields (arrows ±0.1% Shift ±1% · LOCK keeps aspect · Enter commits)"
+            title="Clear crop frame (Esc / Del / double-click) · Tab to cycle handles · arrows on focused handle edge-nudge (%: Shift 5% Ctrl 0.2%; PX: 1px Shift 10px Ctrl 0.2px) · Alt+arrows move frame · type % or absolute px in fields (toggle PX/% · arrows ±0.1%/1px Shift ±1%/10px · LOCK keeps aspect · Enter commits) · live denser %·px phosphor chips on focused edge or during handle drag"
           >
             CLR
           </button>
@@ -709,205 +869,201 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
         {outW}×{outH}{isSel ? ` · sel` : ""}
         {crop ? (
           <span className="ml-1">
-            · <span className={focusedField === "x" ? "text-white font-semibold" : ""}>X{Math.round(crop.x * 1000) / 10}</span>
-            · <span className={focusedField === "y" ? "text-white font-semibold" : ""}>Y{Math.round(crop.y * 1000) / 10}</span>
-            · <span className={focusedField === "w" ? "text-white font-semibold" : ""}>W{Math.round(crop.w * 1000) / 10}</span>
-            · <span className={focusedField === "h" ? "text-white font-semibold" : ""}>H{Math.round(crop.h * 1000) / 10}</span>%
+            · <span className={focusedField === "x" ? "text-white font-semibold" : ""}>X{absMode ? Math.round(crop.x * previewDoc.artboard.width) : Math.round(crop.x * 1000) / 10}</span>
+            · <span className={focusedField === "y" ? "text-white font-semibold" : ""}>Y{absMode ? Math.round(crop.y * previewDoc.artboard.height) : Math.round(crop.y * 1000) / 10}</span>
+            · <span className={focusedField === "w" ? "text-white font-semibold" : ""}>W{absMode ? Math.round(crop.w * previewDoc.artboard.width) : Math.round(crop.w * 1000) / 10}</span>
+            · <span className={focusedField === "h" ? "text-white font-semibold" : ""}>H{absMode ? Math.round(crop.h * previewDoc.artboard.height) : Math.round(crop.h * 1000) / 10}</span>{absMode ? "px" : "%"}
           </span>
         ) : null}
       </div>
-      {crop && (
+      {crop && (() => {
+        const aw = Math.max(1, previewDoc.artboard.width);
+        const ah = Math.max(1, previewDoc.artboard.height);
+        const unit = absMode ? "px" : "%";
+        const step = absMode ? 1 : 0.1;
+        const shiftStep = absMode ? 10 : 1;
+        const xVal = absMode ? Math.round(crop.x * aw) : Math.round(crop.x * 1000) / 10;
+        const yVal = absMode ? Math.round(crop.y * ah) : Math.round(crop.y * 1000) / 10;
+        const wVal = absMode ? Math.round(crop.w * aw) : Math.round(crop.w * 1000) / 10;
+        const hVal = absMode ? Math.round(crop.h * ah) : Math.round(crop.h * 1000) / 10;
+        const applyX = (raw: number) => {
+          const nx = absMode
+            ? Math.max(0, Math.min(1 - crop.w, raw / aw))
+            : Math.max(0, Math.min(1 - crop.w, raw / 100));
+          setCrop({ ...crop, x: nx });
+          setLiveNudge(true);
+          if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
+          nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
+        };
+        const applyY = (raw: number) => {
+          const ny = absMode
+            ? Math.max(0, Math.min(1 - crop.h, raw / ah))
+            : Math.max(0, Math.min(1 - crop.h, raw / 100));
+          setCrop({ ...crop, y: ny });
+          setLiveNudge(true);
+          if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
+          nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
+        };
+        const applyW = (raw: number) => {
+          let nw = absMode
+            ? Math.max(1, Math.min(aw - Math.round(crop.x * aw), raw)) / aw
+            : Math.max(0.01, Math.min(1 - crop.x, raw / 100));
+          let nh = crop.h;
+          if (aspectLock && crop.w > 0 && crop.h > 0) {
+            const aspect = crop.w / crop.h;
+            nh = nw / aspect;
+            if (nh > 1 - crop.y) {
+              nh = Math.max(0.01, 1 - crop.y);
+              nw = Math.max(0.01, Math.min(1 - crop.x, nh * aspect));
+            }
+            nh = Math.max(0.01, Math.min(1 - crop.y, nh));
+          }
+          setCrop({ ...crop, w: Math.max(0.01, Math.min(1 - crop.x, nw)), h: nh });
+          setLiveNudge(true);
+          if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
+          nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
+        };
+        const applyH = (raw: number) => {
+          let nh = absMode
+            ? Math.max(1, Math.min(ah - Math.round(crop.y * ah), raw)) / ah
+            : Math.max(0.01, Math.min(1 - crop.y, raw / 100));
+          let nw = crop.w;
+          if (aspectLock && crop.w > 0 && crop.h > 0) {
+            const aspect = crop.w / crop.h;
+            nw = nh * aspect;
+            if (nw > 1 - crop.x) {
+              nw = Math.max(0.01, 1 - crop.x);
+              nh = Math.max(0.01, Math.min(1 - crop.y, nw / aspect));
+            }
+            nw = Math.max(0.01, Math.min(1 - crop.x, nw));
+          }
+          setCrop({ ...crop, w: nw, h: Math.max(0.01, Math.min(1 - crop.y, nh)) });
+          setLiveNudge(true);
+          if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
+          nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
+        };
+        return (
         <div className="mt-0.5 flex flex-wrap items-center justify-center gap-1 font-mono text-[7px] leading-none text-phosphor">
           <span className="text-ink-faint">X</span>
           <input
             type="number"
-            step="0.1"
+            step={step}
             min={0}
-            max={100}
-            value={Math.round(crop.x * 1000) / 10}
+            max={absMode ? Math.round(aw) : 100}
+            value={xVal}
             onChange={(e) => {
-              const pct = Number(e.target.value);
-              if (!Number.isFinite(pct)) return;
-              const nx = Math.max(0, Math.min(1 - crop.w, pct / 100));
-              setCrop({ ...crop, x: nx });
-              setLiveNudge(true);
-              if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
-              nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
+              const raw = Number(e.target.value);
+              if (Number.isFinite(raw)) applyX(raw);
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter") (e.target as HTMLInputElement).blur();
               else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
                 e.preventDefault();
-                const step = e.shiftKey ? 1 : 0.1;
+                const s = e.shiftKey ? shiftStep : step;
                 const cur = Number(e.currentTarget.value);
                 if (!Number.isFinite(cur)) return;
-                const next = Math.max(0, Math.min(100, cur + (e.key === "ArrowUp" ? step : -step)));
-                const synthetic = { target: { value: String(next) } } as any;
-                // Reuse the onChange logic by dispatching a change that the controlled input will pick up via setCrop
-                const pct = next;
-                const nx = Math.max(0, Math.min(1 - crop.w, pct / 100));
-                setCrop({ ...crop, x: nx });
-                setLiveNudge(true);
-                if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
-                nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
+                const next = Math.max(0, cur + (e.key === "ArrowUp" ? s : -s));
+                applyX(next);
               }
             }}
             onFocus={() => setFocusedField("x")}
             onBlur={() => setFocusedField(null)}
             className="w-9 rounded-[2px] border border-phosphor/40 bg-black/60 px-0.5 py-px text-center text-phosphor outline-none focus:border-phosphor focus:shadow-[0_0_4px_rgba(63,198,255,0.6)]"
-            aria-label="Crop X percent"
+            aria-label={`Crop X ${unit}`}
           />
           <span className="text-ink-faint">Y</span>
           <input
             type="number"
-            step="0.1"
+            step={step}
             min={0}
-            max={100}
-            value={Math.round(crop.y * 1000) / 10}
+            max={absMode ? Math.round(ah) : 100}
+            value={yVal}
             onChange={(e) => {
-              const pct = Number(e.target.value);
-              if (!Number.isFinite(pct)) return;
-              const ny = Math.max(0, Math.min(1 - crop.h, pct / 100));
-              setCrop({ ...crop, y: ny });
-              setLiveNudge(true);
-              if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
-              nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
+              const raw = Number(e.target.value);
+              if (Number.isFinite(raw)) applyY(raw);
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter") (e.target as HTMLInputElement).blur();
               else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
                 e.preventDefault();
-                const step = e.shiftKey ? 1 : 0.1;
+                const s = e.shiftKey ? shiftStep : step;
                 const cur = Number(e.currentTarget.value);
                 if (!Number.isFinite(cur)) return;
-                const next = Math.max(0, Math.min(100, cur + (e.key === "ArrowUp" ? step : -step)));
-                const ny = Math.max(0, Math.min(1 - crop.h, next / 100));
-                setCrop({ ...crop, y: ny });
-                setLiveNudge(true);
-                if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
-                nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
+                const next = Math.max(0, cur + (e.key === "ArrowUp" ? s : -s));
+                applyY(next);
               }
             }}
             onFocus={() => setFocusedField("y")}
             onBlur={() => setFocusedField(null)}
             className="w-9 rounded-[2px] border border-phosphor/40 bg-black/60 px-0.5 py-px text-center text-phosphor outline-none focus:border-phosphor focus:shadow-[0_0_4px_rgba(63,198,255,0.6)]"
-            aria-label="Crop Y percent"
+            aria-label={`Crop Y ${unit}`}
           />
           <span className="text-ink-faint">W</span>
           <input
             type="number"
-            step="0.1"
-            min={0.1}
-            max={100}
-            value={Math.round(crop.w * 1000) / 10}
+            step={step}
+            min={absMode ? 1 : 0.1}
+            max={absMode ? Math.round(aw) : 100}
+            value={wVal}
             onChange={(e) => {
-              const pct = Number(e.target.value);
-              if (!Number.isFinite(pct)) return;
-              let nw = Math.max(0.01, Math.min(1 - crop.x, pct / 100));
-              let nh = crop.h;
-              if (aspectLock && crop.h > 0 && crop.w > 0) {
-                const aspect = crop.w / crop.h;
-                nh = nw / aspect;
-                if (nh > 1 - crop.y) {
-                  nh = Math.max(0.01, 1 - crop.y);
-                  nw = Math.max(0.01, Math.min(1 - crop.x, nh * aspect));
-                }
-                nh = Math.max(0.01, Math.min(1 - crop.y, nh));
-              }
-              setCrop({ ...crop, w: nw, h: nh });
-              setLiveNudge(true);
-              if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
-              nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
+              const raw = Number(e.target.value);
+              if (Number.isFinite(raw)) applyW(raw);
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter") (e.target as HTMLInputElement).blur();
               else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
                 e.preventDefault();
-                const step = e.shiftKey ? 1 : 0.1;
+                const s = e.shiftKey ? shiftStep : step;
                 const cur = Number(e.currentTarget.value);
                 if (!Number.isFinite(cur)) return;
-                const next = Math.max(0.1, Math.min(100, cur + (e.key === "ArrowUp" ? step : -step)));
-                let nw = Math.max(0.01, Math.min(1 - crop.x, next / 100));
-                let nh = crop.h;
-                if (aspectLock && crop.h > 0 && crop.w > 0) {
-                  const aspect = crop.w / crop.h;
-                  nh = nw / aspect;
-                  if (nh > 1 - crop.y) {
-                    nh = Math.max(0.01, 1 - crop.y);
-                    nw = Math.max(0.01, Math.min(1 - crop.x, nh * aspect));
-                  }
-                  nh = Math.max(0.01, Math.min(1 - crop.y, nh));
-                }
-                setCrop({ ...crop, w: nw, h: nh });
-                setLiveNudge(true);
-                if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
-                nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
+                const next = Math.max(absMode ? 1 : 0.1, cur + (e.key === "ArrowUp" ? s : -s));
+                applyW(next);
               }
             }}
             onFocus={() => setFocusedField("w")}
             onBlur={() => setFocusedField(null)}
             className="w-9 rounded-[2px] border border-phosphor/40 bg-black/60 px-0.5 py-px text-center text-phosphor outline-none focus:border-phosphor focus:shadow-[0_0_4px_rgba(63,198,255,0.6)]"
-            aria-label="Crop W percent"
+            aria-label={`Crop W ${unit}`}
           />
           <span className="text-ink-faint">H</span>
           <input
             type="number"
-            step="0.1"
-            min={0.1}
-            max={100}
-            value={Math.round(crop.h * 1000) / 10}
+            step={step}
+            min={absMode ? 1 : 0.1}
+            max={absMode ? Math.round(ah) : 100}
+            value={hVal}
             onChange={(e) => {
-              const pct = Number(e.target.value);
-              if (!Number.isFinite(pct)) return;
-              let nh = Math.max(0.01, Math.min(1 - crop.y, pct / 100));
-              let nw = crop.w;
-              if (aspectLock && crop.h > 0 && crop.w > 0) {
-                const aspect = crop.w / crop.h;
-                nw = nh * aspect;
-                if (nw > 1 - crop.x) {
-                  nw = Math.max(0.01, 1 - crop.x);
-                  nh = Math.max(0.01, Math.min(1 - crop.y, nw / aspect));
-                }
-                nw = Math.max(0.01, Math.min(1 - crop.x, nw));
-              }
-              setCrop({ ...crop, w: nw, h: nh });
-              setLiveNudge(true);
-              if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
-              nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
+              const raw = Number(e.target.value);
+              if (Number.isFinite(raw)) applyH(raw);
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter") (e.target as HTMLInputElement).blur();
               else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
                 e.preventDefault();
-                const step = e.shiftKey ? 1 : 0.1;
+                const s = e.shiftKey ? shiftStep : step;
                 const cur = Number(e.currentTarget.value);
                 if (!Number.isFinite(cur)) return;
-                const next = Math.max(0.1, Math.min(100, cur + (e.key === "ArrowUp" ? step : -step)));
-                let nh = Math.max(0.01, Math.min(1 - crop.y, next / 100));
-                let nw = crop.w;
-                if (aspectLock && crop.h > 0 && crop.w > 0) {
-                  const aspect = crop.w / crop.h;
-                  nw = nh * aspect;
-                  if (nw > 1 - crop.x) {
-                    nw = Math.max(0.01, 1 - crop.x);
-                    nh = Math.max(0.01, Math.min(1 - crop.y, nw / aspect));
-                  }
-                  nw = Math.max(0.01, Math.min(1 - crop.x, nw));
-                }
-                setCrop({ ...crop, w: nw, h: nh });
-                setLiveNudge(true);
-                if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
-                nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
+                const next = Math.max(absMode ? 1 : 0.1, cur + (e.key === "ArrowUp" ? s : -s));
+                applyH(next);
               }
             }}
             onFocus={() => setFocusedField("h")}
             onBlur={() => setFocusedField(null)}
             className="w-9 rounded-[2px] border border-phosphor/40 bg-black/60 px-0.5 py-px text-center text-phosphor outline-none focus:border-phosphor focus:shadow-[0_0_4px_rgba(63,198,255,0.6)]"
-            aria-label="Crop H percent"
+            aria-label={`Crop H ${unit}`}
           />
-          <span className="text-ink-faint">%</span>
+          <button
+            type="button"
+            className={`rounded-[2px] border px-0.5 py-px font-mono text-[7px] leading-none ${absMode ? "border-phosphor bg-phosphor/20 text-phosphor" : "border-phosphor/40 bg-black/70 text-ink-faint"}`}
+            onClick={() => setAbsMode((v) => !v)}
+            title={absMode ? "Switch to percent" : "Switch to absolute pixels"}
+            aria-pressed={absMode}
+          >
+            {absMode ? "PX" : "%"}
+          </button>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
