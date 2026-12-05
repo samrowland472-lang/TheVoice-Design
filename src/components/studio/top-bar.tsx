@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Crop, Download, Grid3x3, Maximize2, Minus, Plus, Redo2, Ruler, Save, Scan, Search, Undo2 } from "lucide-react";
 import { toast } from "sonner";
@@ -423,9 +423,11 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
   const [focusedHandle, setFocusedHandle] = useState<string | null>(null);
   const [liveNudge, setLiveNudge] = useState(false);
   const [focusedField, setFocusedField] = useState<"x" | "y" | "w" | "h" | null>(null);
+  const [hoveredEdge, setHoveredEdge] = useState<"x" | "y" | "w" | "h" | null>(null);
   const [draggingHandle, setDraggingHandle] = useState<string | null>(null);
   const [absMode, setAbsMode] = useState(false);
   const nudgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fieldRefs = useRef<Partial<Record<"x" | "y" | "w" | "h", HTMLInputElement | null>>>({});
   const previewDoc = selection.length > 0 ? cropSelectionDocument(doc, selection) ?? doc : doc;
   const isSel = selection.length > 0 && previewDoc !== doc;
   useEffect(() => {
@@ -462,160 +464,42 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
       const cw = crop.w * canvas.width;
       const ch = crop.h * canvas.height;
       ctx.strokeRect(cx, cy, cw, ch);
-      // Emphasize the active numeric dimension with a solid brighter edge + denser live value chip
-      if (focusedField) {
+      // Always-on denser %·px phosphor chips for all four crop edges.
+      // Active (focused numeric field or currently dragged handle) edges get brighter stroke + stronger dual-glow plates.
+      const aw = previewDoc.artboard.width;
+      const ah = previewDoc.artboard.height;
+      const activeEdges = new Set<"x" | "y" | "w" | "h">();
+      if (focusedField) activeEdges.add(focusedField);
+      if (draggingHandle) {
+        if (["w", "nw", "sw"].includes(draggingHandle)) activeEdges.add("x");
+        if (["e", "ne", "se"].includes(draggingHandle)) activeEdges.add("w");
+        if (["n", "nw", "ne"].includes(draggingHandle)) activeEdges.add("y");
+        if (["s", "sw", "se"].includes(draggingHandle)) activeEdges.add("h");
+      }
+
+      // Solid brighter stroke on active edges
+      if (activeEdges.size > 0) {
         ctx.setLineDash([]);
         ctx.strokeStyle = "#3fc6ff";
         ctx.lineWidth = 2.2 * dpr;
         ctx.beginPath();
-        if (focusedField === "x") {
+        if (activeEdges.has("x")) {
           ctx.moveTo(cx, cy);
           ctx.lineTo(cx, cy + ch);
-        } else if (focusedField === "y") {
+        }
+        if (activeEdges.has("y")) {
           ctx.moveTo(cx, cy);
           ctx.lineTo(cx + cw, cy);
-        } else if (focusedField === "w") {
+        }
+        if (activeEdges.has("w")) {
           ctx.moveTo(cx + cw, cy);
           ctx.lineTo(cx + cw, cy + ch);
-        } else if (focusedField === "h") {
+        }
+        if (activeEdges.has("h")) {
           ctx.moveTo(cx, cy + ch);
           ctx.lineTo(cx + cw, cy + ch);
         }
         ctx.stroke();
-
-        // Denser phosphor value chip beside the active edge (% + absolute px)
-        const val = Math.round((crop as any)[focusedField] * 1000) / 10;
-        const aw = previewDoc.artboard.width;
-        const ah = previewDoc.artboard.height;
-        let px = 0;
-        if (focusedField === "x") px = Math.round(crop.x * aw);
-        else if (focusedField === "y") px = Math.round(crop.y * ah);
-        else if (focusedField === "w") px = Math.round(crop.w * aw);
-        else if (focusedField === "h") px = Math.round(crop.h * ah);
-        const label = `${val}% · ${px}px`;
-        const fontSize = Math.max(6.5, 7.5 * dpr);
-        ctx.font = `${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-        const metrics = ctx.measureText(label);
-        const padX = 3.5 * dpr;
-        const padY = 1.8 * dpr;
-        const chipW = metrics.width + padX * 2;
-        const chipH = fontSize + padY * 2;
-        let chipX = 0;
-        let chipY = 0;
-        const margin = 5 * dpr;
-        if (focusedField === "x") {
-          chipX = cx - chipW - margin;
-          chipY = cy + ch / 2 - chipH / 2;
-        } else if (focusedField === "y") {
-          chipX = cx + cw / 2 - chipW / 2;
-          chipY = cy - chipH - margin;
-        } else if (focusedField === "w") {
-          chipX = cx + cw + margin;
-          chipY = cy + ch / 2 - chipH / 2;
-        } else if (focusedField === "h") {
-          chipX = cx + cw / 2 - chipW / 2;
-          chipY = cy + ch + margin;
-        }
-        // Clamp inside canvas
-        chipX = Math.max(2, Math.min(canvas.width - chipW - 2, chipX));
-        chipY = Math.max(2, Math.min(canvas.height - chipH - 2, chipY));
-
-        // Dual-glow plate (stronger outer ring + inner)
-        ctx.save();
-        ctx.shadowColor = "rgba(63,198,255,0.85)";
-        ctx.shadowBlur = 8 * dpr;
-        ctx.fillStyle = "rgba(0,0,0,0.82)";
-        ctx.strokeStyle = "#3fc6ff";
-        ctx.lineWidth = 1.2 * dpr;
-        ctx.beginPath();
-        const r = 2.2 * dpr;
-        ctx.roundRect(chipX, chipY, chipW, chipH, r);
-        ctx.fill();
-        ctx.stroke();
-        // second softer outer glow ring
-        ctx.shadowBlur = 0;
-        ctx.globalAlpha = 0.45;
-        ctx.lineWidth = 2.8 * dpr;
-        ctx.beginPath();
-        ctx.roundRect(chipX - 1.4 * dpr, chipY - 1.4 * dpr, chipW + 2.8 * dpr, chipH + 2.8 * dpr, r + 1);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = "#3fc6ff";
-        ctx.textBaseline = "middle";
-        ctx.textAlign = "center";
-        ctx.fillText(label, chipX + chipW / 2, chipY + chipH / 2);
-        ctx.restore();
-      }
-
-      // Live denser %·px chips during handle drag (primary edges affected)
-      if (draggingHandle && crop) {
-        const aw = previewDoc.artboard.width;
-        const ah = previewDoc.artboard.height;
-        const edges: Array<"x" | "y" | "w" | "h"> = [];
-        if (["w", "nw", "sw"].includes(draggingHandle)) edges.push("x");
-        if (["e", "ne", "se"].includes(draggingHandle)) edges.push("w");
-        if (["n", "nw", "ne"].includes(draggingHandle)) edges.push("y");
-        if (["s", "sw", "se"].includes(draggingHandle)) edges.push("h");
-        // Prefer size edges for corners if both
-        const unique = [...new Set(edges)];
-        for (const field of unique.slice(0, 2)) { // multi-edge support, max 2
-          const val = Math.round((crop as any)[field] * 1000) / 10;
-          let px = 0;
-          if (field === "x") px = Math.round(crop.x * aw);
-          else if (field === "y") px = Math.round(crop.y * ah);
-          else if (field === "w") px = Math.round(crop.w * aw);
-          else if (field === "h") px = Math.round(crop.h * ah);
-          const label = `${val}% · ${px}px`;
-          const fontSize = Math.max(6.5, 7.5 * dpr);
-          ctx.font = `${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-          const metrics = ctx.measureText(label);
-          const padX = 3.5 * dpr;
-          const padY = 1.8 * dpr;
-          const chipW = metrics.width + padX * 2;
-          const chipH = fontSize + padY * 2;
-          let chipX = 0;
-          let chipY = 0;
-          const margin = 5 * dpr;
-          if (field === "x") {
-            chipX = cx - chipW - margin;
-            chipY = cy + ch / 2 - chipH / 2;
-          } else if (field === "y") {
-            chipX = cx + cw / 2 - chipW / 2;
-            chipY = cy - chipH - margin;
-          } else if (field === "w") {
-            chipX = cx + cw + margin;
-            chipY = cy + ch / 2 - chipH / 2;
-          } else if (field === "h") {
-            chipX = cx + cw / 2 - chipW / 2;
-            chipY = cy + ch + margin;
-          }
-          chipX = Math.max(2, Math.min(canvas.width - chipW - 2, chipX));
-          chipY = Math.max(2, Math.min(canvas.height - chipH - 2, chipY));
-
-          ctx.save();
-          ctx.shadowColor = "rgba(63,198,255,0.85)";
-          ctx.shadowBlur = 8 * dpr;
-          ctx.fillStyle = "rgba(0,0,0,0.82)";
-          ctx.strokeStyle = "#3fc6ff";
-          ctx.lineWidth = 1.2 * dpr;
-          ctx.beginPath();
-          const r = 2.2 * dpr;
-          ctx.roundRect(chipX, chipY, chipW, chipH, r);
-          ctx.fill();
-          ctx.stroke();
-          ctx.shadowBlur = 0;
-          ctx.globalAlpha = 0.45;
-          ctx.lineWidth = 2.8 * dpr;
-          ctx.beginPath();
-          ctx.roundRect(chipX - 1.4 * dpr, chipY - 1.4 * dpr, chipW + 2.8 * dpr, chipH + 2.8 * dpr, r + 1);
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = "#3fc6ff";
-          ctx.textBaseline = "middle";
-          ctx.textAlign = "center";
-          ctx.fillText(label, chipX + chipW / 2, chipY + chipH / 2);
-          ctx.restore();
-        }
       }
 
       ctx.restore();
@@ -648,11 +532,11 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
       ctx.stroke();
       ctx.restore();
     }
-  }, [previewDoc, isSel, scale, crop, focusedField, draggingHandle]);
+  }, [previewDoc, isSel, scale, crop, focusedField, draggingHandle, absMode]);
 
   // Keyboard clear (Esc / Delete / Backspace) and arrows nudge while export preview is open.
-  // Focused handle + arrows edge-nudges. In % mode: Shift 5%, Ctrl/Cmd 0.2%. In PX mode: 1px / Shift 10px / Ctrl 0.2px (axis-aware). Alt+arrows translates the frame (or edge if hovered/Shift).
-  // Tab cycles focus among the eight crop handles. Live phosphor chip appears beside the active handle during nudge.
+  // Focused handle or edge chip + arrows edge-nudges. In % mode: Shift 5%, Ctrl/Cmd 0.2%. In PX mode: 1px / Shift 10px / Ctrl 0.2px (axis-aware). Alt+arrows translates the frame (or edge if hovered/Shift).
+  // Tab cycles focus among the eight crop handles and the four always-on edge chips. Live phosphor chip appears beside the active handle during nudge. Edge chips brighten + scale with smooth transition on focus, drag, or hover; Enter focuses the matching numeric field.
   useEffect(() => {
     if (!crop) return;
     const aw = Math.max(1, previewDoc.artboard.width);
@@ -750,6 +634,88 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
           onDoubleClick={() => crop && setCrop(null)}
           title={crop ? "Double-click to clear crop" : undefined}
         />
+        {crop && (() => {
+          const aw = Math.max(1, previewDoc.artboard.width);
+          const ah = Math.max(1, previewDoc.artboard.height);
+          const activeEdges = new Set<"x" | "y" | "w" | "h">();
+          if (focusedField) activeEdges.add(focusedField);
+          if (hoveredEdge) activeEdges.add(hoveredEdge);
+          if (draggingHandle) {
+            if (["w", "nw", "sw"].includes(draggingHandle)) activeEdges.add("x");
+            if (["e", "ne", "se"].includes(draggingHandle)) activeEdges.add("w");
+            if (["n", "nw", "ne"].includes(draggingHandle)) activeEdges.add("y");
+            if (["s", "sw", "se"].includes(draggingHandle)) activeEdges.add("h");
+          }
+          const chips: Array<{ field: "x" | "y" | "w" | "h"; label: string; style: CSSProperties }> = [
+            { field: "x", label: absMode ? `${Math.round(crop.x * aw)}px · ${Math.round(crop.x * 1000) / 10}%` : `${Math.round(crop.x * 1000) / 10}% · ${Math.round(crop.x * aw)}px`, style: { left: `${crop.x * 100}%`, top: `${(crop.y + crop.h / 2) * 100}%`, transform: "translate(-100%, -50%)", marginLeft: "-4px" } },
+            { field: "y", label: absMode ? `${Math.round(crop.y * ah)}px · ${Math.round(crop.y * 1000) / 10}%` : `${Math.round(crop.y * 1000) / 10}% · ${Math.round(crop.y * ah)}px`, style: { left: `${(crop.x + crop.w / 2) * 100}%`, top: `${crop.y * 100}%`, transform: "translate(-50%, -100%)", marginTop: "-4px" } },
+            { field: "w", label: absMode ? `${Math.round(crop.w * aw)}px · ${Math.round(crop.w * 1000) / 10}%` : `${Math.round(crop.w * 1000) / 10}% · ${Math.round(crop.w * aw)}px`, style: { left: `${(crop.x + crop.w) * 100}%`, top: `${(crop.y + crop.h / 2) * 100}%`, transform: "translate(0%, -50%)", marginLeft: "4px" } },
+            { field: "h", label: absMode ? `${Math.round(crop.h * ah)}px · ${Math.round(crop.h * 1000) / 10}%` : `${Math.round(crop.h * 1000) / 10}% · ${Math.round(crop.h * ah)}px`, style: { left: `${(crop.x + crop.w / 2) * 100}%`, top: `${(crop.y + crop.h) * 100}%`, transform: "translate(-50%, 0%)", marginTop: "4px" } },
+          ];
+          return chips.map(({ field, label, style }) => {
+            const active = activeEdges.has(field);
+            return (
+              <button
+                key={field}
+                type="button"
+                tabIndex={0}
+                className={`pointer-events-auto absolute z-20 rounded-[3px] border px-1 py-px font-mono text-[7px] leading-none shadow-[0_0_6px_rgba(63,198,255,0.6)] outline-none transition-all duration-200 ease-out focus-visible:ring-2 focus-visible:ring-phosphor focus-visible:ring-offset-1 focus-visible:ring-offset-black ${active ? "border-phosphor bg-black/85 text-phosphor shadow-[0_0_12px_rgba(63,198,255,0.95)] scale-105" : "border-phosphor/55 bg-black/65 text-phosphor/80 hover:border-phosphor/80 hover:bg-black/75"} ${absMode ? "ring-1 ring-phosphor/40" : ""}`}
+                style={style}
+                onFocus={() => setFocusedField(field)}
+                onBlur={() => setFocusedField((f) => (f === field ? null : f))}
+                onMouseEnter={() => setHoveredEdge(field)}
+                onMouseLeave={() => setHoveredEdge(null)}
+                onClick={() => {
+                  setFocusedField(field);
+                  fieldRefs.current[field]?.focus();
+                }}
+                onDoubleClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setAbsMode((v) => !v);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    fieldRefs.current[field]?.focus();
+                    return;
+                  }
+                  if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const aw = Math.max(1, previewDoc.artboard.width);
+                    const ah = Math.max(1, previewDoc.artboard.height);
+                    const step = absMode
+                      ? ((e.ctrlKey || e.metaKey) ? 0.2 : e.shiftKey ? 10 : 1) / (field === "x" || field === "w" ? aw : ah)
+                      : ((e.ctrlKey || e.metaKey) ? 0.002 : e.shiftKey ? 0.05 : 0.01);
+                    let { x, y, w, h } = crop!;
+                    const dir = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+                    if (field === "x") {
+                      const nx = Math.max(0, Math.min(1 - w, x + dir * step));
+                      setCrop({ ...crop!, x: nx });
+                    } else if (field === "y") {
+                      const ny = Math.max(0, Math.min(1 - h, y + dir * step));
+                      setCrop({ ...crop!, y: ny });
+                    } else if (field === "w") {
+                      const nw = Math.max(0.01, Math.min(1 - x, w + dir * step));
+                      setCrop({ ...crop!, w: nw });
+                    } else if (field === "h") {
+                      const nh = Math.max(0.01, Math.min(1 - y, h + dir * step));
+                      setCrop({ ...crop!, h: nh });
+                    }
+                    setLiveNudge(true);
+                    if (nudgeTimer.current) clearTimeout(nudgeTimer.current);
+                    nudgeTimer.current = setTimeout(() => setLiveNudge(false), 900);
+                  }
+                }}
+                title={`Focus ${field.toUpperCase()} field · ${label} · hover/focus brightens · Tab cycle · Enter focuses field · arrows nudge · double-click toggles % / PX`}
+                aria-label={`Crop ${field} measurement`}
+              >
+                {label}
+              </button>
+            );
+          });
+        })()}
         {handles.map(({ px, py, k, cursor }) => {
           const cx = crop ? crop.x + px * crop.w : px;
           const cy = crop ? crop.y + py * crop.h : py;
@@ -859,7 +825,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
             type="button"
             className="absolute -left-1 -bottom-1 rounded-[3px] border border-phosphor/60 bg-black/70 px-0.5 py-px font-mono text-[7px] leading-none text-phosphor"
             onClick={() => setCrop(null)}
-            title="Clear crop frame (Esc / Del / double-click) · Tab to cycle handles · arrows on focused handle edge-nudge (%: Shift 5% Ctrl 0.2%; PX: 1px Shift 10px Ctrl 0.2px) · Alt+arrows move frame · type % or absolute px in fields (toggle PX/% · arrows ±0.1%/1px Shift ±1%/10px · LOCK keeps aspect · Enter commits) · live denser %·px phosphor chips on focused edge or during handle drag"
+            title="Clear crop frame (Esc / Del / double-click) · Tab cycles handles + edge chips · arrows on focused handle or edge chip edge-nudge (%: Shift 5% Ctrl 0.2%; PX: 1px Shift 10px Ctrl 0.2px) · Alt+arrows move frame · type % or absolute px in fields (toggle PX/% · arrows ±0.1%/1px Shift ±1%/10px · LOCK keeps aspect · Enter commits) · click or Tab or hover edge chips to focus/brighten the matching field (mode-mirrored %·px or px·%; brighter on focus/drag/hover) · double-click edge chip toggles % / PX"
           >
             CLR
           </button>
@@ -946,6 +912,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
         <div className="mt-0.5 flex flex-wrap items-center justify-center gap-1 font-mono text-[7px] leading-none text-phosphor">
           <span className="text-ink-faint">X</span>
           <input
+            ref={(el) => { fieldRefs.current.x = el; }}
             type="number"
             step={step}
             min={0}
@@ -973,6 +940,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
           />
           <span className="text-ink-faint">Y</span>
           <input
+            ref={(el) => { fieldRefs.current.y = el; }}
             type="number"
             step={step}
             min={0}
@@ -1000,6 +968,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
           />
           <span className="text-ink-faint">W</span>
           <input
+            ref={(el) => { fieldRefs.current.w = el; }}
             type="number"
             step={step}
             min={absMode ? 1 : 0.1}
@@ -1027,6 +996,7 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
           />
           <span className="text-ink-faint">H</span>
           <input
+            ref={(el) => { fieldRefs.current.h = el; }}
             type="number"
             step={step}
             min={absMode ? 1 : 0.1}
