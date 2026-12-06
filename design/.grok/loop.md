@@ -1,4 +1,40 @@
 ## Done
+- 2026-12-06T01:04Z — ScaleScrub compact percent field parity: the Scale range (single and mixed) now pairs with a dense w-9 text-[7px] NumField (gap-0.5). Typing a percent snapshots origin if needed, applies centered scale, and commits history. Matches Rotate/Radius density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Polish remaining mixed or single-node sparse primary rows
+- Export preview or type rhythm depth
+- On-canvas live percent chip during scale scrub
+
+## Done
+- 2026-12-06T00:15Z — Geometry secondary densified: single-node Rotate and Radius ranges now pair with compact w-9 text-[7px] NumFields (gap-0.5); MixedGeometry Rotate/Radius NumFields tightened from w-10 text-[8px] to the same density. Matches Stroke/Appearance primary parity. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Polish remaining mixed or single-node sparse primary rows
+- Export preview or type rhythm depth
+- Optional: ScaleScrub compact percent field parity
+
+## Done
+- 2026-12-05T21:05Z — Stroke secondary densified: Dash, Offset, and Miter NumFields now compact w-9 text-[7px] with gap-0.5 ranges (h-1); Cap/Join selects text-[7px] h-5. Matches primary Stroke/Fill density parity. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Polish remaining mixed or single-node sparse primary rows
+- Geometry secondary density polish if any remain
+- Export preview or type rhythm depth
+
+## Done
+- 2026-12-05T14:05Z — Gradient dimension rows densified: linear Angle/Length ranges + NumFields and Offset X/Y, plus radial Centre/Focal/Inner radius NumFields now use compact w-9 text-[7px] fields and gap-1 (from w-12 text-[11px] / gap-2). Matches Transform/Appearance/Fill primary density parity. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any
+- Optional: live edge chips also during pure keyboard nudge (already covered by focused field)
+- On-canvas crop readout that mirrors absolute PX mode when the toggle is on (done)
+- Further densify stroke dash/offset or path secondary rows if needed
+
+## Done
 - 2026-12-05T13:05Z — Fill/Stroke primary rows densified: solid Fill color+opacity and Stroke color+opacity+width now use dense HexColorField (h-6/w-8, text-[10px]), tighter gap-1, compact NumFields (w-9 text-[7px]). Stroke width moved into the primary row with a small "w" cue. Headers tightened to text-[8px]. Matches Appearance densification parity. Typecheck, build, smoke clean (hub content visible, canvas present).
 
 ## Next recommended
