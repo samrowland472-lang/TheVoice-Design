@@ -1,4 +1,111 @@
 ## Done
+- 2026-12-07T07:05Z — Paint dock and brush preview denser parity: dock container gap-2→gap-1, padding py-1.5/px-2.5→py-1/px-2; brush name chips, labels, and Mirror select h-6→h-5 / text-[9px]→text-[8px]; colour swatch remains h-5; brush stroke preview canvas h-7→h-6. Matches inspector secondary and layers density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Optional: live percent also on keyboard-driven scale if any path exists
+- Remaining sparse primary row text or dialog density if needed
+- Polish remaining mixed or single-node sparse primary rows if any left
+
+## Done
+- 2026-12-07T06:04Z — Mixed radial gradient, stroke width, shadow, and print inspector secondary rows denser parity: radial Centre/Focal grid and Inner radius row gap-2→gap-1 (mixed-ink + inspector-parts); stroke Width row and shadow inset/label gaps gap-2→gap-1; print Marks/bleed chips and edge grid gap-2→gap-1. Matches denser primary/single-node density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Optional: live percent also on keyboard-driven scale if any path exists
+- Remaining sparse primary row text or dialog density if needed
+- Polish remaining mixed or single-node sparse primary rows if any left
+
+## Done
+- 2026-12-07T05:05Z — Canvas context menu, command palette, and top-bar sparse primary texts denser parity: canvas menu items h-7→h-6 / text-xs→text-[9px] (hints text-[8px], min-w 160px); command palette input h-8→h-7 / text-xs→text-[10px], list items h-7→h-6 / text-xs→text-[9px] (hints/keys text-[8px], empty and footer text-[8px]/text-[9px]); top-bar name text-xs→text-[10px], Unsaved text-[10px]→text-[8px], format select h-6→h-5 / text-[10px]→text-[8px], Export button h-6→h-5 / text-[10px]→text-[8px]. Matches layers/inspector secondary density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Optional: live percent also on keyboard-driven scale if any path exists
+- Remaining sparse primary row text or dialog density if needed
+- Polish remaining mixed or single-node sparse primary rows if any left
+
+## Done
+- 2026-12-07T04:05Z — Layers panel primary row and filter denser parity: layer name rows, name editor input, filter field, drag ghost, and empty-state text tightened from text-[10px]/text-[9px]/text-xs to text-[8px] (filter and name editor also h-6→h-5). Matches inspector Field and secondary density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Optional: live percent also on keyboard-driven scale if any path exists
+- Remaining sparse primary row text or dialog density if needed
+- Polish remaining mixed or single-node sparse primary rows if any left
+
+## Done
+- 2026-12-07T03:05Z — Inspector colour fields and rhythm toggles denser parity: HexColorField dense mode now h-5/w-7 + text-[8px] (from h-6/w-8 + text-[10px]); non-dense tightened to h-6/w-9 + text-[9px]. Brand/Recent labels and Clear button to text-[8px]. Type rhythm secondary toggles (Wt/Glyph/Rev/baselines) to text-[7px]. Matches secondary density of other ranges and Field components. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Optional: live percent also on keyboard-driven scale if any path exists
+- Remaining sparse primary row text or dialog density if needed
+- Polish remaining mixed or single-node sparse primary rows if any left
+
+## Done
+- 2026-12-07T02:03Z — Inspector gradient/shadow unit labels denser parity: % and ° indicators adjacent to NumFields (centre, focal, r0, angle, length, offset, shadow) tightened from text-[10px] to text-[8px]. Secondary chips and hover plates also densified where still at 10px. Matches layers panel and Field density. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Optional: live percent also on keyboard-driven scale if any path exists
+- Remaining sparse primary row text or dialog density if needed
+- Polish remaining mixed or single-node sparse primary rows if any left
+
+## Done
+- 2026-12-07T01:02Z — Mixed and single-node type primary row labels denser parity: mixed-type family/size/tracking/leading/weight/align labels, mixed-type-axes labels, per-layer copy counts, single-node CopyMeter and uppercase toggle tightened from text-[11px]/text-[10px]/text-xs to text-[8px]. Matches Field component density and secondary controls. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Optional: live percent also on keyboard-driven scale if any path exists
+- Remaining sparse primary row text or dialog density if needed
+- Polish remaining mixed or single-node sparse primary rows if any left
+
+## Done
+- 2026-12-06T15:03Z — Layers panel remaining row badges denser parity: filter match text/points chips, align preview/solid/fade chips, and into indicators tightened from text-[9px] to text-[7px] font-mono. Matches the compact type/opacity display chips and secondary density of other ranges. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Polish remaining mixed or single-node sparse primary rows
+- Optional: live percent also on keyboard-driven scale if any path exists
+- Remaining sparse primary row text or dialog density if needed
+
+## Done
+- 2026-12-06T14:06Z — Layers panel inline type/opacity display chips denser parity: size, tracking, leading, weight, family, and opacity chips (when not editing) tightened from text-[9px] to text-[7px] font-mono. Family select editor also densified to text-[7px]. Matches the compact editors and secondary density of other ranges. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Polish remaining mixed or single-node sparse primary rows
+- Optional: live percent also on keyboard-driven scale if any path exists
+- Remaining layer row badges or filter match chips denser if needed
+## Done
+- 2026-12-06T13:06Z — Layers panel secondary density parity: type size/tracking/leading/weight and opacity NumFields densified to compact w-9 text-[7px] font-mono text-right. Inline opacity percent editor and button densified to matching h-5 w-9 text-[7px]. Type family select and secondary labels tightened. Matches secondary density of other ranges. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Polish remaining mixed or single-node sparse primary rows
+- Optional: live percent also on keyboard-driven scale if any path exists
+- Inline type editors in layer rows denser parity if needed
+
+## Done
+- 2026-12-06T12:05Z — Guide position and mixed-ink stroke width NumFields densified: guide position fields in the Guides list now use compact w-9 text-[7px] font-mono text-right (was flex-1). Mixed selection stroke width NumField also densified from w-16 to the same compact size. Matches secondary density parity of other ranges. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Polish remaining mixed or single-node sparse primary rows
+- Optional: live percent also on keyboard-driven scale if any path exists
+- Layers panel opacity edit field denser parity if needed
+
+## Done
+- 2026-12-06T10:03Z — Path stroke secondary densified: mixed-path-dash width, dash, offset, miter, sides, and head NumFields now use compact w-9 text-[7px] font-mono text-right with gap-0.5 ranges. Matches secondary density parity of other stroke controls. Typecheck, build, smoke clean (hub content visible, canvas present).
+
+## Next recommended
+- Further sparse secondary controls or dialog density if any remain
+- Polish remaining mixed or single-node sparse primary rows
+- Optional: live percent also on keyboard-driven scale if any path exists
+- Guide position NumFields denser parity if needed
+
+## Done
 - 2026-12-06T09:02Z — Bleed edge and guide gap NumFields densified: edge T/R/B/L and equal-gap fields now use compact w-9 text-[7px] font-mono text-right. Matches secondary density parity of other ranges. Typecheck, build, smoke clean (hub content visible, canvas present).
 
 ## Next recommended
