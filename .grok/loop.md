@@ -835,3 +835,9 @@
 - 2026-11-25T06:17Z — Inspector fields for linear length and offset.
 - 2026-11-25T05:09Z — On-canvas linear gradient length / offset handle.
 
+
+## Done
+- 2026-12-07T15:10Z — Copy SVG to clipboard in the Export menu. Same markup as the SVG download, copied to the system clipboard with a success toast. Falls back cleanly if the clipboard API is unavailable.
+
+## Next recommended
+- Polish type optical alignment or add a keyboard shortcut for the aspect-lock toggle.
