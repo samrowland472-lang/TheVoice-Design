@@ -52,6 +52,7 @@ const SHORTCUT_GROUPS: { group: string; items: ShortcutItem[] }[] = [
       { keys: "Cmd+Shift+V", label: "Paste opacity" },
       { keys: "Cmd+Alt+C", label: "Copy style" },
       { keys: "Cmd+Alt+V", label: "Paste style" },
+      { keys: "Shift+C", label: "Copy selection SVG" },
       { keys: "Delete", label: "Delete selection" },
     ],
   },
@@ -77,12 +78,14 @@ const SHORTCUT_GROUPS: { group: string; items: ShortcutItem[] }[] = [
       { keys: "]", label: "Bring forward" },
       { keys: "Shift+S", label: "Smooth path" },
       { keys: "Shift+L", label: "Toggle aspect lock" },
+      { keys: "Shift+R", label: "Snap rotation to 15°" },
     ],
   },
   {
     group: "Type",
     items: [
       { keys: "Shift+B", label: "Cycle type baseline" },
+      { keys: "Shift+O", label: "Toggle type optical auto/locked" },
     ],
   },
   {

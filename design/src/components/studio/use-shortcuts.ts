@@ -13,6 +13,9 @@ import { clearDistributePreview, commitDistributePreview, getDistributePreview }
 import { clearAlignCommitEcho, clearAlignPreview, commitAlignPreview, getAlignCommitEcho, getAlignPreview } from "@/lib/design/align-preview";
 import { useDesign } from "@/lib/design/store";
 import { setStudioStatus } from "@/lib/design/studio-status";
+import { copySvgToClipboard } from "@/lib/design/export";
+import { selectionDocument } from "@/lib/design/selection-document";
+import { toast } from "sonner";
 import { cropHandleForArrow, nudgeCropHandle } from "@/lib/design/crop-handles";
 import { isBitmap } from "@/lib/design/types";
 import type { Tool } from "@/lib/design/types";
@@ -254,6 +257,102 @@ export function useShortcuts(_opts?: { onPalette?: () => void }) {
         s.setTypeBaseline(next);
         const label = next === "hanging" ? "hanging" : next === "alphabetic" ? "alphabetic" : "middle";
         setStudioStatus(`Type baseline: ${label}`);
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "o" && !meta) {
+        e.preventDefault();
+        const texts = s.doc?.nodes.filter((n) => s.selection.includes(n.id) && n.kind === "text") ?? [];
+        if (texts.length === 0) {
+          setStudioStatus("No type selected for optical toggle");
+          return;
+        }
+        const anyManual = texts.some((n) => n.kind === "text" && n.opticalSize != null);
+        if (anyManual) {
+          s.mapNodes(
+            texts.map((n) => n.id),
+            (n) => {
+              if (n.kind !== "text") return n;
+              const next = { ...n };
+              delete next.opticalSize;
+              return next;
+            },
+            true,
+          );
+          setStudioStatus("Type optical: auto from size");
+        } else {
+          s.mapNodes(
+            texts.map((n) => n.id),
+            (n) => (n.kind === "text" ? { ...n, opticalSize: n.fontSize } : n),
+            true,
+          );
+          setStudioStatus("Type optical: locked to size");
+        }
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "r" && !meta) {
+        e.preventDefault();
+        const doc = s.doc;
+        const selection = s.selection;
+        if (!doc || selection.length === 0) {
+          setStudioStatus("No selection for rotation snap");
+          return;
+        }
+        const nodes = doc.nodes.filter((n) => selection.includes(n.id) && !n.locked);
+        if (nodes.length === 0) {
+          setStudioStatus("Selection locked — cannot snap rotation");
+          return;
+        }
+        const step = 15;
+        let changed = 0;
+        s.mapNodes(
+          nodes.map((n) => n.id),
+          (n) => {
+            const snapped = Math.round(n.rotation / step) * step;
+            const clamped = Math.max(-180, Math.min(180, snapped));
+            if (clamped !== n.rotation) changed++;
+            return { ...n, rotation: clamped };
+          },
+          true,
+        );
+        const count = nodes.length;
+        setStudioStatus(
+          changed > 0
+            ? `Snapped rotation to ${step}° · ${changed} of ${count} layer${count === 1 ? "" : "s"}`
+            : `Rotation already on ${step}° · ${count} layer${count === 1 ? "" : "s"}`,
+        );
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "c" && !meta) {
+        e.preventDefault();
+        const doc = s.doc;
+        const selection = s.selection;
+        if (!doc || selection.length === 0) {
+          setStudioStatus("No selection for SVG copy");
+          toast.error("Select a layer first");
+          return;
+        }
+        s.save();
+        const slice = selectionDocument(doc, selection);
+        if (!slice) {
+          setStudioStatus("Could not prepare selection SVG");
+          toast.error("Could not prepare selection SVG");
+          return;
+        }
+        void (async () => {
+          try {
+            await copySvgToClipboard(slice);
+            toast.success("Copied selection SVG to clipboard");
+            setStudioStatus(
+              `Copied selection SVG · ${slice.nodes.length} layer${slice.nodes.length === 1 ? "" : "s"}`,
+            );
+          } catch {
+            toast.error("Could not copy selection SVG — try download instead");
+            setStudioStatus("Clipboard unavailable for selection SVG");
+          }
+        })();
         return;
       }
 
