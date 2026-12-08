@@ -26,9 +26,11 @@ import {
 } from "@/lib/design/distribute-preview";
 import { getInspectorRail, setInspectorRail, subscribeInspectorRail } from "@/lib/design/inspector-rail";
 import { useDesign } from "@/lib/design/store";
+import { setStudioStatus } from "@/lib/design/studio-status";
 import type { DesignNode, PathNode, TextNode } from "@/lib/design/types";
 import { isGroup, isPath, isText } from "@/lib/design/types";
 import { cn } from "@/lib/utils";
+import { Lock, RotateCw, Unlock } from "lucide-react";
 import { FillEditor, ShadowEditor, Field, Section, StrokeEditor } from "./inspector-parts";
 import { ImageAdjust } from "./image-adjust";
 import { PathFields } from "./inspector-path";
@@ -70,6 +72,8 @@ export function Inspector() {
   const doc = useDesign((s) => s.doc);
   const selection = useDesign((s) => s.selection);
   const updateNodes = useDesign((s) => s.updateNodes);
+  const aspectLocked = useDesign((s) => s.aspectLocked);
+  const rotationSnapStep = useDesign((s) => s.rotationSnapStep);
   const setOpacityScrubId = useDesign((s) => s.setOpacityScrubId);
   const rail = useSyncExternalStore(subscribeInspectorRail, getInspectorRail, getInspectorRail);
   const { live, echo, target } = useAlign();
@@ -229,7 +233,7 @@ export function Inspector() {
               </div>
               {distribute && (
                 <div className="flex flex-col gap-0.5 text-[8px] text-ink-dim">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
                     <span className="w-8 shrink-0">Gap</span>
                     <NumField
                       value={distribute.gap}
@@ -304,6 +308,22 @@ export function Inspector() {
                   <Field label="W"><NumField className="field w-full text-[8px] font-mono" value={node.w} onCommit={(v) => { updateNodes([node.id], { w: Math.max(1, v) }); useDesign.getState().setSizeScrubId(null); }} onFocus={() => useDesign.getState().setSizeScrubId(node.id)} aria-label="w" /></Field>
                   <Field label="H"><NumField className="field w-full text-[8px] font-mono" value={node.h} onCommit={(v) => { updateNodes([node.id], { h: Math.max(1, v) }); useDesign.getState().setSizeScrubId(null); }} onFocus={() => useDesign.getState().setSizeScrubId(node.id)} aria-label="h" /></Field>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => useDesign.getState().toggleAspectLocked()}
+                  className={cn(
+                    "mt-0.5 flex h-5 w-full items-center justify-center gap-1 rounded-[6px] border px-1 font-mono text-[8px] tracking-wide",
+                    aspectLocked
+                      ? "border-phosphor bg-phosphor/10 text-phosphor"
+                      : "border-border text-ink-dim hover:border-phosphor hover:text-ink",
+                  )}
+                  aria-pressed={aspectLocked}
+                  aria-label="Lock aspect ratio (Shift+L)"
+                  title="Lock aspect (Shift+L) · Shift also locks during resize"
+                >
+                  {aspectLocked ? <Lock className="size-3" /> : <Unlock className="size-3" />}
+                  {aspectLocked ? "Aspect locked" : "Lock aspect"}
+                </button>
                 <Field label={`Rotate ${Math.round(node.rotation)}°`}>
                   <div className="flex items-center gap-0.5">
                     <input
@@ -312,6 +332,7 @@ export function Inspector() {
                       min={-180}
                       max={180}
                       value={node.rotation}
+                      title={`Hold Shift to snap to ${rotationSnapStep}° · Shift+R snaps selection`}
                       onChange={(e) => updateNodes([node.id], { rotation: Number(e.target.value) })}
                       onPointerDown={() => useDesign.getState().setRotationScrubId(node.id)}
                       onPointerUp={() => {
@@ -329,6 +350,42 @@ export function Inspector() {
                       aria-label="rotate"
                       onCommit={(v) => updateNodes([node.id], { rotation: v }, true)}
                     />
+                    <button
+                      type="button"
+                      className="flex h-5 w-6 shrink-0 items-center justify-center rounded-[4px] border border-border text-ink-dim hover:border-phosphor hover:text-phosphor"
+                      title={`Snap to nearest ${rotationSnapStep}° (Shift+R)`}
+                      aria-label={`Snap rotation to ${rotationSnapStep} degrees (Shift+R)`}
+                      onClick={() => {
+                        const step = rotationSnapStep || 15;
+                        const snapped = Math.round(node.rotation / step) * step;
+                        const clamped = Math.max(-180, Math.min(180, snapped));
+                        if (clamped !== node.rotation) {
+                          updateNodes([node.id], { rotation: clamped }, true);
+                          setStudioStatus(`Snapped rotation to ${step}°`);
+                        } else {
+                          setStudioStatus(`Rotation already on ${step}°`);
+                        }
+                      }}
+                    >
+                      <span className="font-mono text-[7px] leading-none">{rotationSnapStep}°</span>
+                    </button>
+                    <NumField
+                      className="field w-8 text-[7px] font-mono"
+                      value={rotationSnapStep}
+                      min={1}
+                      max={180}
+                      aria-label="rotation snap step"
+                      onCommit={(v) => useDesign.getState().setRotationSnapStep(v)}
+                    />
+                    <button
+                      type="button"
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border border-border text-ink-dim hover:border-phosphor hover:text-phosphor"
+                      title="Cycle rotation snap step (5° / 15° / 45° / 90°)"
+                      aria-label="Cycle rotation snap step"
+                      onClick={() => useDesign.getState().cycleRotationSnapStep()}
+                    >
+                      <RotateCw className="size-2.5" />
+                    </button>
                   </div>
                 </Field>
                 <ScaleScrub nodes={[node]} />

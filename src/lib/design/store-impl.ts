@@ -132,6 +132,15 @@ export const useDesign = create<any>((set: any, get: any) => ({
   viewIntent: null,
   paletteOpen: false,
   printMarks: false,
+  aspectLocked: typeof localStorage !== "undefined" && localStorage.getItem("voice-design-aspect-lock") === "1",
+  rotationSnapStep: (() => {
+    if (typeof localStorage === "undefined") return 15;
+    const raw = localStorage.getItem("voice-design-rotation-snap-step");
+    const n = raw == null ? 15 : Number(raw);
+    if (!Number.isFinite(n)) return 15;
+    const clamped = Math.max(1, Math.min(180, Math.round(n)));
+    return clamped;
+  })(),
   pathEditHit: null,
   pathPointSelection: [] as { index: number; hole?: number }[],
   showTangentLengths: typeof localStorage !== "undefined" && localStorage.getItem("voice-design-tangent-lengths") !== "0",
@@ -945,6 +954,28 @@ export const useDesign = create<any>((set: any, get: any) => ({
   },
   setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
   togglePrintMarks: () => set({ printMarks: !get().printMarks }),
+  toggleAspectLocked: () => {
+    const next = !get().aspectLocked;
+    if (typeof localStorage !== "undefined") localStorage.setItem("voice-design-aspect-lock", next ? "1" : "0");
+    set({ aspectLocked: next });
+    setStudioStatus(next ? "Aspect locked" : "Aspect unlocked");
+  },
+  cycleRotationSnapStep: () => {
+    const steps = [5, 15, 45, 90];
+    const cur = get().rotationSnapStep;
+    const idx = steps.indexOf(cur);
+    const next = steps[(idx + 1) % steps.length];
+    if (typeof localStorage !== "undefined") localStorage.setItem("voice-design-rotation-snap-step", String(next));
+    set({ rotationSnapStep: next });
+    setStudioStatus(`Rotation snap step ${next}°`);
+  },
+  setRotationSnapStep: (step: number) => {
+    if (!Number.isFinite(step)) return;
+    const next = Math.max(1, Math.min(180, Math.round(step)));
+    if (typeof localStorage !== "undefined") localStorage.setItem("voice-design-rotation-snap-step", String(next));
+    set({ rotationSnapStep: next });
+    setStudioStatus(`Rotation snap step ${next}°`);
+  },
   setBleed: (px) => {
     const { doc } = get();
     if (!doc) return;
