@@ -277,6 +277,33 @@ export function TypeRhythmPreview({ node }: { node: TextNode }) {
       ctx.restore();
     }
 
+    // Optical size ticks — drawn when optical size is locked (not auto). Height scales with opsz / font size.
+    if (node.opticalSize != null && Number.isFinite(node.opticalSize) && size > 0) {
+      const opszRatio = Math.max(0.45, Math.min(2.2, node.opticalSize / size));
+      const opTickH = 5.2 * opszRatio;
+      const opUp = reverseTypeLeading ? opTickH * 0.32 : opTickH;
+      const opDown = reverseTypeLeading ? opTickH : opTickH * 0.32;
+      ctx.save();
+      ctx.strokeStyle = "rgba(63,198,255,0.62)";
+      ctx.lineWidth = 0.85;
+      const inset = 12;
+      ctx.beginPath();
+      ctx.moveTo(left + inset, y - opUp);
+      ctx.lineTo(left + inset, y + opDown);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(right - inset, y - opUp);
+      ctx.lineTo(right - inset, y + opDown);
+      ctx.stroke();
+      // Subtle center optical bridge
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(midX - 4, y - opTickH * 0.35);
+      ctx.lineTo(midX + 4, y - opTickH * 0.35);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Faint sample type sitting on the rhythm baseline so ticks relate to real metrics
     ctx.save();
     const previewSize = Math.min(Math.max(size * 0.38, 11), 20);
@@ -294,7 +321,7 @@ export function TypeRhythmPreview({ node }: { node: TextNode }) {
   return (
     <div className="mt-2">
       <div className="mb-1 flex items-center justify-between gap-1">
-        <div className="text-[8px] text-ink-dim">Rhythm</div>
+        <div className="text-[8px] text-ink-dim" title="Rhythm strip. Optical size ticks appear when optical size is locked (height scales with opsz / size).">Rhythm</div>
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -480,7 +507,7 @@ export function TypeAxes({ node }: { node: TextNode }) {
             <input type="range" className="range-phosphor h-1 min-w-0 flex-1" min={opsz.min} max={opsz.max} step={1} aria-label="type optical size" value={opszValue} onChange={(e) => updateNodes([node.id], { opticalSize: Number(e.target.value) } as Partial<DesignNode>)} onPointerDown={() => useDesign.getState().setAxisScrubTag("opsz")} onPointerUp={() => { useDesign.getState().setAxisScrubTag(null); useDesign.getState().commit(); }} onPointerCancel={() => useDesign.getState().setAxisScrubTag(null)} onLostPointerCapture={() => useDesign.getState().setAxisScrubTag(null)} />
             <NumField className="field w-9 text-[7px] font-mono" value={opszValue} min={opsz.min} max={opsz.max} aria-label="type optical size" onCommit={(n) => updateNodes([node.id], { opticalSize: n } as Partial<DesignNode>, true)} />
           </div>
-          <button type="button" className="mt-1 h-5 rounded-[6px] border border-border px-1.5 text-[7px] text-ink-dim hover:border-phosphor hover:text-ink" onClick={() => { useDesign.getState().commit(); const doc = useDesign.getState().doc; if (!doc) return; useDesign.setState({ doc: { ...doc, nodes: doc.nodes.map((n) => { if (n.id !== node.id || n.kind !== "text") return n; const next = { ...n }; delete next.opticalSize; return next; }) }, dirty: true }); }}>Auto from size</button>
+          <button type="button" className="mt-1 h-5 rounded-[6px] border border-border px-1.5 text-[7px] text-ink-dim hover:border-phosphor hover:text-ink" title="Reset optical size to follow font size. Shift+O toggles auto/locked on selection." onClick={() => { useDesign.getState().commit(); const doc = useDesign.getState().doc; if (!doc) return; useDesign.setState({ doc: { ...doc, nodes: doc.nodes.map((n) => { if (n.id !== node.id || n.kind !== "text") return n; const next = { ...n }; delete next.opticalSize; return next; }) }, dirty: true }); }}>Auto from size</button>
         </Field>
       }
       {wdth && (
