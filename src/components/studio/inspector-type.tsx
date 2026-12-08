@@ -5,6 +5,7 @@ import { paletteFromSrc, paletteName } from "@/lib/design/palette";
 import { bestInk, contrastRatio, solidHex, wcagLevel } from "@/lib/design/contrast";
 import { useDesign } from "@/lib/design/store";
 import { applyTypeGhost } from "@/lib/design/type-ghost";
+import { setStudioStatus } from "@/lib/design/studio-status";
 import type { Align, DesignNode, ImageNode, TextNode } from "@/lib/design/types";
 import { Field } from "./inspector-parts";
 import { NumField } from "./num-field";
@@ -71,7 +72,7 @@ export function TextFields({ node, hideType = false }: { node: TextNode; hideTyp
           ))}
         </div>
       </Field>
-      <label className="flex items-center gap-2 text-[8px] text-ink-dim">
+      <label className="flex items-center gap-1 text-[8px] text-ink-dim">
         <input type="checkbox" checked={node.uppercase} onChange={(e) => updateNodes([node.id], { uppercase: e.target.checked } as Partial<DesignNode>, true)} />
         Uppercase
       </label>
@@ -276,6 +277,51 @@ export function TypeRhythmPreview({ node }: { node: TextNode }) {
       ctx.restore();
     }
 
+    // Optical size ticks — drawn when optical size is locked (not auto). Height scales with opsz / font size.
+    // Intermediate ticks gain light per-sample glyph awareness for the strip preview.
+    if (node.opticalSize != null && Number.isFinite(node.opticalSize) && size > 0) {
+      const opszRatio = Math.max(0.45, Math.min(2.2, node.opticalSize / size));
+      const opTickH = 5.2 * opszRatio;
+      const opUp = reverseTypeLeading ? opTickH * 0.32 : opTickH;
+      const opDown = reverseTypeLeading ? opTickH : opTickH * 0.32;
+      ctx.save();
+      ctx.strokeStyle = "rgba(63,198,255,0.62)";
+      ctx.lineWidth = 0.85;
+      const inset = 12;
+      ctx.beginPath();
+      ctx.moveTo(left + inset, y - opUp);
+      ctx.lineTo(left + inset, y + opDown);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(right - inset, y - opUp);
+      ctx.lineTo(right - inset, y + opDown);
+      ctx.stroke();
+      // Subtle center optical bridge
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(midX - 4, y - opTickH * 0.35);
+      ctx.lineTo(midX + 4, y - opTickH * 0.35);
+      ctx.stroke();
+      // Light intermediate ticks scaled from sample length (glyph awareness for the strip)
+      const sampleLen = Math.max(4, ((node.text || "Type").replace(/\s+/g, " ").trim().length || 8));
+      const step = Math.max(14, 42 / Math.max(1, sampleLen / 6));
+      if (step < (right - left) * 0.35) {
+        ctx.strokeStyle = "rgba(63,198,255,0.38)";
+        ctx.lineWidth = 0.5;
+        const shortH = opTickH * 0.5;
+        const sUp = reverseTypeLeading ? shortH * 0.28 : shortH;
+        const sDown = reverseTypeLeading ? shortH : shortH * 0.28;
+        for (let x = left + inset + step * 0.7; x < right - inset - step * 0.3; x += step) {
+          if (Math.abs(x - midX) < step * 0.45) continue;
+          ctx.beginPath();
+          ctx.moveTo(x, y - sUp);
+          ctx.lineTo(x, y + sDown);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
     // Faint sample type sitting on the rhythm baseline so ticks relate to real metrics
     ctx.save();
     const previewSize = Math.min(Math.max(size * 0.38, 11), 20);
@@ -292,8 +338,8 @@ export function TypeRhythmPreview({ node }: { node: TextNode }) {
 
   return (
     <div className="mt-2">
-      <div className="mb-1 flex items-center justify-between gap-2">
-        <div className="text-[8px] text-ink-dim">Rhythm</div>
+      <div className="mb-1 flex items-center justify-between gap-1">
+        <div className="text-[8px] text-ink-dim" title="Rhythm strip. Optical size ticks appear when optical size is locked (height scales with opsz / size). Intermediate ticks denser for longer samples.">Rhythm</div>
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -442,8 +488,11 @@ export function TypeRhythmPreview({ node }: { node: TextNode }) {
                 typeBaseline === b ? "bg-phosphor/15 text-phosphor" : "border border-border text-ink-dim",
               )}
               aria-pressed={typeBaseline === b}
-              title={`Baseline alignment: ${b}. Changes how type sits relative to the line y (hanging ≈ top, alphabetic, middle). Rhythm ticks follow the chosen baseline.`}
-              onClick={() => setTypeBaseline(b)}
+              title={`Baseline alignment: ${b}. Changes how type sits relative to the line y (hanging ≈ top, alphabetic, middle). Rhythm ticks follow the chosen baseline. Shift+B cycles.`}
+              onClick={() => {
+                setTypeBaseline(b);
+                setStudioStatus(`Type baseline: ${b === "hanging" ? "hanging" : b === "alphabetic" ? "alphabetic" : "middle"}`);
+              }}
             >
               {b === "hanging" ? "Hng" : b === "alphabetic" ? "Alp" : "Mid"}
             </button>
@@ -476,7 +525,7 @@ export function TypeAxes({ node }: { node: TextNode }) {
             <input type="range" className="range-phosphor h-1 min-w-0 flex-1" min={opsz.min} max={opsz.max} step={1} aria-label="type optical size" value={opszValue} onChange={(e) => updateNodes([node.id], { opticalSize: Number(e.target.value) } as Partial<DesignNode>)} onPointerDown={() => useDesign.getState().setAxisScrubTag("opsz")} onPointerUp={() => { useDesign.getState().setAxisScrubTag(null); useDesign.getState().commit(); }} onPointerCancel={() => useDesign.getState().setAxisScrubTag(null)} onLostPointerCapture={() => useDesign.getState().setAxisScrubTag(null)} />
             <NumField className="field w-9 text-[7px] font-mono" value={opszValue} min={opsz.min} max={opsz.max} aria-label="type optical size" onCommit={(n) => updateNodes([node.id], { opticalSize: n } as Partial<DesignNode>, true)} />
           </div>
-          <button type="button" className="mt-1 h-5 rounded-[6px] border border-border px-1.5 text-[7px] text-ink-dim hover:border-phosphor hover:text-ink" onClick={() => { useDesign.getState().commit(); const doc = useDesign.getState().doc; if (!doc) return; useDesign.setState({ doc: { ...doc, nodes: doc.nodes.map((n) => { if (n.id !== node.id || n.kind !== "text") return n; const next = { ...n }; delete next.opticalSize; return next; }) }, dirty: true }); }}>Auto from size</button>
+          <button type="button" className="mt-1 h-5 rounded-[6px] border border-border px-1.5 text-[7px] text-ink-dim hover:border-phosphor hover:text-ink" title="Reset optical size to follow font size. Shift+O toggles auto/locked on selection." onClick={() => { useDesign.getState().commit(); const doc = useDesign.getState().doc; if (!doc) return; useDesign.setState({ doc: { ...doc, nodes: doc.nodes.map((n) => { if (n.id !== node.id || n.kind !== "text") return n; const next = { ...n }; delete next.opticalSize; return next; }) }, dirty: true }); }}>Auto from size</button>
         </Field>
       }
       {wdth && (
@@ -502,7 +551,7 @@ export function ContrastMeter({ node }: { node: TextNode }) {
   const level = ratio == null ? "fail" : wcagLevel(ratio, large);
   const suggested = bestInk(ground, brand.colors.map((c) => c.hex));
   return (
-    <div className="flex items-center justify-between gap-2 text-[8px] text-ink-dim">
+    <div className="flex items-center justify-between gap-1 text-[8px] text-ink-dim">
       <span>Contrast {ratio == null ? "\u2014" : ratio.toFixed(1)} \u00b7 {level.toUpperCase()}</span>
       {level === "fail" && (
         <button type="button" className="text-phosphor" onClick={() => useDesign.getState().updateNodes([node.id], { fill: suggested } as Partial<DesignNode>, true)}>Fix ink</button>
@@ -518,7 +567,7 @@ export function LinkedRow({ nodeId, linkId }: { nodeId: string; linkId?: string 
   const doc = useDesign((s) => s.doc);
   const siblings = (doc?.nodes ?? []).filter((n) => linkId && n.linkId === linkId);
   return (
-    <div className="flex items-center justify-between gap-2 text-[8px] text-ink-dim">
+    <div className="flex items-center justify-between gap-1 text-[8px] text-ink-dim">
       <span>{linkId ? `Linked \u00b7 ${siblings.length}` : "Standalone"}</span>
       <div className="flex gap-1">
         {linkId && siblings.length > 1 && (
