@@ -1,6 +1,12 @@
 # The Voice Design — Improvement Loop
 
 ## Done
+- Expanded path join/cap cycle controls. Inspector Stroke section (single and multi-selection) now has phosphor Cycle buttons next to Cap and Join selects. Cycles Cap through butt → round → square and Join through miter → round → bevel. Shift+K cycles line cap and Shift+J cycles line join from anywhere (applies to unlocked outline layers in selection). Status strip announces the new value and layer count. Listed in the command-palette shortcuts under Path. Button titles note the shortcuts. Phosphor-on-ground styling matching existing dash cycle controls.
+
+- Polished inspector rhythm strip optical ticks to match canvas. When optical size is locked, left/right ticks and the center bridge now align to the measured sample text bounds (respecting tracking and average advance). Intermediate ticks use per-sample glyph-aware density from the measured average advance so spacing matches the canvas rhythm ghosts. Rhythm label title notes the measured alignment. Phosphor-on-ground styling matching existing optical marks.
+
+- Added a numeric dash offset step field in the inspector Stroke section (next to the Cycle button). Accepts any integer 1–24. Persists in localStorage. Cycle button and Shift+E now advance the offset by the current step (wrapping past 24 to the negative step). Status strip announces the new step. Phosphor-on-ground styling matching existing numeric fields. Cycle step button jumps through 1 / 2 / 4 / 6 / 8 / 12 presets.
+
 - Polished per-line optical tick alignment to actual text bounds. When optical size is locked, canvas rhythm ghosts place left/right optical ticks and the center bridge on each line’s measured text edges (respecting align, tracking, and line width) instead of the full box. Intermediate glyph-aware ticks stay between those bounds. Phosphor-on-ground styling matching existing optical marks.
 
 - Expanded inspector path dash offset controls with a Cycle button. Cycles selected outlines through 0 / 2 / 4 / 6 / 8 / 12 / 16 / 24 / -4 / -8. Shift+E does the same from anywhere. Status strip announces the new offset value and layer count. Listed in the command-palette shortcuts under Path. Button title notes the shortcut. Numeric field commit also announces. Phosphor-on-ground styling matching existing dash cycle controls.
@@ -23,7 +29,7 @@
 - Polished type optical alignment with per-glyph metrics in SVG wrap estimates (narrow/wide character classes) so line breaks stay closer to canvas when optical size is off auto. Added Shift+O to toggle selected type between optical-auto and locked-to-size. Listed in command-palette shortcuts under Type, noted on the Auto from size button, and announces in the status strip.
 
 ## Iteration
-2026-12-09 01:10 UTC — Optical tick alignment to text bounds.
+2026-12-09 05:05 UTC — Path join/cap cycle controls.
 
 ## Next recommended
-Add a numeric field for dash offset step. Or expand path join/cap cycle. Or polish optical ticks in the inspector rhythm strip to match.
+Polish type baseline tick response to reverse leading. Or add numeric field for dash step. Or expand miter limit cycle.
