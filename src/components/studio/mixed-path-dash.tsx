@@ -24,6 +24,7 @@ const WIDTH_PRESETS = [
 const WIDTH_NUMERIC = [0.5, 1.5, 3, 6] as const;
 const OFFSET_NUMERIC = [0, 2, 4, 8, -4] as const;
 const DASH_NUMERIC = [0, 4, 8, 16] as const;
+const DASH_CYCLE = [0, 2, 4, 6, 8, 12, 16, 24] as const;
 const CAPS: CanvasLineCap[] = ["butt", "round", "square"];
 const JOINS: CanvasLineJoin[] = ["miter", "round", "bevel"];
 const OUTLINE_KINDS = new Set(["path", "rect", "ellipse", "line", "polygon", "star", "arrow"]);
@@ -46,6 +47,51 @@ function miterKey(n: DesignNode) {
 
 function chipClass() {
   return "flex h-5 items-center rounded-full border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor max-w-[110px] truncate";
+}
+
+function nextDash(current: number): number {
+  const rounded = Math.round(current);
+  const idx = DASH_CYCLE.findIndex((d) => d > rounded);
+  return idx === -1 ? DASH_CYCLE[0]! : DASH_CYCLE[idx]!;
+}
+
+function nextOffset(current: number, step: number): number {
+  const rounded = Math.round(current);
+  const s = Math.max(1, Math.round(step) || 2);
+  let next = rounded + s;
+  if (next > 24) next = -s;
+  if (next < -24) next = 0;
+  return next;
+}
+
+function nextCap(current: CanvasLineCap): CanvasLineCap {
+  const idx = CAPS.indexOf(current);
+  return CAPS[(idx + 1) % CAPS.length]!;
+}
+
+function nextJoin(current: CanvasLineJoin): CanvasLineJoin {
+  const idx = JOINS.indexOf(current);
+  return JOINS[(idx + 1) % JOINS.length]!;
+}
+
+function DashPreview({ dash, offset, width }: { dash: number; offset: number; width: number }) {
+  const d = Math.max(0, dash);
+  const array = d > 0 ? `${d} ${d}` : "none";
+  return (
+    <svg width="72" height="10" viewBox="0 0 72 10" className="shrink-0" aria-hidden>
+      <line
+        x1="2"
+        y1="5"
+        x2="70"
+        y2="5"
+        stroke="currentColor"
+        strokeWidth={Math.max(1, Math.min(3, width / 2))}
+        strokeDasharray={array}
+        strokeDashoffset={offset}
+        strokeLinecap="butt"
+      />
+    </svg>
+  );
 }
 
 function ghostStroke(
@@ -200,6 +246,8 @@ export function MixedJoinLegend({ outlines }: { outlines: DesignNode[] }) {
 
 export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
   const updateNodes = useDesign((s) => s.updateNodes);
+  const dashOffsetStep = useDesign((s) => s.dashOffsetStep);
+  const miterLimitStep = useDesign((s) => s.miterLimitStep);
   const outlines = nodes.filter((n) => OUTLINE_KINDS.has(n.kind));
   if (outlines.length < 1) return null;
   const ids = outlines.map((n) => n.id);
@@ -374,6 +422,31 @@ export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
           />
         </div>
       </Field>
+      <div className="mt-1 flex items-center gap-1.5 text-phosphor">
+        <DashPreview dash={mixed ? 0 : value} offset={mixed ? 0 : offset} width={mixed ? 2 : width} />
+        <button
+          type="button"
+          className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10"
+          title="Cycle dash pattern (Shift+D)"
+          aria-label="Cycle stroke dash (Shift+D)"
+          onClick={() => {
+            const next = nextDash(mixed ? 0 : value);
+            updateNodes(ids, { strokeDash: next }, true);
+            ghostStroke(null);
+            setStudioStatus(`Dash · ${next}`);
+          }}
+          onMouseEnter={() => ghostStroke({ strokeDash: nextDash(mixed ? 0 : value) })}
+          onMouseLeave={() => ghostStroke(null)}
+          onFocus={() => ghostStroke({ strokeDash: nextDash(mixed ? 0 : value) })}
+          onBlur={() => ghostStroke(null)}
+        >
+          <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+            <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+            <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Cycle
+        </button>
+      </div>
       <div className="mt-0.5 flex flex-wrap gap-0.5">
         {[
           { label: "Solid", dash: 0, offset: 0 },
@@ -497,8 +570,50 @@ export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
             min={-96}
             max={96}
             aria-label="path dash offset"
-            onCommit={(n) => updateNodes(ids, { strokeDashOffset: n }, true)}
+            onCommit={(n) => {
+              updateNodes(ids, { strokeDashOffset: n }, true);
+              setStudioStatus(`Offset · ${n}`);
+            }}
           />
+          <button
+            type="button"
+            className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title={`Cycle dash offset by ${dashOffsetStep} (Shift+E)`}
+            aria-label={`Cycle stroke dash offset by ${dashOffsetStep} (Shift+E)`}
+            onClick={() => {
+              const next = nextOffset(mixedOffset ? 0 : offset, dashOffsetStep);
+              updateNodes(ids, { strokeDashOffset: next }, true);
+              ghostStroke(null);
+              setStudioStatus(`Offset · ${next} · ${ids.length} layer${ids.length === 1 ? "" : "s"}`);
+            }}
+            onMouseEnter={() => ghostStroke({ strokeDashOffset: nextOffset(mixedOffset ? 0 : offset, dashOffsetStep) })}
+            onMouseLeave={() => ghostStroke(null)}
+            onFocus={() => ghostStroke({ strokeDashOffset: nextOffset(mixedOffset ? 0 : offset, dashOffsetStep) })}
+            onBlur={() => ghostStroke(null)}
+          >
+            <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+              <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Cycle
+          </button>
+          <NumField
+            className="field w-8 text-[7px] font-mono text-right"
+            value={dashOffsetStep}
+            min={1}
+            max={24}
+            aria-label="dash offset step"
+            onCommit={(v) => useDesign.getState().setDashOffsetStep(v)}
+          />
+          <button
+            type="button"
+            className="flex h-5 items-center justify-center rounded border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title="Cycle dash offset step (1 / 2 / 4 / 6 / 8 / 12)"
+            aria-label="Cycle dash offset step"
+            onClick={() => useDesign.getState().cycleDashOffsetStep()}
+          >
+            ⟳
+          </button>
         </div>
       </Field>
       {mixedOffset && (
@@ -553,31 +668,56 @@ export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
         })}
       </div>
       <Field label={mixedCap ? "Cap · mixed" : "Cap"}>
-        <select
-          className="field"
-          value={mixedCap ? "" : cap}
-          aria-label={mixedCap ? "path line cap mixed" : "path line cap"}
-          onMouseEnter={() => ghostStroke({ lineCap: (mixedCap ? "round" : cap) as CanvasLineCap })}
-          onFocus={() => ghostStroke({ lineCap: (mixedCap ? "round" : cap) as CanvasLineCap })}
-          onMouseLeave={() => ghostStroke(null)}
-          onBlur={() => ghostStroke(null)}
-          onChange={(e) => {
-            const v = e.target.value as CanvasLineCap;
-            updateNodes(ids, { lineCap: v }, true);
-            ghostStroke({ lineCap: v });
-          }}
-        >
-          {mixedCap && (
-            <option value="" disabled>
-              —
-            </option>
-          )}
-          {CAPS.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
+        <div className="flex items-center gap-0.5">
+          <select
+            className="field min-w-0 flex-1"
+            value={mixedCap ? "" : cap}
+            aria-label={mixedCap ? "path line cap mixed" : "path line cap"}
+            onMouseEnter={() => ghostStroke({ lineCap: (mixedCap ? "round" : cap) as CanvasLineCap })}
+            onFocus={() => ghostStroke({ lineCap: (mixedCap ? "round" : cap) as CanvasLineCap })}
+            onMouseLeave={() => ghostStroke(null)}
+            onBlur={() => ghostStroke(null)}
+            onChange={(e) => {
+              const v = e.target.value as CanvasLineCap;
+              updateNodes(ids, { lineCap: v }, true);
+              ghostStroke({ lineCap: v });
+            }}
+          >
+            {mixedCap && (
+              <option value="" disabled>
+                —
+              </option>
+            )}
+            {CAPS.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title="Cycle line cap (Shift+K)"
+            aria-label="Cycle stroke line cap (Shift+K)"
+            onClick={() => {
+              const cur = (mixedCap ? "round" : cap) as CanvasLineCap;
+              const next = nextCap(cur);
+              updateNodes(ids, { lineCap: next }, true);
+              ghostStroke(null);
+              setStudioStatus(`Cap · ${next} · ${ids.length} layer${ids.length === 1 ? "" : "s"}`);
+            }}
+            onMouseEnter={() => ghostStroke({ lineCap: nextCap((mixedCap ? "round" : cap) as CanvasLineCap) })}
+            onMouseLeave={() => ghostStroke(null)}
+            onFocus={() => ghostStroke({ lineCap: nextCap((mixedCap ? "round" : cap) as CanvasLineCap) })}
+            onBlur={() => ghostStroke(null)}
+          >
+            <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+              <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Cycle
+          </button>
+        </div>
       </Field>
       <div className="mt-0.5 flex flex-wrap gap-0.5" aria-label="line cap presets">
         {([
@@ -637,31 +777,56 @@ export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
         </div>
       )}
       <Field label={mixedJoin ? "Join · mixed" : "Join"}>
-        <select
-          className="field"
-          value={mixedJoin ? "" : join}
-          aria-label={mixedJoin ? "path line join mixed" : "path line join"}
-          onMouseEnter={() => ghostStroke({ lineJoin: (mixedJoin ? "round" : join) as CanvasLineJoin })}
-          onFocus={() => ghostStroke({ lineJoin: (mixedJoin ? "round" : join) as CanvasLineJoin })}
-          onMouseLeave={() => ghostStroke(null)}
-          onBlur={() => ghostStroke(null)}
-          onChange={(e) => {
-            const v = e.target.value as CanvasLineJoin;
-            updateNodes(ids, { lineJoin: v }, true);
-            ghostStroke({ lineJoin: v });
-          }}
-        >
-          {mixedJoin && (
-            <option value="" disabled>
-              —
-            </option>
-          )}
-          {JOINS.map((j) => (
-            <option key={j} value={j}>
-              {j}
-            </option>
-          ))}
-        </select>
+        <div className="flex items-center gap-0.5">
+          <select
+            className="field min-w-0 flex-1"
+            value={mixedJoin ? "" : join}
+            aria-label={mixedJoin ? "path line join mixed" : "path line join"}
+            onMouseEnter={() => ghostStroke({ lineJoin: (mixedJoin ? "round" : join) as CanvasLineJoin })}
+            onFocus={() => ghostStroke({ lineJoin: (mixedJoin ? "round" : join) as CanvasLineJoin })}
+            onMouseLeave={() => ghostStroke(null)}
+            onBlur={() => ghostStroke(null)}
+            onChange={(e) => {
+              const v = e.target.value as CanvasLineJoin;
+              updateNodes(ids, { lineJoin: v }, true);
+              ghostStroke({ lineJoin: v });
+            }}
+          >
+            {mixedJoin && (
+              <option value="" disabled>
+                —
+              </option>
+            )}
+            {JOINS.map((j) => (
+              <option key={j} value={j}>
+                {j}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title="Cycle line join (Shift+J)"
+            aria-label="Cycle stroke line join (Shift+J)"
+            onClick={() => {
+              const cur = (mixedJoin ? "round" : join) as CanvasLineJoin;
+              const next = nextJoin(cur);
+              updateNodes(ids, { lineJoin: next }, true);
+              ghostStroke(null);
+              setStudioStatus(`Join · ${next} · ${ids.length} layer${ids.length === 1 ? "" : "s"}`);
+            }}
+            onMouseEnter={() => ghostStroke({ lineJoin: nextJoin((mixedJoin ? "round" : join) as CanvasLineJoin) })}
+            onMouseLeave={() => ghostStroke(null)}
+            onFocus={() => ghostStroke({ lineJoin: nextJoin((mixedJoin ? "round" : join) as CanvasLineJoin) })}
+            onBlur={() => ghostStroke(null)}
+          >
+            <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+              <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Cycle
+          </button>
+        </div>
       </Field>
       <div className="mt-0.5 flex flex-wrap gap-0.5" aria-label="line join presets">
         {([
@@ -780,6 +945,59 @@ export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
               aria-label="path miter limit"
               onCommit={(n) => updateNodes(ids, { miterLimit: n }, true)}
             />
+            <button
+              type="button"
+              className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+              title={`Cycle miter limit by ${miterLimitStep} (Shift+M)`}
+              aria-label={`Cycle miter limit by ${miterLimitStep} (Shift+M)`}
+              onClick={() => {
+                const step = miterLimitStep || 2;
+                const cur = mixedMiter ? 4 : miter;
+                let next = Math.round(cur) + step;
+                if (next > 32) next = 1;
+                updateNodes(ids, { miterLimit: next, lineJoin: "miter" }, true);
+                setStudioStatus(`Miter · ${next}`);
+              }}
+              onMouseEnter={() => {
+                const step = miterLimitStep || 2;
+                const cur = mixedMiter ? 4 : miter;
+                let next = Math.round(cur) + step;
+                if (next > 32) next = 1;
+                ghostStroke({ miterLimit: next, lineJoin: "miter" });
+              }}
+              onMouseLeave={() => ghostStroke(null)}
+              onFocus={() => {
+                const step = miterLimitStep || 2;
+                const cur = mixedMiter ? 4 : miter;
+                let next = Math.round(cur) + step;
+                if (next > 32) next = 1;
+                ghostStroke({ miterLimit: next, lineJoin: "miter" });
+              }}
+              onBlur={() => ghostStroke(null)}
+            >
+              <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+                <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+                <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Cycle
+            </button>
+            <NumField
+              className="field w-8 text-[7px] font-mono text-right"
+              value={miterLimitStep}
+              min={1}
+              max={10}
+              aria-label="miter limit step"
+              onCommit={(v) => useDesign.getState().setMiterLimitStep(v)}
+            />
+            <button
+              type="button"
+              className="flex h-5 items-center justify-center rounded border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+              title="Cycle miter limit step (1 / 2 / 4 / 6 / 8)"
+              aria-label="Cycle miter limit step"
+              onClick={() => useDesign.getState().cycleMiterLimitStep()}
+            >
+              ⟳
+            </button>
           </div>
         </Field>
       )}

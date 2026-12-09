@@ -1,6 +1,34 @@
+- Polished type optical intermediate tick thickness response to absolute font size. Canvas rhythm ghosts and the inspector rhythm strip now scale intermediate optical tick line width with absolute font size (larger type thickens the marks via a gentle sizeThicknessFactor). Matches existing weight, density, and height responses. Rhythm label title notes the size thickness response. Phosphor-on-ground styling matching existing marks.
+
+
 # The Voice Design — Improvement Loop
 
+- Polished type optical intermediate tick density response to absolute font size. Canvas rhythm ghosts and the inspector rhythm strip now scale intermediate optical tick spacing with absolute font size (larger type spaces the marks further via a gentle sizeDensityFactor). Matches existing tracking, glyph-aware, and height responses. Rhythm label title notes the size density response. Phosphor-on-ground styling matching existing marks.
+
 ## Done
+- Polished type optical tick response to absolute font size. Canvas rhythm ghosts and the inspector rhythm strip now scale optical tick height with font size beyond the opsz ratio (larger type raises the marks via a gentle sizeFactor). Matches existing weight and ratio responses. Rhythm label title notes the size response. Phosphor-on-ground styling matching existing marks.
+
+## Done
+- Polished canvas miter scrub chips for step. On-canvas miter chips (top-right value chip and bottom-right live plate) now include the current miterLimitStep in the label, scale the corner glyph arm/stroke with the step, and draw inverse-density step ticks on the plate so larger quantization is immediately readable while scrubbing or hovering. Phosphor-on-ground styling matching existing scrub chips.
+
+- Polished type optical tick density response to tracking. Canvas rhythm ghosts and the inspector rhythm strip now scale intermediate optical tick spacing with letter-spacing: tighter tracking densifies the ticks, looser tracking spaces them further. Matches existing glyph-aware average-advance density. Rhythm label title notes the tracking response. Phosphor-on-ground styling matching existing marks.
+
+- Polished type baseline tick response for optical size interaction. Canvas rhythm ghosts and the inspector rhythm strip now adjust optical tick asymmetry by type baseline: alphabetic prefers a longer upper arm (flipped by reverse leading), hanging prefers a longer lower arm (flipped by reverse), and middle stays balanced. Intermediate optical ticks follow the same rule. Status strip and rhythm label note the baseline response. Phosphor-on-ground styling matching existing marks.
+
+- Expanded miter limit cycle controls. Inspector Stroke section (single and multi-selection) now has phosphor Cycle button next to the miter limit field, plus a numeric step field (1–10) that persists in localStorage. Cycle advances the limit by the current step (wrapping past 32 to 1) and forces line join to miter. Shift+M does the same from anywhere on unlocked outline layers. Status strip announces the new value and layer count. Listed in the command-palette shortcuts under Path. Button titles note the shortcut. Cycle step button jumps through 1 / 2 / 4 / 6 / 8 presets. Phosphor-on-ground styling matching existing dash cycle controls.
+
+- Polished type baseline tick response to reverse leading. Canvas rhythm ghosts and the inspector rhythm strip now draw asymmetric baseline, mid-line, density, and tracking ticks: the longer arm points in the leading direction (more above the baseline when normal, more below when reverse). Matches the existing optical tick flip. Phosphor-on-ground styling matching existing marks.
+
+- Expanded path join/cap cycle controls. Inspector Stroke section (single and multi-selection) now has phosphor Cycle buttons next to Cap and Join selects. Cycles Cap through butt → round → square and Join through miter → round → bevel. Shift+K cycles line cap and Shift+J cycles line join from anywhere (applies to unlocked outline layers in selection). Status strip announces the new value and layer count. Listed in the command-palette shortcuts under Path. Button titles note the shortcuts. Phosphor-on-ground styling matching existing dash cycle controls.
+
+- Polished inspector rhythm strip optical ticks to match canvas. When optical size is locked, left/right ticks and the center bridge now align to the measured sample text bounds (respecting tracking and average advance). Intermediate ticks use per-sample glyph-aware density from the measured average advance so spacing matches the canvas rhythm ghosts. Rhythm label title notes the measured alignment. Phosphor-on-ground styling matching existing optical marks.
+
+- Added a numeric dash offset step field in the inspector Stroke section (next to the Cycle button). Accepts any integer 1–24. Persists in localStorage. Cycle button and Shift+E now advance the offset by the current step (wrapping past 24 to the negative step). Status strip announces the new step. Phosphor-on-ground styling matching existing numeric fields. Cycle step button jumps through 1 / 2 / 4 / 6 / 8 / 12 presets.
+
+- Polished per-line optical tick alignment to actual text bounds. When optical size is locked, canvas rhythm ghosts place left/right optical ticks and the center bridge on each line’s measured text edges (respecting align, tracking, and line width) instead of the full box. Intermediate glyph-aware ticks stay between those bounds. Phosphor-on-ground styling matching existing optical marks.
+
+- Expanded inspector path dash offset controls with a Cycle button. Cycles selected outlines through 0 / 2 / 4 / 6 / 8 / 12 / 16 / 24 / -4 / -8. Shift+E does the same from anywhere. Status strip announces the new offset value and layer count. Listed in the command-palette shortcuts under Path. Button title notes the shortcut. Numeric field commit also announces. Phosphor-on-ground styling matching existing dash cycle controls.
+
 - Added a numeric rotation snap step field in the inspector Transform section. Accepts any integer 1–180°. Persists in localStorage. Cycle button still jumps through 5 / 15 / 45 / 90 presets. Status strip announces the new step. Phosphor-on-ground styling matching existing numeric fields.
 - Polished optical tick density with per-line glyph awareness. When optical size is locked, canvas rhythm ghosts and the inspector rhythm strip draw additional intermediate optical ticks whose spacing scales from the measured average advance of each line (denser on longer or narrower-glyph lines). Existing left/right inset ticks and center bridge remain. Phosphor-on-ground styling matching existing optical marks.
 - Expanded inspector path dash controls with a live phosphor SVG pattern preview and a Cycle button. Cycles selected outlines through 0 / 2 / 4 / 6 / 8 / 12 / 16 / 24. Shift+D does the same from anywhere. Status strip announces the new dash value and layer count. Listed in the command-palette shortcuts under Path. Button title notes the shortcut. Phosphor-on-ground styling matching existing stroke controls.
@@ -19,7 +47,7 @@
 - Polished type optical alignment with per-glyph metrics in SVG wrap estimates (narrow/wide character classes) so line breaks stay closer to canvas when optical size is off auto. Added Shift+O to toggle selected type between optical-auto and locked-to-size. Listed in command-palette shortcuts under Type, noted on the Auto from size button, and announces in the status strip.
 
 ## Iteration
-2026-12-08 15:08 UTC — Numeric rotation snap step field.
+2026-12-09 23:10 UTC — Type optical intermediate tick thickness response to absolute font size.
 
 ## Next recommended
-Expand dash offset cycle. Or polish per-line optical tick alignment to actual text bounds. Or add a numeric field for dash offset.
+Polish type optical intermediate tick opacity or color response to absolute font size. Or expand miter step presets with more numeric fields. Or add on-canvas step indicator for other stroke cycle controls.

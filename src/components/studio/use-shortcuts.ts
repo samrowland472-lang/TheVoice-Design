@@ -13,6 +13,9 @@ import { clearDistributePreview, commitDistributePreview, getDistributePreview }
 import { clearAlignCommitEcho, clearAlignPreview, commitAlignPreview, getAlignCommitEcho, getAlignPreview } from "@/lib/design/align-preview";
 import { useDesign } from "@/lib/design/store";
 import { setStudioStatus } from "@/lib/design/studio-status";
+import { copySvgToClipboard } from "@/lib/design/export";
+import { selectionDocument } from "@/lib/design/selection-document";
+import { toast } from "sonner";
 import { cropHandleForArrow, nudgeCropHandle } from "@/lib/design/crop-handles";
 import { isBitmap } from "@/lib/design/types";
 import type { Tool } from "@/lib/design/types";
@@ -236,6 +239,284 @@ export function useShortcuts(_opts?: { onPalette?: () => void }) {
       if (e.shiftKey && e.key.toLowerCase() === "s" && !meta) {
         e.preventDefault();
         smoothSelectedPath();
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "l" && !meta) {
+        e.preventDefault();
+        s.toggleAspectLocked();
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "b" && !meta) {
+        e.preventDefault();
+        const order = ["hanging", "alphabetic", "middle"] as const;
+        const cur = s.typeBaseline ?? "hanging";
+        const idx = order.indexOf(cur);
+        const next = order[(idx + 1) % order.length]!;
+        s.setTypeBaseline(next);
+        const label = next === "hanging" ? "hanging" : next === "alphabetic" ? "alphabetic" : "middle";
+        setStudioStatus(`Type baseline: ${label}`);
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "o" && !meta) {
+        e.preventDefault();
+        const texts = s.doc?.nodes.filter((n) => s.selection.includes(n.id) && n.kind === "text") ?? [];
+        if (texts.length === 0) {
+          setStudioStatus("No type selected for optical toggle");
+          return;
+        }
+        const anyManual = texts.some((n) => n.kind === "text" && n.opticalSize != null);
+        if (anyManual) {
+          s.mapNodes(
+            texts.map((n) => n.id),
+            (n) => {
+              if (n.kind !== "text") return n;
+              const next = { ...n };
+              delete next.opticalSize;
+              return next;
+            },
+            true,
+          );
+          setStudioStatus("Type optical: auto from size");
+        } else {
+          s.mapNodes(
+            texts.map((n) => n.id),
+            (n) => (n.kind === "text" ? { ...n, opticalSize: n.fontSize } : n),
+            true,
+          );
+          setStudioStatus("Type optical: locked to size");
+        }
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "r" && !meta) {
+        e.preventDefault();
+        const doc = s.doc;
+        const selection = s.selection;
+        if (!doc || selection.length === 0) {
+          setStudioStatus("No selection for rotation snap");
+          return;
+        }
+        const nodes = doc.nodes.filter((n) => selection.includes(n.id) && !n.locked);
+        if (nodes.length === 0) {
+          setStudioStatus("Selection locked — cannot snap rotation");
+          return;
+        }
+        const step = s.rotationSnapStep || 15;
+        let changed = 0;
+        s.mapNodes(
+          nodes.map((n) => n.id),
+          (n) => {
+            const snapped = Math.round(n.rotation / step) * step;
+            const clamped = Math.max(-180, Math.min(180, snapped));
+            if (clamped !== n.rotation) changed++;
+            return { ...n, rotation: clamped };
+          },
+          true,
+        );
+        const count = nodes.length;
+        setStudioStatus(
+          changed > 0
+            ? `Snapped rotation to ${step}° · ${changed} of ${count} layer${count === 1 ? "" : "s"}`
+            : `Rotation already on ${step}° · ${count} layer${count === 1 ? "" : "s"}`,
+        );
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "k" && !meta) {
+        e.preventDefault();
+        const doc = s.doc;
+        const selection = s.selection;
+        if (!doc || selection.length === 0) {
+          setStudioStatus("No selection for cap cycle");
+          return;
+        }
+        const OUTLINE = new Set(["path", "rect", "ellipse", "line", "polygon", "star", "arrow"]);
+        const nodes = doc.nodes.filter((n) => selection.includes(n.id) && !n.locked && OUTLINE.has(n.kind));
+        if (nodes.length === 0) {
+          setStudioStatus("No outline layers to cycle cap");
+          return;
+        }
+        const CAPS: CanvasLineCap[] = ["butt", "round", "square"];
+        const first = nodes[nodes.length - 1]!;
+        const cur = (first.lineCap ?? "round") as CanvasLineCap;
+        const next = CAPS[(CAPS.indexOf(cur) + 1) % CAPS.length]!;
+        s.updateNodes(
+          nodes.map((n) => n.id),
+          { lineCap: next },
+          true,
+        );
+        setStudioStatus(`Cap · ${next} · ${nodes.length} layer${nodes.length === 1 ? "" : "s"}`);
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "j" && !meta) {
+        e.preventDefault();
+        const doc = s.doc;
+        const selection = s.selection;
+        if (!doc || selection.length === 0) {
+          setStudioStatus("No selection for join cycle");
+          return;
+        }
+        const OUTLINE = new Set(["path", "rect", "ellipse", "line", "polygon", "star", "arrow"]);
+        const nodes = doc.nodes.filter((n) => selection.includes(n.id) && !n.locked && OUTLINE.has(n.kind));
+        if (nodes.length === 0) {
+          setStudioStatus("No outline layers to cycle join");
+          return;
+        }
+        const JOINS: CanvasLineJoin[] = ["miter", "round", "bevel"];
+        const first = nodes[nodes.length - 1]!;
+        const cur = (first.lineJoin ?? "round") as CanvasLineJoin;
+        const next = JOINS[(JOINS.indexOf(cur) + 1) % JOINS.length]!;
+        s.updateNodes(
+          nodes.map((n) => n.id),
+          { lineJoin: next },
+          true,
+        );
+        setStudioStatus(`Join · ${next} · ${nodes.length} layer${nodes.length === 1 ? "" : "s"}`);
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "d" && !meta) {
+        e.preventDefault();
+        const doc = s.doc;
+        const selection = s.selection;
+        if (!doc || selection.length === 0) {
+          setStudioStatus("No selection for dash cycle");
+          return;
+        }
+        const OUTLINE = new Set(["path", "rect", "ellipse", "line", "polygon", "star", "arrow"]);
+        const nodes = doc.nodes.filter((n) => selection.includes(n.id) && !n.locked && OUTLINE.has(n.kind));
+        if (nodes.length === 0) {
+          setStudioStatus("No outline layers to cycle dash");
+          return;
+        }
+        const CYCLE = [0, 2, 4, 6, 8, 12, 16, 24];
+        const first = nodes[nodes.length - 1]!;
+        const cur = Math.round(first.strokeDash ?? 0);
+        const idx = CYCLE.findIndex((d) => d > cur);
+        const next = idx === -1 ? CYCLE[0]! : CYCLE[idx]!;
+        s.updateNodes(
+          nodes.map((n) => n.id),
+          { strokeDash: next },
+          true,
+        );
+        setStudioStatus(`Dash · ${next} · ${nodes.length} layer${nodes.length === 1 ? "" : "s"}`);
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "e" && !meta) {
+        e.preventDefault();
+        const doc = s.doc;
+        const selection = s.selection;
+        if (!doc || selection.length === 0) {
+          setStudioStatus("No selection for offset cycle");
+          return;
+        }
+        const OUTLINE = new Set(["path", "rect", "ellipse", "line", "polygon", "star", "arrow"]);
+        const nodes = doc.nodes.filter((n) => selection.includes(n.id) && !n.locked && OUTLINE.has(n.kind));
+        if (nodes.length === 0) {
+          setStudioStatus("No outline layers to cycle offset");
+          return;
+        }
+        const step = s.dashOffsetStep || 2;
+        const first = nodes[nodes.length - 1]!;
+        const cur = Math.round(first.strokeDashOffset ?? 0);
+        let next = cur + step;
+        if (next > 24) next = -step;
+        if (next < -24) next = 0;
+        s.updateNodes(
+          nodes.map((n) => n.id),
+          { strokeDashOffset: next },
+          true,
+        );
+        setStudioStatus(`Offset · ${next} · ${nodes.length} layer${nodes.length === 1 ? "" : "s"}`);
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "m" && !meta) {
+        e.preventDefault();
+        const doc = s.doc;
+        const selection = s.selection;
+        if (!doc || selection.length === 0) {
+          setStudioStatus("No selection for miter cycle");
+          return;
+        }
+        const OUTLINE = new Set(["path", "rect", "ellipse", "line", "polygon", "star", "arrow"]);
+        const nodes = doc.nodes.filter((n) => selection.includes(n.id) && !n.locked && OUTLINE.has(n.kind));
+        if (nodes.length === 0) {
+          setStudioStatus("No outline layers to cycle miter");
+          return;
+        }
+        const step = s.miterLimitStep || 2;
+        const first = nodes[nodes.length - 1]!;
+        const cur = Math.round(first.miterLimit ?? 4);
+        let next = cur + step;
+        if (next > 32) next = 1;
+        if (next < 1) next = 1;
+        s.updateNodes(
+          nodes.map((n) => n.id),
+          { miterLimit: next, lineJoin: "miter" },
+          true,
+        );
+        setStudioStatus(`Miter · ${next} · ${nodes.length} layer${nodes.length === 1 ? "" : "s"}`);
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "c" && !meta) {
+        e.preventDefault();
+        const doc = s.doc;
+        const selection = s.selection;
+        if (!doc || selection.length === 0) {
+          setStudioStatus("No selection for SVG copy");
+          toast.error("Select a layer first");
+          return;
+        }
+        s.save();
+        const slice = selectionDocument(doc, selection);
+        if (!slice) {
+          setStudioStatus("Could not prepare selection SVG");
+          toast.error("Could not prepare selection SVG");
+          return;
+        }
+        void (async () => {
+          try {
+            await copySvgToClipboard(slice);
+            toast.success("Copied selection SVG to clipboard");
+            setStudioStatus(
+              `Copied selection SVG · ${slice.nodes.length} layer${slice.nodes.length === 1 ? "" : "s"}`,
+            );
+          } catch {
+            toast.error("Could not copy selection SVG — try download instead");
+            setStudioStatus("Clipboard unavailable for selection SVG");
+          }
+        })();
+        return;
+      }
+
+      if (e.shiftKey && e.key.toLowerCase() === "v" && !meta) {
+        e.preventDefault();
+        const doc = s.doc;
+        if (!doc) {
+          setStudioStatus("No document for SVG copy");
+          toast.error("No document open");
+          return;
+        }
+        s.save();
+        void (async () => {
+          try {
+            await copySvgToClipboard(doc);
+            toast.success("Copied SVG to clipboard");
+            setStudioStatus(
+              `Copied full SVG · ${doc.nodes.length} layer${doc.nodes.length === 1 ? "" : "s"}`,
+            );
+          } catch {
+            toast.error("Could not copy SVG — try download instead");
+            setStudioStatus("Clipboard unavailable for SVG");
+          }
+        })();
         return;
       }
 

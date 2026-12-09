@@ -321,12 +321,16 @@ export function TopBar() {
             <Button
               size="sm"
               className="mb-0.5 h-6 w-full rounded-[6px] px-2 text-[9px]"
+              title="Copy the full artboard SVG · Shift+V"
               onClick={async () => {
                 if (!doc) return;
                 save();
                 try {
                   await copySvgToClipboard(doc);
                   toast.success("Copied SVG to clipboard");
+                  setStudioStatus(
+                    `Copied full SVG · ${doc.nodes.length} layer${doc.nodes.length === 1 ? "" : "s"}`,
+                  );
                   setExportOpen(false);
                 } catch {
                   toast.error("Could not copy SVG — try download instead");
@@ -355,7 +359,7 @@ export function TopBar() {
               size="sm"
               className="mb-0.5 h-6 w-full rounded-[6px] px-2 text-[9px]"
               disabled={selection.length === 0}
-              title="Copy the selected layers (including group contents) as SVG"
+              title="Copy the selected layers (including group contents) as SVG · Shift+C"
               onClick={async () => {
                 if (!doc) return;
                 save();
