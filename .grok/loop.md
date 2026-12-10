@@ -1,3 +1,9 @@
+- Polished type optical intermediate tick lightness response to absolute font size. Canvas rhythm ghosts and the inspector rhythm strip now lift intermediate optical tick phosphor lightness with absolute font size (larger type raises the marks via a gentle sizeLightnessFactor). Matches existing color, opacity, thickness, density, and height responses. Rhythm label title notes the size lightness response. Phosphor-on-ground styling matching existing marks.
+
+- Polished type optical intermediate tick color response to absolute font size. Canvas rhythm ghosts and the inspector rhythm strip now shift intermediate optical tick phosphor color with absolute font size (larger type warms the marks via a gentle sizeColorFactor). Matches existing opacity, thickness, density, and height responses. Rhythm label title notes the size color response. Phosphor-on-ground styling matching existing marks.
+
+- Polished type optical intermediate tick opacity response to absolute font size. Canvas rhythm ghosts and the inspector rhythm strip now scale intermediate optical tick opacity with absolute font size (larger type raises the marks via a gentle sizeOpacityFactor). Matches existing thickness, density, and height responses. Rhythm label title notes the size opacity response. Phosphor-on-ground styling matching existing marks.
+
 - Polished type optical intermediate tick thickness response to absolute font size. Canvas rhythm ghosts and the inspector rhythm strip now scale intermediate optical tick line width with absolute font size (larger type thickens the marks via a gentle sizeThicknessFactor). Matches existing weight, density, and height responses. Rhythm label title notes the size thickness response. Phosphor-on-ground styling matching existing marks.
 
 
@@ -5,7 +11,15 @@
 
 - Polished type optical intermediate tick density response to absolute font size. Canvas rhythm ghosts and the inspector rhythm strip now scale intermediate optical tick spacing with absolute font size (larger type spaces the marks further via a gentle sizeDensityFactor). Matches existing tracking, glyph-aware, and height responses. Rhythm label title notes the size density response. Phosphor-on-ground styling matching existing marks.
 
+- Polished type optical intermediate tick glow response to absolute font size. Canvas rhythm ghosts and the inspector rhythm strip now bloom intermediate optical ticks with absolute font size (larger type raises a soft phosphor shadow via a gentle sizeGlowFactor). Matches existing sharpness, contrast, saturation, lightness, color, opacity, thickness, density, and height responses. Rhythm label title notes the size glow response. Phosphor-on-ground styling matching existing marks.
+
 ## Done
+- Polished type optical intermediate tick sharpness response to absolute font size. Canvas rhythm ghosts and the inspector rhythm strip now harden intermediate optical tick edge definition with absolute font size (larger type prefers butt caps and slightly boosts core opacity via a gentle sizeSharpnessFactor). Matches existing contrast, saturation, lightness, color, opacity, thickness, density, and height responses. Rhythm label title notes the size sharpness response. Phosphor-on-ground styling matching existing marks.
+
+- Polished type optical intermediate tick contrast response to absolute font size. Canvas rhythm ghosts and the inspector rhythm strip now raise intermediate optical tick phosphor contrast with absolute font size (larger type amplifies channel separation via a gentle sizeContrastFactor). Matches existing saturation, lightness, color, opacity, thickness, density, and height responses. Rhythm label title notes the size contrast response. Phosphor-on-ground styling matching existing marks.
+
+- Polished type optical intermediate tick saturation response to absolute font size. Canvas rhythm ghosts and the inspector rhythm strip now saturate intermediate optical tick phosphor with absolute font size (larger type raises chroma via a gentle sizeSaturationFactor applied after color and lightness biases). Matches existing density, thickness, opacity, color, and lightness responses. Rhythm label title notes the size saturation response. Phosphor-on-ground styling matching existing marks.
+
 - Polished type optical tick response to absolute font size. Canvas rhythm ghosts and the inspector rhythm strip now scale optical tick height with font size beyond the opsz ratio (larger type raises the marks via a gentle sizeFactor). Matches existing weight and ratio responses. Rhythm label title notes the size response. Phosphor-on-ground styling matching existing marks.
 
 ## Done
@@ -47,7 +61,7 @@
 - Polished type optical alignment with per-glyph metrics in SVG wrap estimates (narrow/wide character classes) so line breaks stay closer to canvas when optical size is off auto. Added Shift+O to toggle selected type between optical-auto and locked-to-size. Listed in command-palette shortcuts under Type, noted on the Auto from size button, and announces in the status strip.
 
 ## Iteration
-2026-12-09 23:10 UTC — Type optical intermediate tick thickness response to absolute font size.
+2026-12-10 08:05 UTC — Type optical intermediate tick glow response to absolute font size.
 
 ## Next recommended
-Polish type optical intermediate tick opacity or color response to absolute font size. Or expand miter step presets with more numeric fields. Or add on-canvas step indicator for other stroke cycle controls.
+Expand miter step presets with more numeric fields. Or add on-canvas step indicator for other stroke cycle controls. Or polish type optical intermediate tick bloom response further (e.g. multi-layer or color shift).
