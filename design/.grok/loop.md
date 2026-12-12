@@ -194,3 +194,22 @@ Polish type optical intermediate tick height response to tracking more deeply. O
 
 ## Done
 - Polished type optical intermediate tick blur response to absolute font size more deeply. Canvas rhythm ghosts and the inspector rhythm strip now soften intermediate optical ticks more noticeably with larger type (stronger sizeBlurFactor with raised exponent and wider range; smaller type reduces blur more). Matches existing tracking, density, thickness, height, opacity, color, lightness, saturation, contrast, sharpness, and glow responses. Rhythm label title and type-ghost JSDoc note the deeper blur response. Phosphor-on-ground styling matching existing marks.
+
+## Iteration
+2026-12-12 05:05 UTC — Type optical intermediate tick height response to tracking more deeply.
+
+## Next recommended
+Polish type optical intermediate tick thickness response to tracking more deeply. Or expand miter step presets with more numeric fields. Or add on-canvas step indicator for other stroke cycle controls.
+
+## Done
+- Polished type optical intermediate tick height response to tracking more deeply. Canvas rhythm ghosts and the inspector rhythm strip now raise intermediate optical tick height more noticeably with looser letter spacing (stronger trackingHeightFactor with wider range 0.62–1.72 and higher coefficient; tighter tracking compresses them more). Matches existing size, density, thickness, opacity, color, lightness, saturation, contrast, sharpness, glow, and blur responses. Rhythm label title and type-ghost JSDoc note the deeper tracking height response. Phosphor-on-ground styling matching existing marks.
+
+
+## Done
+- Polished type optical intermediate tick thickness response to tracking more deeply. Canvas rhythm ghosts and the inspector rhythm strip now thicken intermediate optical ticks more noticeably with tighter letter spacing (stronger trackingThicknessFactor with wider range 0.65–1.68 and higher coefficient; looser tracking thins them more). Matches existing size, density, height, opacity, color, lightness, saturation, contrast, sharpness, glow, and blur responses. Rhythm label title and type-ghost JSDoc note the deeper tracking thickness response. Phosphor-on-ground styling matching existing marks.
+
+## Iteration
+2026-12-12 06:05 UTC — Type optical intermediate tick thickness response to tracking more deeply.
+
+## Next recommended
+Polish type optical intermediate tick opacity response to tracking more deeply. Or expand miter step presets with more numeric fields. Or add on-canvas step indicator for other stroke cycle controls.
