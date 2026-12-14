@@ -24,7 +24,6 @@ const WIDTH_PRESETS = [
 const WIDTH_NUMERIC = [0.5, 1.5, 3, 6] as const;
 const OFFSET_NUMERIC = [0, 2, 4, 8, -4] as const;
 const DASH_NUMERIC = [0, 4, 8, 16] as const;
-const DASH_CYCLE = [0, 2, 4, 6, 8, 12, 16, 24] as const;
 const CAPS: CanvasLineCap[] = ["butt", "round", "square"];
 const JOINS: CanvasLineJoin[] = ["miter", "round", "bevel"];
 const OUTLINE_KINDS = new Set(["path", "rect", "ellipse", "line", "polygon", "star", "arrow"]);
@@ -49,19 +48,27 @@ function chipClass() {
   return "flex h-5 items-center rounded-full border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor max-w-[110px] truncate";
 }
 
-function nextDash(current: number): number {
-  const rounded = Math.round(current);
-  const idx = DASH_CYCLE.findIndex((d) => d > rounded);
-  return idx === -1 ? DASH_CYCLE[0]! : DASH_CYCLE[idx]!;
+function nextDash(current: number, step: number): number {
+  const s = Math.max(0.5, step || 2);
+  let next = current + s;
+  if (next > 48) next = 0;
+  return Math.round(next * 10) / 10;
 }
 
+
 function nextOffset(current: number, step: number): number {
-  const rounded = Math.round(current);
-  const s = Math.max(1, Math.round(step) || 2);
-  let next = rounded + s;
+  const s = Math.max(0.5, step || 2);
+  let next = current + s;
   if (next > 24) next = -s;
   if (next < -24) next = 0;
-  return next;
+  return Math.round(next * 10) / 10;
+}
+
+function nextWidth(current: number, step: number): number {
+  const s = Math.max(0.5, step || 1);
+  let next = current + s;
+  if (next > 48) next = 0;
+  return Math.round(next * 10) / 10;
 }
 
 function nextCap(current: CanvasLineCap): CanvasLineCap {
@@ -248,6 +255,8 @@ export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
   const updateNodes = useDesign((s) => s.updateNodes);
   const dashOffsetStep = useDesign((s) => s.dashOffsetStep);
   const miterLimitStep = useDesign((s) => s.miterLimitStep);
+  const strokeWidthStep = useDesign((s) => s.strokeWidthStep);
+  const dashStep = useDesign((s) => s.dashStep);
   const outlines = nodes.filter((n) => OUTLINE_KINDS.has(n.kind));
   if (outlines.length < 1) return null;
   const ids = outlines.map((n) => n.id);
@@ -289,14 +298,14 @@ export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
         polygons, stars, and arrows. Scrub any of those for a live phosphor overlay. Zero dash is a solid stroke. A chip stamps that outline’s
         values onto the rest of the pick.
       </p>
-      <Field label={mixedWidth ? "Width · mixed" : `Width ${Math.round(width)}`}>
+      <Field label={mixedWidth ? "Width · mixed" : `Width ${Number.isInteger(width) ? width : Math.round(width * 10) / 10}`}>
         <div className="flex items-center gap-0.5">
           <input
             type="range"
             className={cn("range-phosphor h-1 min-w-0 flex-1", mixedWidth && "opacity-70")}
             min={0}
             max={48}
-            step={1}
+            step={0.5}
             aria-label={mixedWidth ? "path stroke width mixed" : "path stroke width"}
             value={mixedWidth ? 0 : width}
             onChange={(e) => {
@@ -322,6 +331,45 @@ export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
             aria-label="path stroke width"
             onCommit={(n) => updateNodes(ids, { strokeWidth: n }, true)}
           />
+          <button
+            type="button"
+            className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title={`Cycle stroke width by ${strokeWidthStep}`}
+            aria-label={`Cycle stroke width by ${strokeWidthStep}`}
+            onClick={() => {
+              const next = nextWidth(mixedWidth ? 0 : width, strokeWidthStep);
+              updateNodes(ids, { strokeWidth: next }, true);
+              ghostStroke(null);
+              setStudioStatus(`Width · ${next} · ${ids.length} layer${ids.length === 1 ? "" : "s"}`);
+            }}
+            onMouseEnter={() => ghostStroke({ strokeWidth: nextWidth(mixedWidth ? 0 : width, strokeWidthStep) })}
+            onMouseLeave={() => ghostStroke(null)}
+            onFocus={() => ghostStroke({ strokeWidth: nextWidth(mixedWidth ? 0 : width, strokeWidthStep) })}
+            onBlur={() => ghostStroke(null)}
+          >
+            <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+              <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Cycle
+          </button>
+          <NumField
+            className="field w-8 text-[7px] font-mono text-right"
+            value={strokeWidthStep}
+            min={0.5}
+            max={8}
+            aria-label="stroke width step"
+            onCommit={(v) => useDesign.getState().setStrokeWidthStep(v)}
+          />
+          <button
+            type="button"
+            className="flex h-5 items-center justify-center rounded border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title="Cycle stroke width step (0.5 / 1 / 1.5 / 2 / 3 / 4 / 6 / 8)"
+            aria-label="Cycle stroke width step"
+            onClick={() => useDesign.getState().cycleStrokeWidthStep()}
+          >
+            ⟳
+          </button>
         </div>
       </Field>
       <div className="mt-0.5 flex flex-wrap gap-0.5" aria-label="stroke width presets">
@@ -387,14 +435,14 @@ export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
           );
         })}
       </div>
-      <Field label={mixed ? "Dash · mixed" : `Dash ${Math.round(value)}`}>
+      <Field label={mixed ? "Dash · mixed" : `Dash ${Number.isInteger(value) ? value : Math.round(value * 10) / 10}`}>
         <div className="flex items-center gap-0.5">
           <input
             type="range"
             className={cn("range-phosphor h-1 min-w-0 flex-1", mixed && "opacity-70")}
             min={0}
             max={48}
-            step={1}
+            step={0.5}
             aria-label={mixed ? "path stroke dash mixed" : "path stroke dash"}
             value={mixed ? 0 : value}
             onChange={(e) => {
@@ -420,6 +468,45 @@ export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
             aria-label="path stroke dash"
             onCommit={(n) => updateNodes(ids, { strokeDash: n }, true)}
           />
+          <button
+            type="button"
+            className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title={`Cycle dash by ${dashStep}`}
+            aria-label={`Cycle stroke dash by ${dashStep}`}
+            onClick={() => {
+              const next = nextDash(mixed ? 0 : value, dashStep);
+              updateNodes(ids, { strokeDash: next }, true);
+              ghostStroke(null);
+              setStudioStatus(`Dash · ${next} · ${ids.length} layer${ids.length === 1 ? "" : "s"}`);
+            }}
+            onMouseEnter={() => ghostStroke({ strokeDash: nextDash(mixed ? 0 : value, dashStep) })}
+            onMouseLeave={() => ghostStroke(null)}
+            onFocus={() => ghostStroke({ strokeDash: nextDash(mixed ? 0 : value, dashStep) })}
+            onBlur={() => ghostStroke(null)}
+          >
+            <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+              <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Cycle
+          </button>
+          <NumField
+            className="field w-8 text-[7px] font-mono text-right"
+            value={dashStep}
+            min={0.5}
+            max={8}
+            aria-label="stroke dash step"
+            onCommit={(v) => useDesign.getState().setDashStep(v)}
+          />
+          <button
+            type="button"
+            className="flex h-5 items-center justify-center rounded border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title="Cycle dash step (0.5 / 1 / 1.5 / 2 / 3 / 4 / 6 / 8)"
+            aria-label="Cycle stroke dash step"
+            onClick={() => useDesign.getState().cycleDashStep()}
+          >
+            ⟳
+          </button>
         </div>
       </Field>
       <div className="mt-1 flex items-center gap-1.5 text-phosphor">
@@ -430,14 +517,14 @@ export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
           title="Cycle dash pattern (Shift+D)"
           aria-label="Cycle stroke dash (Shift+D)"
           onClick={() => {
-            const next = nextDash(mixed ? 0 : value);
+            const next = nextDash(mixed ? 0 : value, dashStep);
             updateNodes(ids, { strokeDash: next }, true);
             ghostStroke(null);
             setStudioStatus(`Dash · ${next}`);
           }}
-          onMouseEnter={() => ghostStroke({ strokeDash: nextDash(mixed ? 0 : value) })}
+          onMouseEnter={() => ghostStroke({ strokeDash: nextDash(mixed ? 0 : value, dashStep) })}
           onMouseLeave={() => ghostStroke(null)}
-          onFocus={() => ghostStroke({ strokeDash: nextDash(mixed ? 0 : value) })}
+          onFocus={() => ghostStroke({ strokeDash: nextDash(mixed ? 0 : value, dashStep) })}
           onBlur={() => ghostStroke(null)}
         >
           <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
@@ -600,7 +687,7 @@ export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
           <NumField
             className="field w-8 text-[7px] font-mono text-right"
             value={dashOffsetStep}
-            min={1}
+            min={0.5}
             max={24}
             aria-label="dash offset step"
             onCommit={(v) => useDesign.getState().setDashOffsetStep(v)}
@@ -608,7 +695,7 @@ export function MixedPathDash({ nodes }: { nodes: DesignNode[] }) {
           <button
             type="button"
             className="flex h-5 items-center justify-center rounded border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
-            title="Cycle dash offset step (1 / 2 / 4 / 6 / 8 / 12)"
+            title="Cycle dash offset step (0.5 / 1 / 1.5 / 2 / 4 / 6 / 8 / 12)"
             aria-label="Cycle dash offset step"
             onClick={() => useDesign.getState().cycleDashOffsetStep()}
           >
