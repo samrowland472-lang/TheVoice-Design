@@ -173,6 +173,22 @@ export const useDesign = create<any>((set: any, get: any) => ({
     const clamped = Math.max(0.5, Math.min(8, Math.round(n * 10) / 10));
     return clamped;
   })(),
+  typeSizeStep: (() => {
+    if (typeof localStorage === "undefined") return 1;
+    const raw = localStorage.getItem("voice-design-type-size-step");
+    const n = raw == null ? 1 : Number(raw);
+    if (!Number.isFinite(n)) return 1;
+    const clamped = Math.max(0.5, Math.min(16, Math.round(n * 10) / 10));
+    return clamped;
+  })(),
+  typeTrackStep: (() => {
+    if (typeof localStorage === "undefined") return 0.25;
+    const raw = localStorage.getItem("voice-design-type-track-step");
+    const n = raw == null ? 0.25 : Number(raw);
+    if (!Number.isFinite(n)) return 0.25;
+    const clamped = Math.max(0.25, Math.min(8, Math.round(n * 100) / 100));
+    return clamped;
+  })(),
   pathEditHit: null,
   pathPointSelection: [] as { index: number; hole?: number }[],
   showTangentLengths: typeof localStorage !== "undefined" && localStorage.getItem("voice-design-tangent-lengths") !== "0",
@@ -1071,6 +1087,38 @@ export const useDesign = create<any>((set: any, get: any) => ({
     if (typeof localStorage !== "undefined") localStorage.setItem("voice-design-dash-step", String(next));
     set({ dashStep: next });
     setStudioStatus(`Dash step ${next}`);
+  },
+  cycleTypeSizeStep: () => {
+    const steps = [0.5, 1, 1.5, 2, 3, 4, 6, 8];
+    const cur = get().typeSizeStep;
+    const idx = steps.findIndex((s) => Math.abs(s - cur) < 0.05);
+    const next = steps[(idx + 1) % steps.length];
+    if (typeof localStorage !== "undefined") localStorage.setItem("voice-design-type-size-step", String(next));
+    set({ typeSizeStep: next });
+    setStudioStatus(`Type size step ${next}`);
+  },
+  setTypeSizeStep: (step: number) => {
+    if (!Number.isFinite(step)) return;
+    const next = Math.max(0.5, Math.min(16, Math.round(step * 10) / 10));
+    if (typeof localStorage !== "undefined") localStorage.setItem("voice-design-type-size-step", String(next));
+    set({ typeSizeStep: next });
+    setStudioStatus(`Type size step ${next}`);
+  },
+  cycleTypeTrackStep: () => {
+    const steps = [0.25, 0.5, 1, 1.5, 2, 3, 4, 6];
+    const cur = get().typeTrackStep;
+    const idx = steps.findIndex((s) => Math.abs(s - cur) < 0.05);
+    const next = steps[(idx + 1) % steps.length];
+    if (typeof localStorage !== "undefined") localStorage.setItem("voice-design-type-track-step", String(next));
+    set({ typeTrackStep: next });
+    setStudioStatus(`Type tracking step ${next}`);
+  },
+  setTypeTrackStep: (step: number) => {
+    if (!Number.isFinite(step)) return;
+    const next = Math.max(0.25, Math.min(8, Math.round(step * 100) / 100));
+    if (typeof localStorage !== "undefined") localStorage.setItem("voice-design-type-track-step", String(next));
+    set({ typeTrackStep: next });
+    setStudioStatus(`Type tracking step ${next}`);
   },
   setBleed: (px) => {
     const { doc } = get();
