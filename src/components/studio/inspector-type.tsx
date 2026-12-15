@@ -15,6 +15,9 @@ export function TextFields({ node, hideType = false }: { node: TextNode; hideTyp
   const updateNodes = useDesign((s) => s.updateNodes);
   const brand = useDesign((s) => s.brand);
   const typeSizeStep = useDesign((s) => s.typeSizeStep);
+  const typeTrackStep = useDesign((s) => s.typeTrackStep);
+  const typeLeadStep = useDesign((s) => s.typeLeadStep);
+  const typeWeightStep = useDesign((s) => s.typeWeightStep);
   const display = brand.displayFont || "Chakra Petch";
   const body = brand.bodyFont || "Outfit";
   return (
@@ -84,20 +87,125 @@ export function TextFields({ node, hideType = false }: { node: TextNode; hideTyp
       </Field>
       <Field label={`Weight ${node.fontWeight}`}>
         <div className="flex items-center gap-0.5">
-          <input type="range" className="range-phosphor h-1 min-w-0 flex-1" data-fill-range="type-weight" style={{ "--fill-percent": String(Math.max(0, Math.min(1, (node.fontWeight - 100) / (900 - 100)))) } as CSSProperties} min={100} max={900} step={100} aria-label="type weight" value={node.fontWeight} onChange={(e) => { const next = Math.min(900, Math.max(100, Math.round(Number(e.target.value) / 100) * 100)); useDesign.getState().setTypeGhost({ fontWeight: next }); updateNodes([node.id], { fontWeight: next } as Partial<DesignNode>); }} onPointerUp={() => { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); }} onKeyUp={() => { if (useDesign.getState().typeGhost) { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); } }} onBlur={() => { if (useDesign.getState().typeGhost) { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); } useDesign.getState().setTypeHoverKey(null); }} onMouseEnter={() => useDesign.getState().setTypeHoverKey("weight")} onFocus={() => useDesign.getState().setTypeHoverKey("weight")} onMouseLeave={() => { if (!useDesign.getState().typeGhost) useDesign.getState().setTypeHoverKey(null); }} onKeyDown={(e) => { const next = nextFromRangeKey(e, node.fontWeight, 100, 900, 100); if (next != null) { const w = Math.min(900, Math.max(100, Math.round(next / 100) * 100)); useDesign.getState().setTypeGhost({ fontWeight: w }); updateNodes([node.id], { fontWeight: w } as Partial<DesignNode>); } }} />
-          <NumField className="field w-9 text-[7px] font-mono" value={node.fontWeight} min={100} max={900} aria-label="type weight" onCommit={(n) => updateNodes([node.id], { fontWeight: Math.min(900, Math.max(100, Math.round(n / 100) * 100)) } as Partial<DesignNode>, true)} />
+          <input type="range" className="range-phosphor h-1 min-w-0 flex-1" data-fill-range="type-weight" style={{ "--fill-percent": String(Math.max(0, Math.min(1, (node.fontWeight - 100) / (900 - 100)))) } as CSSProperties} min={100} max={900} step={typeWeightStep || 100} aria-label="type weight" value={node.fontWeight} onChange={(e) => { const next = Math.min(900, Math.max(100, Math.round(Number(e.target.value)))); useDesign.getState().setTypeGhost({ fontWeight: next }); updateNodes([node.id], { fontWeight: next } as Partial<DesignNode>); }} onPointerUp={() => { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); }} onKeyUp={() => { if (useDesign.getState().typeGhost) { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); } }} onBlur={() => { if (useDesign.getState().typeGhost) { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); } useDesign.getState().setTypeHoverKey(null); }} onMouseEnter={() => useDesign.getState().setTypeHoverKey("weight")} onFocus={() => useDesign.getState().setTypeHoverKey("weight")} onMouseLeave={() => { if (!useDesign.getState().typeGhost) useDesign.getState().setTypeHoverKey(null); }} onKeyDown={(e) => { const step = typeWeightStep || 100; const next = nextFromRangeKey(e, node.fontWeight, 100, 900, step); if (next != null) { const w = Math.min(900, Math.max(100, Math.round(next))); useDesign.getState().setTypeGhost({ fontWeight: w }); updateNodes([node.id], { fontWeight: w } as Partial<DesignNode>); } }} />
+          <NumField className="field w-9 text-[7px] font-mono" value={node.fontWeight} min={100} max={900} aria-label="type weight" onCommit={(n) => updateNodes([node.id], { fontWeight: Math.min(900, Math.max(100, Math.round(n))) } as Partial<DesignNode>, true)} />
+          <button
+            type="button"
+            className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title={`Cycle type weight by ${typeWeightStep}`}
+            aria-label={`Cycle type weight by ${typeWeightStep}`}
+            onClick={() => {
+              const step = typeWeightStep || 100;
+              const next = Math.max(100, Math.min(900, Math.round(node.fontWeight + step)));
+              updateNodes([node.id], { fontWeight: next } as Partial<DesignNode>, true);
+              useDesign.getState().setTypeGhost(null);
+            }}
+          >
+            <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+              <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Cycle
+          </button>
+          <NumField
+            className="field w-8 text-[7px] font-mono text-right"
+            value={typeWeightStep}
+            min={25}
+            max={200}
+            aria-label="type weight step"
+            onCommit={(v) => useDesign.getState().setTypeWeightStep(v)}
+          />
+          <button
+            type="button"
+            className="flex h-5 items-center justify-center rounded border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title="Cycle type weight step (25 / 50 / 100 / 150 / 200)"
+            aria-label="Cycle type weight step"
+            onClick={() => useDesign.getState().cycleTypeWeightStep()}
+          >
+            ⟳
+          </button>
         </div>
       </Field>
       <Field label={`Tracking ${node.letterSpacing}`}>
         <div className="flex items-center gap-0.5">
-          <input type="range" className="range-phosphor h-1 min-w-0 flex-1" data-fill-range="type-tracking" style={{ "--fill-percent": String(Math.max(0, Math.min(1, (node.letterSpacing - (-8)) / (40 - (-8))))) } as CSSProperties} min={-8} max={40} step={0.25} aria-label="type tracking" value={node.letterSpacing} onChange={(e) => { const next = Number(e.target.value); useDesign.getState().setTypeGhost({ letterSpacing: next }); updateNodes([node.id], { letterSpacing: next } as Partial<DesignNode>); }} onPointerUp={() => { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); }} onKeyUp={() => { if (useDesign.getState().typeGhost) { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); } }} onBlur={() => { if (useDesign.getState().typeGhost) { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); } useDesign.getState().setTypeHoverKey(null); }} onMouseEnter={() => useDesign.getState().setTypeHoverKey("tracking")} onFocus={() => useDesign.getState().setTypeHoverKey("tracking")} onMouseLeave={() => { if (!useDesign.getState().typeGhost) useDesign.getState().setTypeHoverKey(null); }} onKeyDown={(e) => { const next = nextFromRangeKey(e, node.letterSpacing, -8, 40, 0.25); if (next != null) { useDesign.getState().setTypeGhost({ letterSpacing: next }); updateNodes([node.id], { letterSpacing: next } as Partial<DesignNode>); } }} />
+          <input type="range" className="range-phosphor h-1 min-w-0 flex-1" data-fill-range="type-tracking" style={{ "--fill-percent": String(Math.max(0, Math.min(1, (node.letterSpacing - (-8)) / (40 - (-8))))) } as CSSProperties} min={-8} max={40} step={0.25} aria-label="type tracking" value={node.letterSpacing} onChange={(e) => { const next = Number(e.target.value); useDesign.getState().setTypeGhost({ letterSpacing: next }); updateNodes([node.id], { letterSpacing: next } as Partial<DesignNode>); }} onPointerUp={() => { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); }} onKeyUp={() => { if (useDesign.getState().typeGhost) { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); } }} onBlur={() => { if (useDesign.getState().typeGhost) { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); } useDesign.getState().setTypeHoverKey(null); }} onMouseEnter={() => useDesign.getState().setTypeHoverKey("tracking")} onFocus={() => useDesign.getState().setTypeHoverKey("tracking")} onMouseLeave={() => { if (!useDesign.getState().typeGhost) useDesign.getState().setTypeHoverKey(null); }} onKeyDown={(e) => { const step = typeTrackStep || 0.25; const next = nextFromRangeKey(e, node.letterSpacing, -8, 40, step); if (next != null) { useDesign.getState().setTypeGhost({ letterSpacing: next }); updateNodes([node.id], { letterSpacing: next } as Partial<DesignNode>); } }} />
           <NumField className="field w-9 text-[7px] font-mono" value={node.letterSpacing} min={-8} max={40} aria-label="type tracking" onCommit={(n) => updateNodes([node.id], { letterSpacing: n } as Partial<DesignNode>, true)} />
+          <button
+            type="button"
+            className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title={`Cycle type tracking by ${typeTrackStep}`}
+            aria-label={`Cycle type tracking by ${typeTrackStep}`}
+            onClick={() => {
+              const step = typeTrackStep || 0.25;
+              const next = Math.max(-8, Math.min(40, Math.round((node.letterSpacing + step) * 100) / 100));
+              updateNodes([node.id], { letterSpacing: next } as Partial<DesignNode>, true);
+              useDesign.getState().setTypeGhost(null);
+            }}
+          >
+            <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+              <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Cycle
+          </button>
+          <NumField
+            className="field w-8 text-[7px] font-mono text-right"
+            value={typeTrackStep}
+            min={0.25}
+            max={8}
+            aria-label="type tracking step"
+            onCommit={(v) => useDesign.getState().setTypeTrackStep(v)}
+          />
+          <button
+            type="button"
+            className="flex h-5 items-center justify-center rounded border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title="Cycle type tracking step (0.25 / 0.5 / 1 / 1.5 / 2 / 3 / 4 / 6)"
+            aria-label="Cycle type tracking step"
+            onClick={() => useDesign.getState().cycleTypeTrackStep()}
+          >
+            ⟳
+          </button>
         </div>
       </Field>
       <Field label={`Leading ${node.lineHeight.toFixed(2)}`}>
         <div className="flex items-center gap-0.5">
-          <input type="range" className="range-phosphor h-1 min-w-0 flex-1" data-fill-range="type-leading" style={{ "--fill-percent": String(Math.max(0, Math.min(1, (node.lineHeight - 0.7) / (2 - 0.7)))) } as CSSProperties} min={0.7} max={2} step={0.02} aria-label="type leading" value={node.lineHeight} onChange={(e) => { const next = Number(e.target.value); useDesign.getState().setTypeGhost({ lineHeight: next }); updateNodes([node.id], { lineHeight: next } as Partial<DesignNode>); }} onPointerUp={() => { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); }} onKeyUp={() => { if (useDesign.getState().typeGhost) { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); } }} onBlur={() => { if (useDesign.getState().typeGhost) { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); } useDesign.getState().setTypeHoverKey(null); }} onMouseEnter={() => useDesign.getState().setTypeHoverKey("leading")} onFocus={() => useDesign.getState().setTypeHoverKey("leading")} onMouseLeave={() => { if (!useDesign.getState().typeGhost) useDesign.getState().setTypeHoverKey(null); }} onKeyDown={(e) => { const next = nextFromRangeKey(e, node.lineHeight, 0.7, 2, 0.02); if (next != null) { useDesign.getState().setTypeGhost({ lineHeight: next }); updateNodes([node.id], { lineHeight: next } as Partial<DesignNode>); } }} />
+          <input type="range" className="range-phosphor h-1 min-w-0 flex-1" data-fill-range="type-leading" style={{ "--fill-percent": String(Math.max(0, Math.min(1, (node.lineHeight - 0.7) / (2 - 0.7)))) } as CSSProperties} min={0.7} max={2} step={0.01} aria-label="type leading" value={node.lineHeight} onChange={(e) => { const next = Number(e.target.value); useDesign.getState().setTypeGhost({ lineHeight: next }); updateNodes([node.id], { lineHeight: next } as Partial<DesignNode>); }} onPointerUp={() => { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); }} onKeyUp={() => { if (useDesign.getState().typeGhost) { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); } }} onBlur={() => { if (useDesign.getState().typeGhost) { useDesign.getState().setTypeGhost(null); useDesign.getState().commit(); } useDesign.getState().setTypeHoverKey(null); }} onMouseEnter={() => useDesign.getState().setTypeHoverKey("leading")} onFocus={() => useDesign.getState().setTypeHoverKey("leading")} onMouseLeave={() => { if (!useDesign.getState().typeGhost) useDesign.getState().setTypeHoverKey(null); }} onKeyDown={(e) => { const step = typeLeadStep || 0.02; const next = nextFromRangeKey(e, node.lineHeight, 0.7, 2, step); if (next != null) { useDesign.getState().setTypeGhost({ lineHeight: next }); updateNodes([node.id], { lineHeight: next } as Partial<DesignNode>); } }} />
           <NumField className="field w-9 text-[7px] font-mono" value={node.lineHeight} min={0.7} max={2} aria-label="type leading" onCommit={(n) => updateNodes([node.id], { lineHeight: n } as Partial<DesignNode>, true)} />
+          <button
+            type="button"
+            className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title={`Cycle type leading by ${typeLeadStep}`}
+            aria-label={`Cycle type leading by ${typeLeadStep}`}
+            onClick={() => {
+              const step = typeLeadStep || 0.02;
+              const next = Math.max(0.7, Math.min(2, Math.round((node.lineHeight + step) * 100) / 100));
+              updateNodes([node.id], { lineHeight: next } as Partial<DesignNode>, true);
+              useDesign.getState().setTypeGhost(null);
+            }}
+          >
+            <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+              <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Cycle
+          </button>
+          <NumField
+            className="field w-8 text-[7px] font-mono text-right"
+            value={typeLeadStep}
+            min={0.01}
+            max={0.5}
+            aria-label="type leading step"
+            onCommit={(v) => useDesign.getState().setTypeLeadStep(v)}
+          />
+          <button
+            type="button"
+            className="flex h-5 items-center justify-center rounded border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+            title="Cycle type leading step (0.01 / 0.02 / 0.05 / 0.1 / 0.15 / 0.2 / 0.25 / 0.5)"
+            aria-label="Cycle type leading step"
+            onClick={() => useDesign.getState().cycleTypeLeadStep()}
+          >
+            ⟳
+          </button>
         </div>
       </Field>
       <TypeRhythmPreview node={node} />
@@ -688,27 +796,365 @@ const OPSZ_FALLBACK = FALLBACK_OPSZ;
 
 export function TypeAxes({ node }: { node: TextNode }) {
   const updateNodes = useDesign((s) => s.updateNodes);
+  const typeOpszStep = useDesign((s) => s.typeOpszStep);
+  const typeWdthStep = useDesign((s) => s.typeWdthStep);
+  const typeSlntStep = useDesign((s) => s.typeSlntStep);
+  const typeGradStep = useDesign((s) => s.typeGradStep);
+  const typeItalStep = useDesign((s) => s.typeItalStep);
   const opsz = faceAxis(node.fontFamily, "opsz") ?? OPSZ_FALLBACK;
   const wdth = faceAxis(node.fontFamily, "wdth");
+  const slnt = faceAxis(node.fontFamily, "slnt");
+  const ital = faceAxis(node.fontFamily, "ital");
+  const grad = faceAxis(node.fontFamily, "GRAD");
   const opszValue = clampAxis(opsz, node.opticalSize, node.fontSize);
   const wdthValue = wdth ? clampAxis(wdth, node.fontWidth) : 0;
+  const slntValue = slnt ? clampAxis(slnt, node.fontSlant) : 0;
+  const italValue = ital ? clampAxis(ital, node.fontItalic) : 0;
+  const gradValue = grad ? clampAxis(grad, node.fontGrade) : 0;
+  const opszStep = typeOpszStep || 1;
+  const wdthStep = typeWdthStep || 1;
+  const slntStep = typeSlntStep || 0.1;
+  const italStep = typeItalStep || 0.01;
+  const gradStep = typeGradStep || 1;
   return (
     <>
       {
-        <Field label={`Optical ${Math.round(opszValue)}${node.opticalSize == null ? " · auto" : ""}`}>
+        <Field label={`Optical ${Math.round(opszValue * 10) / 10}${node.opticalSize == null ? " · auto" : ""}`}>
           <div className="flex items-center gap-0.5">
-            <input type="range" className="range-phosphor h-1 min-w-0 flex-1" min={opsz.min} max={opsz.max} step={1} aria-label="type optical size" value={opszValue} onChange={(e) => updateNodes([node.id], { opticalSize: Number(e.target.value) } as Partial<DesignNode>)} onPointerDown={() => useDesign.getState().setAxisScrubTag("opsz")} onPointerUp={() => { useDesign.getState().setAxisScrubTag(null); useDesign.getState().commit(); }} onPointerCancel={() => useDesign.getState().setAxisScrubTag(null)} onLostPointerCapture={() => useDesign.getState().setAxisScrubTag(null)} />
+            <input
+              type="range"
+              className="range-phosphor h-1 min-w-0 flex-1"
+              min={opsz.min}
+              max={opsz.max}
+              step={opszStep}
+              aria-label="type optical size"
+              value={opszValue}
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                updateNodes([node.id], { opticalSize: next } as Partial<DesignNode>);
+              }}
+              onPointerDown={() => useDesign.getState().setAxisScrubTag("opsz")}
+              onPointerUp={() => { useDesign.getState().setAxisScrubTag(null); useDesign.getState().commit(); }}
+              onPointerCancel={() => useDesign.getState().setAxisScrubTag(null)}
+              onLostPointerCapture={() => useDesign.getState().setAxisScrubTag(null)}
+              onMouseEnter={() => useDesign.getState().setAxisHoverTag("opsz")}
+              onFocus={() => useDesign.getState().setAxisHoverTag("opsz")}
+              onMouseLeave={() => { if (useDesign.getState().axisScrubTag !== "opsz") useDesign.getState().setAxisHoverTag(null); }}
+              onBlur={() => { if (useDesign.getState().axisScrubTag !== "opsz") useDesign.getState().setAxisHoverTag(null); }}
+              onKeyDown={(e) => {
+                const next = nextFromRangeKey(e, opszValue, opsz.min, opsz.max, opszStep);
+                if (next != null) {
+                  updateNodes([node.id], { opticalSize: next } as Partial<DesignNode>);
+                }
+              }}
+            />
             <NumField className="field w-9 text-[7px] font-mono" value={opszValue} min={opsz.min} max={opsz.max} aria-label="type optical size" onCommit={(n) => updateNodes([node.id], { opticalSize: n } as Partial<DesignNode>, true)} />
+            <button
+              type="button"
+              className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+              title={`Cycle type optical size by ${opszStep}`}
+              aria-label={`Cycle type optical size by ${opszStep}`}
+              onClick={() => {
+                const next = Math.max(opsz.min, Math.min(opsz.max, Math.round((opszValue + opszStep) * 10) / 10));
+                updateNodes([node.id], { opticalSize: next } as Partial<DesignNode>, true);
+              }}
+            >
+              <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+                <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+                <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Cycle
+            </button>
+            <NumField
+              className="field w-8 text-[7px] font-mono text-right"
+              value={opszStep}
+              min={0.5}
+              max={20}
+              aria-label="type optical size step"
+              onCommit={(v) => useDesign.getState().setTypeOpszStep(v)}
+            />
+            <button
+              type="button"
+              className="flex h-5 items-center justify-center rounded border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+              title="Cycle type optical size step (0.5 / 1 / 2 / 5 / 10)"
+              aria-label="Cycle type optical size step"
+              onClick={() => useDesign.getState().cycleTypeOpszStep()}
+            >
+              ⟳
+            </button>
           </div>
           <button type="button" className="mt-1 h-5 rounded-[6px] border border-border px-1.5 text-[7px] text-ink-dim hover:border-phosphor hover:text-ink" title="Reset optical size to follow font size. Shift+O toggles auto/locked on selection." onClick={() => { useDesign.getState().commit(); const doc = useDesign.getState().doc; if (!doc) return; useDesign.setState({ doc: { ...doc, nodes: doc.nodes.map((n) => { if (n.id !== node.id || n.kind !== "text") return n; const next = { ...n }; delete next.opticalSize; return next; }) }, dirty: true }); }}>Auto from size</button>
         </Field>
       }
       {wdth && (
-        <Field label={`Width ${Math.round(wdthValue)}`}>
+        <Field label={`Width ${Math.round(wdthValue * 10) / 10}`}>
           <div className="flex items-center gap-0.5">
-            <input type="range" className="range-phosphor h-1 min-w-0 flex-1" min={wdth.min} max={wdth.max} step={1} aria-label="type width" value={wdthValue} onChange={(e) => updateNodes([node.id], { fontWidth: Number(e.target.value) } as Partial<DesignNode>)} onPointerDown={() => useDesign.getState().setAxisScrubTag("wdth")} onPointerUp={() => { useDesign.getState().setAxisScrubTag(null); useDesign.getState().commit(); }} onPointerCancel={() => useDesign.getState().setAxisScrubTag(null)} onLostPointerCapture={() => useDesign.getState().setAxisScrubTag(null)} />
+            <input
+              type="range"
+              className="range-phosphor h-1 min-w-0 flex-1"
+              min={wdth.min}
+              max={wdth.max}
+              step={wdthStep}
+              aria-label="type width"
+              value={wdthValue}
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                updateNodes([node.id], { fontWidth: next } as Partial<DesignNode>);
+              }}
+              onPointerDown={() => useDesign.getState().setAxisScrubTag("wdth")}
+              onPointerUp={() => { useDesign.getState().setAxisScrubTag(null); useDesign.getState().commit(); }}
+              onPointerCancel={() => useDesign.getState().setAxisScrubTag(null)}
+              onLostPointerCapture={() => useDesign.getState().setAxisScrubTag(null)}
+              onMouseEnter={() => useDesign.getState().setAxisHoverTag("wdth")}
+              onFocus={() => useDesign.getState().setAxisHoverTag("wdth")}
+              onMouseLeave={() => { if (useDesign.getState().axisScrubTag !== "wdth") useDesign.getState().setAxisHoverTag(null); }}
+              onBlur={() => { if (useDesign.getState().axisScrubTag !== "wdth") useDesign.getState().setAxisHoverTag(null); }}
+              onKeyDown={(e) => {
+                const next = nextFromRangeKey(e, wdthValue, wdth.min, wdth.max, wdthStep);
+                if (next != null) {
+                  updateNodes([node.id], { fontWidth: next } as Partial<DesignNode>);
+                }
+              }}
+            />
             <NumField className="field w-9 text-[7px] font-mono" value={wdthValue} min={wdth.min} max={wdth.max} aria-label="type width" onCommit={(n) => updateNodes([node.id], { fontWidth: n } as Partial<DesignNode>, true)} />
+            <button
+              type="button"
+              className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+              title={`Cycle type width by ${wdthStep}`}
+              aria-label={`Cycle type width by ${wdthStep}`}
+              onClick={() => {
+                const next = Math.max(wdth.min, Math.min(wdth.max, Math.round((wdthValue + wdthStep) * 10) / 10));
+                updateNodes([node.id], { fontWidth: next } as Partial<DesignNode>, true);
+              }}
+            >
+              <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+                <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+                <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Cycle
+            </button>
+            <NumField
+              className="field w-8 text-[7px] font-mono text-right"
+              value={wdthStep}
+              min={0.5}
+              max={25}
+              aria-label="type width step"
+              onCommit={(v) => useDesign.getState().setTypeWdthStep(v)}
+            />
+            <button
+              type="button"
+              className="flex h-5 items-center justify-center rounded border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+              title="Cycle type width step (0.5 / 1 / 2 / 5 / 10)"
+              aria-label="Cycle type width step"
+              onClick={() => useDesign.getState().cycleTypeWdthStep()}
+            >
+              ⟳
+            </button>
           </div>
+        </Field>
+      )}
+      {slnt && (
+        <Field label={`Slant ${Math.round(slntValue * 100) / 100}${node.fontSlant == null ? " · auto" : ""}`}>
+          <div className="flex items-center gap-0.5">
+            <input
+              type="range"
+              className="range-phosphor h-1 min-w-0 flex-1"
+              min={slnt.min}
+              max={slnt.max}
+              step={slntStep}
+              aria-label="type slant"
+              value={slntValue}
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                updateNodes([node.id], { fontSlant: next } as Partial<DesignNode>);
+              }}
+              onPointerDown={() => useDesign.getState().setAxisScrubTag("slnt")}
+              onPointerUp={() => { useDesign.getState().setAxisScrubTag(null); useDesign.getState().commit(); }}
+              onPointerCancel={() => useDesign.getState().setAxisScrubTag(null)}
+              onLostPointerCapture={() => useDesign.getState().setAxisScrubTag(null)}
+              onMouseEnter={() => useDesign.getState().setAxisHoverTag("slnt")}
+              onFocus={() => useDesign.getState().setAxisHoverTag("slnt")}
+              onMouseLeave={() => { if (useDesign.getState().axisScrubTag !== "slnt") useDesign.getState().setAxisHoverTag(null); }}
+              onBlur={() => { if (useDesign.getState().axisScrubTag !== "slnt") useDesign.getState().setAxisHoverTag(null); }}
+              onKeyDown={(e) => {
+                const next = nextFromRangeKey(e, slntValue, slnt.min, slnt.max, slntStep);
+                if (next != null) {
+                  updateNodes([node.id], { fontSlant: next } as Partial<DesignNode>);
+                }
+              }}
+            />
+            <NumField className="field w-9 text-[7px] font-mono" value={slntValue} min={slnt.min} max={slnt.max} aria-label="type slant" onCommit={(n) => updateNodes([node.id], { fontSlant: n } as Partial<DesignNode>, true)} />
+            <button
+              type="button"
+              className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+              title={`Cycle type slant by ${slntStep}`}
+              aria-label={`Cycle type slant by ${slntStep}`}
+              onClick={() => {
+                const next = Math.max(slnt.min, Math.min(slnt.max, Math.round((slntValue + slntStep) * 100) / 100));
+                updateNodes([node.id], { fontSlant: next } as Partial<DesignNode>, true);
+              }}
+            >
+              <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+                <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+                <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Cycle
+            </button>
+            <NumField
+              className="field w-8 text-[7px] font-mono text-right"
+              value={slntStep}
+              min={0.05}
+              max={5}
+              aria-label="type slant step"
+              onCommit={(v) => useDesign.getState().setTypeSlntStep(v)}
+            />
+            <button
+              type="button"
+              className="flex h-5 items-center justify-center rounded border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+              title="Cycle type slant step (0.1 / 0.25 / 0.5 / 1 / 2)"
+              aria-label="Cycle type slant step"
+              onClick={() => useDesign.getState().cycleTypeSlntStep()}
+            >
+              ⟳
+            </button>
+          </div>
+          <button type="button" className="mt-1 h-5 rounded-[6px] border border-border px-1.5 text-[7px] text-ink-dim hover:border-phosphor hover:text-ink" title="Reset slant to upright (auto)." onClick={() => { useDesign.getState().commit(); const doc = useDesign.getState().doc; if (!doc) return; useDesign.setState({ doc: { ...doc, nodes: doc.nodes.map((n) => { if (n.id !== node.id || n.kind !== "text") return n; const next = { ...n }; delete next.fontSlant; return next; }) }, dirty: true }); }}>Upright</button>
+        </Field>
+      )}
+      {ital && (
+        <Field label={`Italic ${Math.round(italValue * 100) / 100}${node.fontItalic == null ? " · auto" : ""}`}>
+          <div className="flex items-center gap-0.5">
+            <input
+              type="range"
+              className="range-phosphor h-1 min-w-0 flex-1"
+              min={ital.min}
+              max={ital.max}
+              step={italStep}
+              aria-label="type italic"
+              value={italValue}
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                updateNodes([node.id], { fontItalic: next } as Partial<DesignNode>);
+              }}
+              onPointerDown={() => useDesign.getState().setAxisScrubTag("ital")}
+              onPointerUp={() => { useDesign.getState().setAxisScrubTag(null); useDesign.getState().commit(); }}
+              onPointerCancel={() => useDesign.getState().setAxisScrubTag(null)}
+              onLostPointerCapture={() => useDesign.getState().setAxisScrubTag(null)}
+              onMouseEnter={() => useDesign.getState().setAxisHoverTag("ital")}
+              onFocus={() => useDesign.getState().setAxisHoverTag("ital")}
+              onMouseLeave={() => { if (useDesign.getState().axisScrubTag !== "ital") useDesign.getState().setAxisHoverTag(null); }}
+              onBlur={() => { if (useDesign.getState().axisScrubTag !== "ital") useDesign.getState().setAxisHoverTag(null); }}
+              onKeyDown={(e) => {
+                const next = nextFromRangeKey(e, italValue, ital.min, ital.max, italStep);
+                if (next != null) {
+                  updateNodes([node.id], { fontItalic: next } as Partial<DesignNode>);
+                }
+              }}
+            />
+            <NumField className="field w-9 text-[7px] font-mono" value={italValue} min={ital.min} max={ital.max} aria-label="type italic" onCommit={(n) => updateNodes([node.id], { fontItalic: n } as Partial<DesignNode>, true)} />
+            <button
+              type="button"
+              className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+              title={`Cycle type italic by ${italStep}`}
+              aria-label={`Cycle type italic by ${italStep}`}
+              onClick={() => {
+                const next = Math.max(ital.min, Math.min(ital.max, Math.round((italValue + italStep) * 100) / 100));
+                updateNodes([node.id], { fontItalic: next } as Partial<DesignNode>, true);
+              }}
+            >
+              <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+                <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+                <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Cycle
+            </button>
+            <NumField
+              className="field w-8 text-[7px] font-mono text-right"
+              value={italStep}
+              min={0.01}
+              max={1}
+              aria-label="type italic step"
+              onCommit={(v) => useDesign.getState().setTypeItalStep(v)}
+            />
+            <button
+              type="button"
+              className="flex h-5 items-center justify-center rounded border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+              title="Cycle type italic step (0.01 / 0.05 / 0.1 / 0.25 / 0.5)"
+              aria-label="Cycle type italic step"
+              onClick={() => useDesign.getState().cycleTypeItalStep()}
+            >
+              ⟳
+            </button>
+          </div>
+          <button type="button" className="mt-1 h-5 rounded-[6px] border border-border px-1.5 text-[7px] text-ink-dim hover:border-phosphor hover:text-ink" title="Reset italic to Roman (auto)." onClick={() => { useDesign.getState().commit(); const doc = useDesign.getState().doc; if (!doc) return; useDesign.setState({ doc: { ...doc, nodes: doc.nodes.map((n) => { if (n.id !== node.id || n.kind !== "text") return n; const next = { ...n }; delete next.fontItalic; return next; }) }, dirty: true }); }}>Roman</button>
+        </Field>
+      )}
+      {grad && (
+        <Field label={`Grade ${Math.round(gradValue * 10) / 10}${node.fontGrade == null ? " · auto" : ""}`}>
+          <div className="flex items-center gap-0.5">
+            <input
+              type="range"
+              className="range-phosphor h-1 min-w-0 flex-1"
+              min={grad.min}
+              max={grad.max}
+              step={gradStep}
+              aria-label="type grade"
+              value={gradValue}
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                updateNodes([node.id], { fontGrade: next } as Partial<DesignNode>);
+              }}
+              onPointerDown={() => useDesign.getState().setAxisScrubTag("GRAD")}
+              onPointerUp={() => { useDesign.getState().setAxisScrubTag(null); useDesign.getState().commit(); }}
+              onPointerCancel={() => useDesign.getState().setAxisScrubTag(null)}
+              onLostPointerCapture={() => useDesign.getState().setAxisScrubTag(null)}
+              onMouseEnter={() => useDesign.getState().setAxisHoverTag("GRAD")}
+              onFocus={() => useDesign.getState().setAxisHoverTag("GRAD")}
+              onMouseLeave={() => { if (useDesign.getState().axisScrubTag !== "GRAD") useDesign.getState().setAxisHoverTag(null); }}
+              onBlur={() => { if (useDesign.getState().axisScrubTag !== "GRAD") useDesign.getState().setAxisHoverTag(null); }}
+              onKeyDown={(e) => {
+                const next = nextFromRangeKey(e, gradValue, grad.min, grad.max, gradStep);
+                if (next != null) {
+                  updateNodes([node.id], { fontGrade: next } as Partial<DesignNode>);
+                }
+              }}
+            />
+            <NumField className="field w-9 text-[7px] font-mono" value={gradValue} min={grad.min} max={grad.max} aria-label="type grade" onCommit={(n) => updateNodes([node.id], { fontGrade: n } as Partial<DesignNode>, true)} />
+            <button
+              type="button"
+              className="flex h-5 items-center gap-0.5 rounded border border-phosphor/40 bg-surface-alt px-1.5 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+              title={`Cycle type grade by ${gradStep}`}
+              aria-label={`Cycle type grade by ${gradStep}`}
+              onClick={() => {
+                const next = Math.max(grad.min, Math.min(grad.max, Math.round((gradValue + gradStep) * 10) / 10));
+                updateNodes([node.id], { fontGrade: next } as Partial<DesignNode>, true);
+              }}
+            >
+              <svg width="10" height="10" viewBox="0 0 10 10" className="stroke-current fill-none" aria-hidden>
+                <path d="M2 5a3 3 0 0 1 5.2-2M8 5a3 3 0 0 1-5.2 2" strokeWidth="1.2" strokeLinecap="round" />
+                <path d="M7.2 1.5V3.2H5.5M2.8 8.5V6.8H4.5" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Cycle
+            </button>
+            <NumField
+              className="field w-8 text-[7px] font-mono text-right"
+              value={gradStep}
+              min={0.5}
+              max={100}
+              aria-label="type grade step"
+              onCommit={(v) => useDesign.getState().setTypeGradStep(v)}
+            />
+            <button
+              type="button"
+              className="flex h-5 items-center justify-center rounded border border-phosphor/40 bg-surface-alt px-1 font-mono text-[7px] text-phosphor hover:bg-phosphor/10 shrink-0"
+              title="Cycle type grade step (1 / 5 / 10 / 25 / 50)"
+              aria-label="Cycle type grade step"
+              onClick={() => useDesign.getState().cycleTypeGradStep()}
+            >
+              ⟳
+            </button>
+          </div>
+          <button type="button" className="mt-1 h-5 rounded-[6px] border border-border px-1.5 text-[7px] text-ink-dim hover:border-phosphor hover:text-ink" title="Reset grade to default (auto)." onClick={() => { useDesign.getState().commit(); const doc = useDesign.getState().doc; if (!doc) return; useDesign.setState({ doc: { ...doc, nodes: doc.nodes.map((n) => { if (n.id !== node.id || n.kind !== "text") return n; const next = { ...n }; delete next.fontGrade; return next; }) }, dirty: true }); }}>Default</button>
         </Field>
       )}
     </>
