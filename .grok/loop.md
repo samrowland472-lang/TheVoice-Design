@@ -1,6 +1,8 @@
 # The Voice Design — Improvement Loop
 
 ## Done
+- Extreme-aspect safe-area density polish: very wide (LinkedIn-style) or very tall (Story/TikTok) artboards now densify intermediate ticks on the long edges, tighten the dash pattern slightly, and scale corner L-ticks down so the short dimension stays readable. Auth/DB remain off; localStorage only.
+- Layers group collapse height animation: group children now slide shut/open with a 200 ms max-height + opacity transition (phosphor-matched timing with the chevron). Collapsed rows stay in the DOM for the transition but are clipped, non-interactive, and skipped by drop hit-testing. Auth/DB remain off; localStorage only.
 - Format-specific title-safe insets: Stories/TikTok heavier top/bottom for UI and captions; Instagram posts/portraits balanced; YouTube thumbs protect bottom text zone; LinkedIn banners use larger relative vertical inset for the short height; print formats scale proportionally; logos tighter; album/podcast covers and presentations refined. Auth/DB remain off; localStorage only.
 - Path-point multi-select primary emphasis: connectors incident to the primary (most recently selected) point are brighter, thicker, and use a denser dash so the key vertex reads immediately in a multi-selection.
 - Path-point multi-select polish: sequential connectors now thicker/more opaque phosphor dashes; closed rings (outer or holes) draw a fainter dotted wrap-around from last selected point back to first, indicating the closed loop.
@@ -17,12 +19,12 @@
 - Safe-area overlay density polish: zoom-adaptive dash length plus density-aware intermediate edge ticks (target ~58 screen px spacing) on all four sides of the title-safe rect.
 
 ## Iteration
-**2026-12-16 15:05 UTC** — Format-specific title-safe inset polish. Stories, posts, thumbs, banners, print, logos, and covers now use tuned margins that match common UI overlays and aspect ratios instead of the previous coarse groups. Auth/DB remain off; localStorage only.
+**2026-12-16 18:05 UTC** — Extreme-aspect safe-area density polish. Very wide or very tall formats densify long-edge intermediate ticks, tighten dashes, and scale corner marks so the short side stays clear. Auth/DB remain off; localStorage only.
 
 ## Next recommended
-- Layers group collapse height animation.
-- Or further canvas density polish on extreme aspect-ratio formats.
+- Layers panel search result expansion of matching collapsed groups.
+- Or path point multi-select keyboard extend (Shift+click / arrows).
 
 ## Backlog
-- Layers group collapse height animation.
-- Further canvas density polish on extreme aspect-ratio formats.
+- Layers panel search result expansion of matching collapsed groups.
+- Path point multi-select keyboard extend (Shift+click / arrows).
