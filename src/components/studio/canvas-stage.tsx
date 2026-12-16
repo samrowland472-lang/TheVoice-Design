@@ -13,6 +13,7 @@ import {
 } from "@/lib/design/render";
 import { drawStrokeGhosts } from "@/lib/design/stroke-ghost";
 import { drawTypeRhythmGhosts } from "@/lib/design/type-ghost";
+import { layoutTextLines } from "@/lib/design/text-layout";
 import { fillChipLabel, strokeChipLabel } from "@/lib/design/ink";
 import { applyHandle, hitHandle, hitTop, type Handle } from "@/lib/design/hit";
 import { applyCropHandle, drawCropHandles, hitCropHandle, sourceBoxFor, type CropHandle } from "@/lib/design/crop-handles";
@@ -207,6 +208,8 @@ export default function CanvasStage() {
   const typeSlntStep = useDesign((s) => s.typeSlntStep);
   const typeGradStep = useDesign((s) => s.typeGradStep);
   const typeItalStep = useDesign((s) => s.typeItalStep);
+  const typeSoftStep = useDesign((s) => s.typeSoftStep);
+  const typeWonkStep = useDesign((s) => s.typeWonkStep);
   const gradientAngleScrubId = useDesign((s) => s.gradientAngleScrubId);
   const radialR0ScrubId = useDesign((s) => s.radialR0ScrubId);
   const radialCentreScrubId = useDesign((s) => s.radialCentreScrubId);
@@ -419,8 +422,9 @@ export default function CanvasStage() {
       }
     }
     drawOpacityScrubEdge(ctx, doc.nodes, opacityScrubId, selection, viewport, dpr);
-    drawAxisScrubChips(ctx, doc.nodes, axisScrubTag, selection, viewport, dpr, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep);
-    drawAxisHoverChips(ctx, doc.nodes, axisHoverTag, selection, viewport, dpr, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep);
+    drawAxisScrubChips(ctx, doc.nodes, axisScrubTag, selection, viewport, dpr, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep, typeSoftStep, typeWonkStep, showPerGlyphTicks);
+    drawAxisHoverChips(ctx, doc.nodes, axisHoverTag, selection, viewport, dpr, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep, typeSoftStep, typeWonkStep, showPerGlyphTicks);
+    drawWonkCanvasGhosts(ctx, doc.nodes, axisScrubTag, axisHoverTag, selection, viewport, dpr, typeWonkStep, showPerGlyphTicks);
     drawFilterHoverChips(ctx, doc.nodes, filterHoverKey, selection, viewport, dpr);
     drawTypeHoverChips(ctx, doc.nodes, typeHoverKey, selection, viewport, dpr, typeSizeStep, typeTrackStep, typeLeadStep, typeWeightStep);
     drawCropHoverChips(ctx, doc.nodes, cropHoverKey, selection, viewport, dpr);
@@ -924,7 +928,7 @@ export default function CanvasStage() {
       ctx.fillText(text, lx, ly);
       ctx.restore();
     }
-  }, [doc, selection, viewport, pathEditHit, pathPointSelection, marquee, knifeStroke, knifeHover, knifeResidual, scaleFlip, pathPointAlignPreview, pathPointNumericPreview, pathPointHandleNumericPreview, showTangentLengths, rotateAngle, liveSize, livePos, lengthHover, rotateHover, scaleHover, distHover, flipHover, alignHover, distributePreview, distCursorLabel, flushPulse, flushPulseLag, flushPulseRotate, flushPulseSlow, flushPulseTrail, opacityScrubId, axisScrubTag, axisHoverTag, filterHoverKey, typeHoverKey, cropHoverKey, radiusScrubId, shadowBlurScrubId, rotationScrubId, sizeScrubId, sizeScrubPercent, shadowOxScrubId, shadowOyScrubId, shadowSpreadScrubId, strokeWidthScrubId, strokeDashScrubId, strokeDashOffsetScrubId, miterLimitScrubId, miterLimitStep, dashOffsetStep, strokeWidthStep, dashStep, typeSizeStep, typeTrackStep, typeLeadStep, typeWeightStep, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep, gradientAngleScrubId, radialR0ScrubId, radialCentreScrubId, radialFocalScrubId, sidesScrubId, headScaleScrubId, pathDashHoverKey, gradientHoverKey, gradientHoverStop, gradientColorDraggingStop, solidColorDragging, strokeColorDragging, shadowColorDragging, strokeGhost, typeGhost, reverseTypeLeading, typeBaseline, showPerGlyphTicks]);
+  }, [doc, selection, viewport, pathEditHit, pathPointSelection, marquee, knifeStroke, knifeHover, knifeResidual, scaleFlip, pathPointAlignPreview, pathPointNumericPreview, pathPointHandleNumericPreview, showTangentLengths, rotateAngle, liveSize, livePos, lengthHover, rotateHover, scaleHover, distHover, flipHover, alignHover, distributePreview, distCursorLabel, flushPulse, flushPulseLag, flushPulseRotate, flushPulseSlow, flushPulseTrail, opacityScrubId, axisScrubTag, axisHoverTag, filterHoverKey, typeHoverKey, cropHoverKey, radiusScrubId, shadowBlurScrubId, rotationScrubId, sizeScrubId, sizeScrubPercent, shadowOxScrubId, shadowOyScrubId, shadowSpreadScrubId, strokeWidthScrubId, strokeDashScrubId, strokeDashOffsetScrubId, miterLimitScrubId, miterLimitStep, dashOffsetStep, strokeWidthStep, dashStep, typeSizeStep, typeTrackStep, typeLeadStep, typeWeightStep, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep, typeSoftStep, typeWonkStep, gradientAngleScrubId, radialR0ScrubId, radialCentreScrubId, radialFocalScrubId, sidesScrubId, headScaleScrubId, pathDashHoverKey, gradientHoverKey, gradientHoverStop, gradientColorDraggingStop, solidColorDragging, strokeColorDragging, shadowColorDragging, strokeGhost, typeGhost, reverseTypeLeading, typeBaseline, showPerGlyphTicks]);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -958,8 +962,9 @@ export default function CanvasStage() {
         }
       }
     drawOpacityScrubEdge(ctx, doc.nodes, opacityScrubId, selection, viewport, dpr);
-    drawAxisScrubChips(ctx, doc.nodes, axisScrubTag, selection, viewport, dpr, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep);
-    drawAxisHoverChips(ctx, doc.nodes, axisHoverTag, selection, viewport, dpr, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep);
+    drawAxisScrubChips(ctx, doc.nodes, axisScrubTag, selection, viewport, dpr, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep, typeSoftStep, typeWonkStep, showPerGlyphTicks);
+    drawAxisHoverChips(ctx, doc.nodes, axisHoverTag, selection, viewport, dpr, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep, typeSoftStep, typeWonkStep, showPerGlyphTicks);
+    drawWonkCanvasGhosts(ctx, doc.nodes, axisScrubTag, axisHoverTag, selection, viewport, dpr, typeWonkStep, showPerGlyphTicks);
     drawFilterHoverChips(ctx, doc.nodes, filterHoverKey, selection, viewport, dpr);
     drawTypeHoverChips(ctx, doc.nodes, typeHoverKey, selection, viewport, dpr, typeSizeStep, typeTrackStep, typeLeadStep, typeWeightStep);
     drawCropHoverChips(ctx, doc.nodes, cropHoverKey, selection, viewport, dpr);
@@ -1416,7 +1421,7 @@ export default function CanvasStage() {
     });
     ro.observe(wrap);
     return () => ro.disconnect();
-  }, [doc, selection, viewport, pathEditHit, pathPointSelection, marquee, knifeStroke, scaleFlip, pathPointAlignPreview, pathPointNumericPreview, pathPointHandleNumericPreview, showTangentLengths, rotateAngle, liveSize, livePos, lengthHover, rotateHover, scaleHover, distHover, flipHover, alignHover, distributePreview, flushPulse, flushPulseLag, flushPulseRotate, flushPulseSlow, flushPulseTrail, opacityScrubId, axisScrubTag, axisHoverTag, filterHoverKey, typeHoverKey, cropHoverKey, radiusScrubId, shadowBlurScrubId, rotationScrubId, sizeScrubId, sizeScrubPercent, shadowOxScrubId, shadowOyScrubId, shadowSpreadScrubId, strokeWidthScrubId, strokeDashScrubId, strokeDashOffsetScrubId, miterLimitScrubId, miterLimitStep, dashOffsetStep, strokeWidthStep, dashStep, typeSizeStep, typeTrackStep, typeLeadStep, typeWeightStep, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep, gradientAngleScrubId, radialR0ScrubId, radialCentreScrubId, radialFocalScrubId, sidesScrubId, headScaleScrubId, pathDashHoverKey, gradientHoverKey, gradientHoverStop, gradientColorDraggingStop, solidColorDragging, strokeColorDragging, shadowColorDragging, strokeGhost, typeGhost, reverseTypeLeading, typeBaseline, showPerGlyphTicks]);
+  }, [doc, selection, viewport, pathEditHit, pathPointSelection, marquee, knifeStroke, scaleFlip, pathPointAlignPreview, pathPointNumericPreview, pathPointHandleNumericPreview, showTangentLengths, rotateAngle, liveSize, livePos, lengthHover, rotateHover, scaleHover, distHover, flipHover, alignHover, distributePreview, flushPulse, flushPulseLag, flushPulseRotate, flushPulseSlow, flushPulseTrail, opacityScrubId, axisScrubTag, axisHoverTag, filterHoverKey, typeHoverKey, cropHoverKey, radiusScrubId, shadowBlurScrubId, rotationScrubId, sizeScrubId, sizeScrubPercent, shadowOxScrubId, shadowOyScrubId, shadowSpreadScrubId, strokeWidthScrubId, strokeDashScrubId, strokeDashOffsetScrubId, miterLimitScrubId, miterLimitStep, dashOffsetStep, strokeWidthStep, dashStep, typeSizeStep, typeTrackStep, typeLeadStep, typeWeightStep, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep, typeSoftStep, typeWonkStep, gradientAngleScrubId, radialR0ScrubId, radialCentreScrubId, radialFocalScrubId, sidesScrubId, headScaleScrubId, pathDashHoverKey, gradientHoverKey, gradientHoverStop, gradientColorDraggingStop, solidColorDragging, strokeColorDragging, shadowColorDragging, strokeGhost, typeGhost, reverseTypeLeading, typeBaseline, showPerGlyphTicks]);
 
   function onDoubleClick(e: React.MouseEvent) {
     if (!doc) return;
@@ -4564,6 +4569,100 @@ function drawOpacityScrubEdge(
 }
 
 
+
+function drawWonkCanvasGhosts(
+  ctx: CanvasRenderingContext2D,
+  nodes: DesignNode[],
+  scrubTag: FontAxisTag | null,
+  hoverTag: FontAxisTag | null,
+  selection: string[],
+  vp: Viewport,
+  dpr: number,
+  typeWonkStep: number = 0.01,
+  showPerGlyphTicks: boolean = false,
+) {
+  const active = scrubTag === "WONK" || hoverTag === "WONK";
+  if (!active) return;
+  const targets = nodes.filter((n): n is TextNode => isText(n) && selection.includes(n.id) && n.visible && Boolean(faceAxis(n.fontFamily, "WONK")));
+  if (!targets.length) return;
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.translate(vp.x, vp.y);
+  ctx.scale(vp.zoom, vp.zoom);
+  const zoom = vp.zoom;
+  const phosphor = "rgba(63, 198, 255, 0.72)";
+  const phosphorSoft = "rgba(63, 198, 255, 0.38)";
+  for (const n of targets) {
+    const axis = faceAxis(n.fontFamily, "WONK")!;
+    const raw = nodeAxisValue(n, "WONK");
+    const wonk = clampAxis(axis, raw);
+    const amp = Math.max(0.8, Math.min(6, wonk * 5.5 + 0.6)) / zoom;
+    const stepN = Math.max(0.01, typeWonkStep || 0.01);
+    const wigglesPerGlyph = Math.max(1, Math.min(4, Math.round(0.25 / stepN)));
+    const measure = (s: string) => {
+      ctx.save();
+      ctx.font = `${n.fontWeight ?? 400} ${n.fontSize}px ${n.fontFamily}`;
+      ctx.letterSpacing = "0px";
+      const w = ctx.measureText(s).width;
+      ctx.restore();
+      return w;
+    };
+    const { lines, lineHeight, startY } = layoutTextLines(n, measure);
+    if (!lines.length) continue;
+    const em = n.fontSize;
+    const baselineShift = em * 0.8; // alphabetic-ish for ghost under baseline
+    ctx.strokeStyle = phosphor;
+    ctx.lineWidth = Math.max(1.1 / zoom, 0.7);
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li] || "";
+      if (!line.trim()) continue;
+      const y = n.y + startY + li * lineHeight + baselineShift;
+      // Approximate per-glyph advances
+      const advances: number[] = [];
+      let acc = 0;
+      for (let g = 0; g < line.length; g++) {
+        const ch = line[g];
+        const w = measure(ch);
+        advances.push(w);
+        acc += w;
+      }
+      // Distribute across the measured width, starting from left of box (simple left align for ghosts)
+      let x = n.x;
+      const total = Math.max(1, acc);
+      const scale = Math.min(1, n.w / total);
+      for (let g = 0; g < advances.length; g++) {
+        const gw = advances[g] * scale;
+        const gx0 = x;
+        const gx1 = x + gw;
+        // Per-glyph zigzag under the glyph
+        ctx.beginPath();
+        ctx.moveTo(gx0 + 0.5 / zoom, y + 1.2 / zoom);
+        const segs = wigglesPerGlyph;
+        for (let s = 1; s <= segs; s++) {
+          const t = s / segs;
+          const xx = gx0 + t * gw;
+          const dir = s % 2 === 1 ? 1 : -1;
+          ctx.lineTo(xx, y + 1.2 / zoom + dir * amp);
+        }
+        ctx.stroke();
+        if (showPerGlyphTicks && gw > 6 / zoom) {
+          // small center mark
+          ctx.strokeStyle = phosphorSoft;
+          ctx.beginPath();
+          const mid = (gx0 + gx1) / 2;
+          ctx.moveTo(mid, y + amp + 2 / zoom);
+          ctx.lineTo(mid, y + amp + 4.5 / zoom);
+          ctx.stroke();
+          ctx.strokeStyle = phosphor;
+        }
+        x = gx1;
+        if (x > n.x + n.w + 2) break;
+      }
+    }
+  }
+  ctx.restore();
+}
+
 function drawAxisScrubChips(
   ctx: CanvasRenderingContext2D,
   nodes: DesignNode[],
@@ -4576,6 +4675,9 @@ function drawAxisScrubChips(
   typeSlntStep: number = 0.1,
   typeGradStep: number = 1,
   typeItalStep: number = 0.01,
+  typeSoftStep: number = 1,
+  typeWonkStep: number = 0.01,
+  showPerGlyphTicks: boolean = false,
 ) {
   if (!scrubTag) return;
   const labels: Record<string, string> = {
@@ -4602,7 +4704,7 @@ function drawAxisScrubChips(
       : clampAxis(axis, raw);
     const display = Math.round(clamped * 100) / 100;
     let label = `${labels[scrubTag] ?? scrubTag} ${display}`;
-    if (scrubTag === "opsz" || scrubTag === "wdth" || scrubTag === "slnt" || scrubTag === "ital" || scrubTag === "GRAD") {
+    if (scrubTag === "opsz" || scrubTag === "wdth" || scrubTag === "slnt" || scrubTag === "ital" || scrubTag === "GRAD" || scrubTag === "SOFT" || scrubTag === "WONK") {
       const stepN = scrubTag === "opsz"
         ? Math.max(0.5, typeOpszStep || 1)
         : scrubTag === "wdth"
@@ -4611,6 +4713,10 @@ function drawAxisScrubChips(
         ? Math.max(0.05, typeSlntStep || 0.1)
         : scrubTag === "ital"
         ? Math.max(0.01, typeItalStep || 0.01)
+        : scrubTag === "SOFT"
+        ? Math.max(0.5, typeSoftStep || 1)
+        : scrubTag === "WONK"
+        ? Math.max(0.01, typeWonkStep || 0.01)
         : Math.max(0.5, typeGradStep || 1);
       const stepLabel = Number.isInteger(stepN) ? String(stepN) : String(Math.round(stepN * 100) / 100);
       label = `${label} · step ${stepLabel}`;
@@ -4699,6 +4805,27 @@ function drawAxisScrubChips(
       ctx.lineTo(gx + 10 / zoom, gy + 4 / zoom);
       ctx.moveTo(gx + 3.5 / zoom, gy + 1 / zoom);
       ctx.lineTo(gx + 8.5 / zoom, gy + 1 / zoom);
+      // Density-aware intermediate ticks under the optical mark.
+      // Count responds to typeOpszStep (finer steps = more ticks); height scales lightly with opsz value.
+      const stepN = Math.max(0.5, typeOpszStep || 1);
+      const ticks = Math.max(2, Math.min(6, Math.round(3 / stepN)));
+      const tickH = Math.max(1.2, Math.min(3.5, Math.abs(clamped) * 0.04 + 1.4)) / zoom;
+      const span = 8 / zoom;
+      ctx.stroke();
+      ctx.beginPath();
+      for (let t = 0; t < ticks; t++) {
+        const tx = gx + 2 / zoom + (t / (ticks - 1 || 1)) * span;
+        ctx.moveTo(tx, gy + 5 / zoom);
+        ctx.lineTo(tx, gy + 5 / zoom + tickH);
+      }
+      if (showPerGlyphTicks) {
+        // Extra per-glyph style marks
+        for (let t = 0; t < ticks; t++) {
+          const tx = gx + 2 / zoom + (t / (ticks - 1 || 1)) * span;
+          ctx.moveTo(tx, gy + 5 / zoom + tickH + 1 / zoom);
+          ctx.lineTo(tx, gy + 5 / zoom + tickH + 2.2 / zoom);
+        }
+      }
     } else if (scrubTag === "wdth") {
       // horizontal stretch bars
       ctx.moveTo(gx + 1 / zoom, gy);
@@ -4707,10 +4834,54 @@ function drawAxisScrubChips(
       ctx.lineTo(gx + 10 / zoom, gy - 3 / zoom);
       ctx.moveTo(gx + 2 / zoom, gy + 3 / zoom);
       ctx.lineTo(gx + 10 / zoom, gy + 3 / zoom);
+      // Density-aware intermediate ticks on the stretch.
+      // Density responds to typeWdthStep; slight height scale with width value.
+      const stepN = Math.max(0.5, typeWdthStep || 1);
+      const ticks = Math.max(2, Math.min(5, Math.round(2.5 / stepN)));
+      const tickH = Math.max(1, Math.min(2.8, Math.abs(clamped - 100) * 0.015 + 1.2)) / zoom;
+      ctx.stroke();
+      ctx.beginPath();
+      for (let t = 0; t < ticks; t++) {
+        const tx = gx + 2 / zoom + (t / (ticks - 1 || 1)) * (8 / zoom);
+        ctx.moveTo(tx, gy - tickH);
+        ctx.lineTo(tx, gy + tickH);
+      }
+      if (showPerGlyphTicks) {
+        for (let t = 0; t < ticks; t++) {
+          const tx = gx + 2 / zoom + (t / (ticks - 1 || 1)) * (8 / zoom);
+          ctx.moveTo(tx, gy - tickH - 1.2 / zoom);
+          ctx.lineTo(tx, gy - tickH);
+          ctx.moveTo(tx, gy + tickH);
+          ctx.lineTo(tx, gy + tickH + 1.2 / zoom);
+        }
+      }
     } else if (scrubTag === "slnt") {
       // slanted line
       ctx.moveTo(gx + 3 / zoom, gy + 4 / zoom);
       ctx.lineTo(gx + 9 / zoom, gy - 4 / zoom);
+      // Density-aware intermediate ticks along the slant.
+      // Count responds to typeSlntStep; offset scales with absolute slant.
+      const stepN = Math.max(0.05, typeSlntStep || 0.1);
+      const ticks = Math.max(2, Math.min(6, Math.round(0.6 / stepN)));
+      const offset = Math.max(1.2, Math.min(3.2, Math.abs(clamped) * 0.08 + 1.4)) / zoom;
+      ctx.stroke();
+      ctx.beginPath();
+      for (let t = 0; t < ticks; t++) {
+        const frac = t / (ticks - 1 || 1);
+        const tx = gx + 3 / zoom + frac * (6 / zoom);
+        const ty = gy + 4 / zoom - frac * (8 / zoom);
+        ctx.moveTo(tx - offset * 0.4, ty);
+        ctx.lineTo(tx + offset * 0.4, ty);
+      }
+      if (showPerGlyphTicks) {
+        for (let t = 0; t < ticks; t++) {
+          const frac = t / (ticks - 1 || 1);
+          const tx = gx + 3 / zoom + frac * (6 / zoom);
+          const ty = gy + 4 / zoom - frac * (8 / zoom);
+          ctx.moveTo(tx, ty - 1.5 / zoom);
+          ctx.lineTo(tx, ty + 1.5 / zoom);
+        }
+      }
     } else if (scrubTag === "ital") {
       // italic I slash
       ctx.moveTo(gx + 4 / zoom, gy - 4 / zoom);
@@ -4719,6 +4890,29 @@ function drawAxisScrubChips(
       ctx.lineTo(gx + 7 / zoom, gy - 4 / zoom);
       ctx.moveTo(gx + 5 / zoom, gy + 4 / zoom);
       ctx.lineTo(gx + 9 / zoom, gy + 4 / zoom);
+      // Density-aware intermediate ticks along the italic slash.
+      // Count responds to typeItalStep (finer steps = more ticks); offset scales lightly with italic value.
+      const stepN = Math.max(0.01, typeItalStep || 0.01);
+      const ticks = Math.max(2, Math.min(5, Math.round(0.08 / stepN)));
+      const offset = Math.max(1.0, Math.min(2.8, Math.abs(clamped) * 1.6 + 1.2)) / zoom;
+      ctx.stroke();
+      ctx.beginPath();
+      for (let t = 0; t < ticks; t++) {
+        const frac = t / (ticks - 1 || 1);
+        const tx = gx + 4 / zoom + frac * (4 / zoom);
+        const ty = gy - 4 / zoom + frac * (8 / zoom);
+        ctx.moveTo(tx - offset * 0.5, ty);
+        ctx.lineTo(tx + offset * 0.5, ty);
+      }
+      if (showPerGlyphTicks) {
+        for (let t = 0; t < ticks; t++) {
+          const frac = t / (ticks - 1 || 1);
+          const tx = gx + 4 / zoom + frac * (4 / zoom);
+          const ty = gy - 4 / zoom + frac * (8 / zoom);
+          ctx.moveTo(tx, ty - 1.4 / zoom);
+          ctx.lineTo(tx, ty + 1.4 / zoom);
+        }
+      }
     } else if (scrubTag === "GRAD") {
       // grade steps
       ctx.moveTo(gx + 2 / zoom, gy + 2 / zoom);
@@ -4727,15 +4921,86 @@ function drawAxisScrubChips(
       ctx.lineTo(gx + 8 / zoom, gy - 1 / zoom);
       ctx.lineTo(gx + 8 / zoom, gy - 4 / zoom);
       ctx.lineTo(gx + 11 / zoom, gy - 4 / zoom);
+      // Density-aware intermediate ticks on the grade steps.
+      // Count responds to typeGradStep; height scales lightly with grade value.
+      const stepN = Math.max(1, typeGradStep || 1);
+      const ticks = Math.max(2, Math.min(5, Math.round(4 / stepN)));
+      const tickH = Math.max(1.0, Math.min(2.6, Math.abs(clamped) * 0.012 + 1.2)) / zoom;
+      ctx.stroke();
+      ctx.beginPath();
+      for (let t = 0; t < ticks; t++) {
+        const tx = gx + 2.5 / zoom + (t / (ticks - 1 || 1)) * (8 / zoom);
+        ctx.moveTo(tx, gy - tickH);
+        ctx.lineTo(tx, gy + tickH * 0.6);
+      }
+      if (showPerGlyphTicks) {
+        for (let t = 0; t < ticks; t++) {
+          const tx = gx + 2.5 / zoom + (t / (ticks - 1 || 1)) * (8 / zoom);
+          ctx.moveTo(tx, gy - tickH - 1.2 / zoom);
+          ctx.lineTo(tx, gy - tickH);
+          ctx.moveTo(tx, gy + tickH * 0.6);
+          ctx.lineTo(tx, gy + tickH * 0.6 + 1.2 / zoom);
+        }
+      }
     } else if (scrubTag === "SOFT") {
       // soft arc
       ctx.arc(gx + 6 / zoom, gy, 4 / zoom, 0.2 * Math.PI, 0.8 * Math.PI);
+      // Density-aware intermediate radial ticks around the soft arc.
+      // Count responds to typeSoftStep; length scales lightly with softness value.
+      const stepN = Math.max(0.5, typeSoftStep || 1);
+      const ticks = Math.max(2, Math.min(6, Math.round(3 / stepN)));
+      const tickLen = Math.max(1.2, Math.min(3.0, Math.abs(clamped) * 0.08 + 1.4)) / zoom;
+      ctx.stroke();
+      ctx.beginPath();
+      for (let t = 0; t < ticks; t++) {
+        const ang = 0.2 * Math.PI + (t / (ticks - 1 || 1)) * (0.6 * Math.PI);
+        const cx = gx + 6 / zoom;
+        const cy = gy;
+        const r = 4 / zoom;
+        const ix = cx + Math.cos(ang) * r;
+        const iy = cy + Math.sin(ang) * r;
+        const ox = cx + Math.cos(ang) * (r + tickLen);
+        const oy = cy + Math.sin(ang) * (r + tickLen);
+        ctx.moveTo(ix, iy);
+        ctx.lineTo(ox, oy);
+      }
+      if (showPerGlyphTicks) {
+        for (let t = 0; t < ticks; t++) {
+          const ang = 0.2 * Math.PI + (t / (ticks - 1 || 1)) * (0.6 * Math.PI);
+          const cx = gx + 6 / zoom;
+          const cy = gy;
+          const r = 4 / zoom + tickLen;
+          const mx = cx + Math.cos(ang) * (r + 1.2 / zoom);
+          const my = cy + Math.sin(ang) * (r + 1.2 / zoom);
+          ctx.moveTo(mx - 0.6 / zoom, my);
+          ctx.lineTo(mx + 0.6 / zoom, my);
+        }
+      }
     } else {
-      // WONK zigzag
+      // WONK density-aware zigzag + intermediate ticks
+      // Amplitude scales with current value; density (wiggles) responds to step size.
+      // When per-glyph ticks preference is on, add small per-glyph style marks.
+      const amp = Math.max(1.2, Math.min(5, Math.abs(clamped) * 4 + 1.5)) / zoom;
+      const stepN = Math.max(0.01, typeWonkStep || 0.01);
+      const wiggles = Math.max(2, Math.min(7, Math.round(0.4 / stepN)));
+      const glyphSpan = 10 / zoom;
       ctx.moveTo(gx + 1 / zoom, gy);
-      ctx.lineTo(gx + 4 / zoom, gy - 3 / zoom);
-      ctx.lineTo(gx + 7 / zoom, gy + 3 / zoom);
-      ctx.lineTo(gx + 10 / zoom, gy);
+      for (let i = 1; i <= wiggles; i++) {
+        const x = gx + 1 / zoom + (i / wiggles) * glyphSpan;
+        const dir = i % 2 === 1 ? -1 : 1;
+        ctx.lineTo(x, gy + dir * amp);
+      }
+      if (showPerGlyphTicks) {
+        // Small per-glyph awareness marks under the zigzag
+        ctx.stroke();
+        ctx.beginPath();
+        const tickCount = Math.min(5, wiggles + 1);
+        for (let t = 0; t < tickCount; t++) {
+          const tx = gx + 2 / zoom + (t / (tickCount - 1 || 1)) * (glyphSpan - 2 / zoom);
+          ctx.moveTo(tx, gy + amp + 1.5 / zoom);
+          ctx.lineTo(tx, gy + amp + 3.5 / zoom);
+        }
+      }
     }
     ctx.stroke();
 
@@ -4761,10 +5026,13 @@ function drawAxisHoverChips(
   typeSlntStep: number = 0.1,
   typeGradStep: number = 1,
   typeItalStep: number = 0.01,
+  typeSoftStep: number = 1,
+  typeWonkStep: number = 0.01,
+  showPerGlyphTicks: boolean = false,
 ) {
   if (!hoverTag) return;
   // Reuse the scrub drawer so hover matches live drag feedback
-  drawAxisScrubChips(ctx, nodes, hoverTag, selection, vp, dpr, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep);
+  drawAxisScrubChips(ctx, nodes, hoverTag, selection, vp, dpr, typeOpszStep, typeWdthStep, typeSlntStep, typeGradStep, typeItalStep, typeSoftStep, typeWonkStep, showPerGlyphTicks);
 }
 
 function drawFilterHoverChips(
@@ -5071,6 +5339,19 @@ function drawTypeHoverChips(
       ctx.lineTo(gx + 10 / zoom, gy + 4 / zoom);
       ctx.moveTo(gx + 3.5 / zoom, gy + 0.5 / zoom);
       ctx.lineTo(gx + 8.5 / zoom, gy + 0.5 / zoom);
+      // Density-aware intermediate ticks under the size glyph.
+      // Count responds to typeSizeStep (finer steps = more ticks); height scales lightly with size value.
+      const stepN = Math.max(0.5, typeSizeStep || 1);
+      const ticks = Math.max(2, Math.min(5, Math.round(4 / stepN)));
+      const tickH = Math.max(1.0, Math.min(2.8, Math.abs(t.fontSize - 16) * 0.03 + 1.2)) / zoom;
+      ctx.stroke();
+      ctx.beginPath();
+      for (let tix = 0; tix < ticks; tix++) {
+        const frac = tix / (ticks - 1 || 1);
+        const tx = gx + 2 / zoom + frac * (8 / zoom);
+        ctx.moveTo(tx, gy + 4 / zoom);
+        ctx.lineTo(tx, gy + 4 / zoom + tickH);
+      }
     } else if (hoverKey === "leading") {
       // stacked lines
       ctx.moveTo(gx + 1 / zoom, gy - 3 / zoom);
@@ -5079,9 +5360,35 @@ function drawTypeHoverChips(
       ctx.lineTo(gx + 11 / zoom, gy);
       ctx.moveTo(gx + 1 / zoom, gy + 3 / zoom);
       ctx.lineTo(gx + 11 / zoom, gy + 3 / zoom);
+      // Density-aware intermediate ticks on the leading lines.
+      // Count responds to typeLeadStep (finer steps = more ticks); height scales lightly with leading value.
+      const stepN = Math.max(0.01, typeLeadStep || 0.02);
+      const ticks = Math.max(2, Math.min(5, Math.round(0.08 / stepN)));
+      const tickH = Math.max(1.0, Math.min(2.8, Math.abs(t.lineHeight - 1.2) * 1.5 + 1.2)) / zoom;
+      ctx.stroke();
+      ctx.beginPath();
+      for (let tix = 0; tix < ticks; tix++) {
+        const frac = tix / (ticks - 1 || 1);
+        const tx = gx + 1 / zoom + frac * (10 / zoom);
+        ctx.moveTo(tx, gy + 3 / zoom);
+        ctx.lineTo(tx, gy + 3 / zoom + tickH);
+      }
     } else if (hoverKey === "weight") {
       // bold bar
       ctx.rect(gx + 2 / zoom, gy - 4 / zoom, 8 / zoom, 8 / zoom);
+      // Density-aware intermediate ticks on the weight bar.
+      // Count responds to typeWeightStep (finer steps = more ticks); height scales lightly with weight value.
+      const stepN = Math.max(25, typeWeightStep || 100);
+      const ticks = Math.max(2, Math.min(5, Math.round(200 / stepN)));
+      const tickH = Math.max(1.0, Math.min(2.8, Math.abs(t.fontWeight - 400) * 0.004 + 1.2)) / zoom;
+      ctx.stroke();
+      ctx.beginPath();
+      for (let tix = 0; tix < ticks; tix++) {
+        const frac = tix / (ticks - 1 || 1);
+        const tx = gx + 2 / zoom + frac * (8 / zoom);
+        ctx.moveTo(tx, gy + 4 / zoom);
+        ctx.lineTo(tx, gy + 4 / zoom + tickH);
+      }
     } else {
       // tracking: spaced dots
       ctx.arc(gx + 2 / zoom, gy, 1.2 / zoom, 0, Math.PI * 2);
@@ -5089,6 +5396,19 @@ function drawTypeHoverChips(
       ctx.arc(gx + 6 / zoom, gy, 1.2 / zoom, 0, Math.PI * 2);
       ctx.moveTo(gx + 10 / zoom, gy);
       ctx.arc(gx + 10 / zoom, gy, 1.2 / zoom, 0, Math.PI * 2);
+      // Density-aware intermediate ticks under the tracking dots.
+      // Count responds to typeTrackStep (finer steps = more ticks); height scales lightly with tracking value.
+      const stepN = Math.max(0.25, typeTrackStep || 0.25);
+      const ticks = Math.max(2, Math.min(5, Math.round(1.0 / stepN)));
+      const tickH = Math.max(1.0, Math.min(2.8, Math.abs(t.letterSpacing) * 0.8 + 1.2)) / zoom;
+      ctx.stroke();
+      ctx.beginPath();
+      for (let tix = 0; tix < ticks; tix++) {
+        const frac = tix / (ticks - 1 || 1);
+        const tx = gx + 2 / zoom + frac * (8 / zoom);
+        ctx.moveTo(tx, gy + 1.2 / zoom);
+        ctx.lineTo(tx, gy + 1.2 / zoom + tickH);
+      }
     }
     ctx.stroke();
 
