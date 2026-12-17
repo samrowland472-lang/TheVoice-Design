@@ -1,6 +1,8 @@
 # The Voice Design — Improvement Loop
 
 ## Done
+- Path point selection connector density refinements: dash length, stroke weight, and primary-segment soft glow now scale together with selection density (thinner/finer for denser point sets). Gap connectors inherit the weight. Auth/DB remain off; localStorage only.
+- Inspector multi-select bulk shadow / stroke density polish: mixed shadow blur/X/Y/spread/colour/inset and stroke dash/offset/cap/join/miter/rhythm chips now use density-aware gap, primary (key) highlight, Unify-to-key, and Cycle from key. Auth/DB remain off; localStorage only.
 - Path handle multi-select hover length preview: when Len mode is on, primary and hot (hovered/active) handles in a multi-selection now draw density-scaled phosphor length badges (same plate style as single-point lengths), with stronger glow on primary/hot. Arms and diamonds already density-scale. Auth/DB remain off; localStorage only.
 - Path handle density / hover affordance: multi-selected path handles now scale diamond size and arm thickness with selection density (slightly smaller for denser point sets so handles stay distinct). Primary handles gain a stronger density-aware outer glow ring; secondary handles get a lighter ring when density is high. Auth/DB remain off; localStorage only.
 - Inspector multi-select bulk blend / filter density polish: mixed blend now shows the key (primary/most recent) on the select, with Unify-to-key and Cycle buttons plus per-layer phosphor chips (primary highlighted, density-aware gap). Mixed photo filters use the key photo’s values on sliders, add Unify/Cycle per channel, densify full-stack chips with primary highlight, and Match key stamps the primary. Auth/DB remain off; localStorage only.
@@ -34,13 +36,4 @@
 - Safe-area overlay density polish: zoom-adaptive dash length plus density-aware intermediate edge ticks (target ~58 screen px spacing) on all four sides of the title-safe rect.
 
 ## Iteration
-**2026-12-17 16:10 UTC** — Path handle multi-select hover length preview (density-scaled phosphor badges on primary + hot handles when Len mode on). Auth/DB remain off; localStorage only.
-
-## Next recommended
-- Inspector multi-select bulk shadow / stroke density polish.
-- Or further path point selection connector density refinements.
-
-## Backlog
-- Path-point selection visual connectors that follow the shorter wrap arc. (shipped)
-- Layers panel Shift+click range select (match the keyboard extend). (shipped)
-- Layers panel search result expansion of matching collapsed groups. (shipped)
+**2026-12-17 18:05 UTC** — Path point selection connector density refinements (weight + primary glow scale with density). Auth/DB remain off; localStorage only.
