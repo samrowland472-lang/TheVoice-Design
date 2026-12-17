@@ -342,7 +342,7 @@ export function LayersPanel() {
           {selection.length > 0 ? ` · ${selection.length} selected` : ""}
           {selection.length > 0 ? (
             <span className="ml-1 text-ink-faint/70" title="Arrow moves · Shift+Arrow extends · Shift+click ranges">
-              · Shift+↑↓ / click
+              · Shift+↑↓ / drag multi
             </span>
           ) : null}
         </div>
@@ -507,7 +507,7 @@ export function LayersPanel() {
         )}
         {dragIds && !filtering && (
           <p className="mt-1 px-1 font-mono text-[8px] tracking-wide text-ink-faint">
-            Centre nests. Edge keeps that row's parent.
+            Centre nests into group. Edge before/after (dashes denser deeper).
           </p>
         )}
       </div>
@@ -548,31 +548,57 @@ export function LayersPanel() {
               {before && (
                 <span
                   className={cn(
-                    "pointer-events-none absolute -top-px z-10 h-[3px] rounded-full",
-                    blocked ? "bg-ink-faint" : "bg-phosphor shadow-[0_0_8px_2px_var(--color-phosphor)]",
+                    "pointer-events-none absolute -top-px z-10 h-[2px]",
+                    blocked ? "bg-ink-faint" : "",
                   )}
-                  style={{ left: barLeft, right: 8 }}
+                  style={{
+                    left: barLeft,
+                    right: 8,
+                    backgroundImage: blocked
+                      ? undefined
+                      : `repeating-linear-gradient(90deg, var(--color-phosphor) 0 3px, transparent 3px ${Math.max(5, 9 - depth)}px)`,
+                    boxShadow: blocked ? undefined : "0 0 6px 1px var(--color-phosphor)",
+                  }}
                 />
               )}
               {after && (
                 <span
                   className={cn(
-                    "pointer-events-none absolute -bottom-px z-10 h-[3px] rounded-full",
-                    blocked ? "bg-ink-faint" : "bg-phosphor shadow-[0_0_8px_2px_var(--color-phosphor)]",
+                    "pointer-events-none absolute -bottom-px z-10 h-[2px]",
+                    blocked ? "bg-ink-faint" : "",
                   )}
-                  style={{ left: barLeft, right: 8 }}
+                  style={{
+                    left: barLeft,
+                    right: 8,
+                    backgroundImage: blocked
+                      ? undefined
+                      : `repeating-linear-gradient(90deg, var(--color-phosphor) 0 3px, transparent 3px ${Math.max(5, 9 - depth)}px)`,
+                    boxShadow: blocked ? undefined : "0 0 6px 1px var(--color-phosphor)",
+                  }}
+                />
+              )}
+              {into && !blocked && (
+                <span
+                  className="pointer-events-none absolute left-0 top-0.5 bottom-0.5 z-10 w-[3px] rounded-full bg-phosphor shadow-[0_0_8px_2px_var(--color-phosphor)]"
+                  style={{ left: barLeft + 4 }}
+                  aria-hidden
                 />
               )}
               <div
                 className={cn(
                   "group relative flex h-7 items-center gap-0.5 rounded-[6px] px-0.5 text-[8px]",
                   active ? "bg-phosphor/10 text-ink" : "text-ink-dim hover:bg-surface-alt",
-                  dragging && "opacity-40",
-                  into && !blocked && "ring-1 ring-phosphor shadow-[0_0_10px_1px_color-mix(in_srgb,var(--color-phosphor)_60%,transparent)]",
+                  dragging && (dragIds && dragIds.length > 1 ? "opacity-30 ring-1 ring-phosphor/40" : "opacity-40"),
+                  into && !blocked && "ring-2 ring-phosphor shadow-[0_0_12px_2px_color-mix(in_srgb,var(--color-phosphor)_70%,transparent)]",
                   into && blocked && "ring-1 ring-ink-faint",
                 )}
                 style={{ paddingLeft: depth * 12 }}
               >
+                {into && !blocked && (
+                  <span className="pointer-events-none absolute right-1 top-0.5 z-10 rounded-[3px] bg-phosphor/90 px-1 font-mono text-[6px] font-bold tracking-wide text-phosphor-ink">
+                    NEST
+                  </span>
+                )}
                 {active && (
                   <span
                     className={cn(
@@ -597,7 +623,7 @@ export function LayersPanel() {
                     setDragIds(groupIds);
                     setDropHint({ mode: "before", anchorId: n.id });
                     setDragPos({ x: e.clientX, y: e.clientY });
-                    setStudioStatus("Reordering layers");
+                    setStudioStatus(groupIds.length > 1 ? `Reordering ${groupIds.length} layers` : "Reordering layer");
                     if (!sel.includes(n.id)) select([n.id]);
                   }}
                   onPointerMove={(e) => {
@@ -610,7 +636,7 @@ export function LayersPanel() {
                     const ids = dragIdsRef.current;
                     if (hint && ids) {
                       const legal = layerDropLegal(doc.nodes, ids, hint);
-                      let label = "Reordering layers";
+                      let label = ids.length > 1 ? `Reordering ${ids.length} layers` : "Reordering layer";
                       if (hint.mode === "into") {
                         const g = doc.nodes.find((x) => x.id === hint.groupId);
                         label = legal ? `Nest into ${g?.name || "group"}` : "Cannot nest";
@@ -621,7 +647,7 @@ export function LayersPanel() {
                       }
                       setStudioStatus(label);
                     } else {
-                      setStudioStatus("Reordering layers");
+                      setStudioStatus(ids && ids.length > 1 ? `Reordering ${ids.length} layers` : "Reordering layer");
                     }
                   }}
                   onPointerUp={(e) => {
@@ -1160,15 +1186,47 @@ export function LayersPanel() {
       <HistoryList />
       {dragIds && dragPos && (
         <div
-          className="pointer-events-none fixed z-50 flex items-center gap-1.5 rounded-[8px] border border-phosphor/70 bg-surface/95 px-2 py-1 font-mono text-[8px] tracking-wide text-phosphor shadow-[0_0_12px_1px_color-mix(in_srgb,var(--color-phosphor)_55%,transparent)]"
-          style={{ left: dragPos.x + 14, top: dragPos.y - 22 }}
+          className="pointer-events-none fixed z-50 min-w-[7rem] rounded-[8px] border border-phosphor/70 bg-surface/95 px-2 py-1.5 font-mono text-[8px] tracking-wide text-phosphor shadow-[0_0_16px_2px_color-mix(in_srgb,var(--color-phosphor)_65%,transparent)]"
+          style={{ left: dragPos.x + 16, top: dragPos.y - 28 }}
         >
-          <GripVertical className="size-3" />
-          <span>
-            {dragIds.length === 1
-              ? doc.nodes.find((n) => n.id === dragIds[0])?.name || "Layer"
-              : `${dragIds.length} layers`}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <GripVertical className="size-3 shrink-0" />
+            <span className="font-medium">
+              {dragIds.length === 1
+                ? (doc.nodes.find((n) => n.id === dragIds[0])?.name || "Layer")
+                : `${dragIds.length} layers`}
+            </span>
+            {dragIds.length > 1 && (
+              <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-[3px] bg-phosphor px-1 text-[6px] font-bold text-phosphor-ink">
+                {dragIds.length}
+              </span>
+            )}
+          </div>
+          {dropHint && (
+            <div className="mt-1 border-t border-phosphor/20 pt-0.5 text-[6px] text-phosphor/70">
+              {dropHint.mode === "into"
+                ? "→ nest"
+                : dropHint.mode === "before"
+                  ? "↑ before"
+                  : "↓ after"}
+            </div>
+          )}
+          {dragIds.length > 1 && (
+            <div className="mt-1 space-y-0.5 border-t border-phosphor/20 pt-1">
+              {dragIds.slice(0, 3).map((id) => {
+                const nn = doc.nodes.find((x) => x.id === id);
+                const name = nn?.name || nn?.kind || "Layer";
+                return (
+                  <div key={id} className="truncate text-[7px] text-phosphor/80">
+                    {name}
+                  </div>
+                );
+              })}
+              {dragIds.length > 3 && (
+                <div className="text-[6px] text-phosphor/50">+{dragIds.length - 3} more</div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>
