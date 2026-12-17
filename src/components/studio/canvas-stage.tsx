@@ -8147,11 +8147,16 @@ function drawSelection(
           ctx.stroke();
         }
         // Handle polish for multi-selected points: brighter arms + diamonds, primary even stronger
+        // Density-aware: diamonds and arms scale down slightly with denser selections so handles stay readable.
         if (pathPointSelection.length > 1) {
           const primary = pathPointSelection[pathPointSelection.length - 1];
           const primaryKey = primary ? `${primary.hole ?? ""}:${primary.index}` : null;
-          const diamond = 5 / vp.zoom;
-          const armW = 1.25 / vp.zoom;
+          const nSel = pathPointSelection.length;
+          const density = Math.max(0.62, Math.min(1.15, 6.5 / Math.sqrt(nSel)));
+          const baseDiamond = 5 / vp.zoom;
+          const diamond = baseDiamond * density;
+          const baseArmW = 1.25 / vp.zoom;
+          const armW = baseArmW * density;
           for (const sel of pathPointSelection) {
             const ring = sel.hole == null ? n.points : n.holes?.[sel.hole];
             const pt = ring?.[sel.index];
@@ -8159,19 +8164,31 @@ function drawSelection(
             const ax = n.x + pt.x;
             const ay = n.y + pt.y;
             const isPrimary = `${sel.hole ?? ""}:${sel.index}` === primaryKey;
-            const arms: Array<{ h: { x: number; y: number } }> = [];
-            if (hasHandle(pt.in) && pt.in) arms.push({ h: pt.in });
-            if (hasHandle(pt.out) && pt.out) arms.push({ h: pt.out });
-            for (const { h } of arms) {
+            const arms: Array<{ arm: "in" | "out"; h: { x: number; y: number } }> = [];
+            if (hasHandle(pt.in) && pt.in) arms.push({ arm: "in", h: pt.in });
+            if (hasHandle(pt.out) && pt.out) arms.push({ arm: "out", h: pt.out });
+            for (const { arm, h } of arms) {
               const hx = ax + h.x;
               const hy = ay + h.y;
+              const isHot = pathEditHit && pathEditHit.index === sel.index && pathEditHit.arm === arm && (pathEditHit.hole ?? undefined) === (sel.hole ?? undefined);
               ctx.save();
               ctx.beginPath();
               ctx.moveTo(ax, ay);
               ctx.lineTo(hx, hy);
-              ctx.strokeStyle = isPrimary ? "rgba(63,198,255,0.95)" : "rgba(63,198,255,0.75)";
-              ctx.lineWidth = (isPrimary ? armW * 1.8 : armW * 1.4);
+              ctx.strokeStyle = isPrimary || isHot ? "rgba(63,198,255,0.95)" : "rgba(63,198,255,0.75)";
+              ctx.lineWidth = (isPrimary || isHot ? armW * 1.8 : armW * 1.4);
               ctx.stroke();
+              // Density-aware outer glow ring (stronger on primary/hot, scales with density)
+              if (isPrimary || isHot || density > 0.85) {
+                ctx.save();
+                ctx.globalAlpha = isPrimary || isHot ? 0.32 : 0.18;
+                ctx.strokeStyle = "rgba(63,198,255,0.9)";
+                ctx.lineWidth = (isPrimary || isHot ? 2.6 : 1.8) / vp.zoom * density;
+                ctx.beginPath();
+                ctx.arc(hx, hy, diamond + (isPrimary || isHot ? 2.8 : 1.6) / vp.zoom, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+              }
               // Diamond
               ctx.beginPath();
               ctx.moveTo(hx, hy - diamond);
@@ -8179,11 +8196,74 @@ function drawSelection(
               ctx.lineTo(hx, hy + diamond);
               ctx.lineTo(hx - diamond, hy);
               ctx.closePath();
-              ctx.fillStyle = isPrimary ? "#7ee0ff" : "rgba(63,198,255,0.9)";
+              ctx.fillStyle = isPrimary || isHot ? "#7ee0ff" : "rgba(63,198,255,0.9)";
               ctx.fill();
-              ctx.strokeStyle = isPrimary ? "#7ee0ff" : "#3fc6ff";
-              ctx.lineWidth = (isPrimary ? 1.6 : 1.3) / vp.zoom;
+              ctx.strokeStyle = isPrimary || isHot ? "#7ee0ff" : "#3fc6ff";
+              ctx.lineWidth = (isPrimary || isHot ? 1.6 : 1.3) / vp.zoom;
               ctx.stroke();
+              // Multi-select hover length preview: phosphor badge on primary or hot handle (density-aware size)
+              if (showLengths && (isPrimary || isHot)) {
+                const length = Math.round(Math.hypot(h.x, h.y));
+                const len = Math.hypot(h.x, h.y) || 1;
+                const ux = h.x / len;
+                const uy = h.y / len;
+                const off = 14 / vp.zoom * density;
+                const lx = hx + ux * off;
+                const ly = hy + uy * off;
+                const label = String(length);
+                ctx.save();
+                ctx.font = `${Math.max(8, (11 / vp.zoom) * density)}px "IBM Plex Mono", ui-monospace, monospace`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                const pad = 5 / vp.zoom * density;
+                const tw = ctx.measureText(label).width;
+                const bw = tw + pad * 2;
+                const bh = (14 / vp.zoom) * density;
+                const bx = lx - bw / 2;
+                const by = ly - bh / 2;
+                // soft outer rings
+                ctx.save();
+                ctx.globalAlpha = 0.28;
+                ctx.strokeStyle = "rgba(63, 198, 255, 0.85)";
+                ctx.lineWidth = 3.2 / vp.zoom * density;
+                ctx.beginPath();
+                if (typeof ctx.roundRect === "function") {
+                  ctx.roundRect(bx - 1.6 / vp.zoom, by - 1.6 / vp.zoom, bw + 3.2 / vp.zoom, bh + 3.2 / vp.zoom, 4.2 / vp.zoom);
+                } else {
+                  ctx.rect(bx - 1.6 / vp.zoom, by - 1.6 / vp.zoom, bw + 3.2 / vp.zoom, bh + 3.2 / vp.zoom);
+                }
+                ctx.stroke();
+                ctx.globalAlpha = 0.12;
+                ctx.lineWidth = 5.5 / vp.zoom * density;
+                ctx.beginPath();
+                if (typeof ctx.roundRect === "function") {
+                  ctx.roundRect(bx - 3.2 / vp.zoom, by - 3.2 / vp.zoom, bw + 6.4 / vp.zoom, bh + 6.4 / vp.zoom, 5.5 / vp.zoom);
+                } else {
+                  ctx.rect(bx - 3.2 / vp.zoom, by - 3.2 / vp.zoom, bw + 6.4 / vp.zoom, bh + 6.4 / vp.zoom);
+                }
+                ctx.stroke();
+                ctx.restore();
+                // plate
+                ctx.fillStyle = isHot ? "rgba(6, 23, 15, 0.95)" : "rgba(6, 23, 15, 0.88)";
+                ctx.strokeStyle = isHot ? "#7ee0ff" : "#3fc6ff";
+                ctx.lineWidth = (isHot ? 1.5 : 1) / vp.zoom;
+                ctx.beginPath();
+                if (typeof ctx.roundRect === "function") {
+                  ctx.roundRect(bx, by, bw, bh, 3 / vp.zoom);
+                } else {
+                  ctx.rect(bx, by, bw, bh);
+                }
+                ctx.fill();
+                ctx.stroke();
+                // core + text
+                ctx.fillStyle = "#3fc6ff";
+                ctx.beginPath();
+                ctx.arc(lx, ly, 1.2 / vp.zoom * density, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#7ee0ff";
+                ctx.fillText(label, lx, ly);
+                ctx.restore();
+              }
               ctx.restore();
             }
           }
@@ -8249,10 +8329,21 @@ function drawSelection(
               }
             }
 
+            // Density polish: dash lengths scale with zoom (already) and selection size
+            // (fewer/closer points → finer dashes; more/spread → coarser so the pattern stays readable).
+            const nSel = pts.length;
+            const density = Math.max(0.55, Math.min(1.75, 8 / Math.sqrt(nSel)));
+            const dashOn = (4 / vp.zoom) * density;
+            const dashOff = (3 / vp.zoom) * density;
+            const primaryOn = (5 / vp.zoom) * density;
+            const primaryOff = (2.2 / vp.zoom) * Math.max(0.7, density);
+            const gapOn = (1.5 / vp.zoom) * density;
+            const gapOff = (4.5 / vp.zoom) * density;
+
             // Draw base connectors along the arc
             ctx.strokeStyle = "rgba(63,198,255,0.62)";
             ctx.lineWidth = 1.45 / vp.zoom;
-            ctx.setLineDash([4 / vp.zoom, 3 / vp.zoom]);
+            ctx.setLineDash([dashOn, dashOff]);
             for (const [ia, ib] of segments) {
               ctx.beginPath();
               ctx.moveTo(pts[ia]!.x, pts[ia]!.y);
@@ -8267,7 +8358,7 @@ function drawSelection(
                 ctx.save();
                 ctx.strokeStyle = "rgba(63,198,255,0.92)";
                 ctx.lineWidth = 2.1 / vp.zoom;
-                ctx.setLineDash([5 / vp.zoom, 2.2 / vp.zoom]);
+                ctx.setLineDash([primaryOn, primaryOff]);
                 for (const [ia, ib] of segments) {
                   if (ia === primaryIdxInPts || ib === primaryIdxInPts) {
                     ctx.beginPath();
@@ -8301,7 +8392,7 @@ function drawSelection(
                 ctx.save();
                 ctx.strokeStyle = "rgba(63,198,255,0.28)";
                 ctx.lineWidth = 1.15 / vp.zoom;
-                ctx.setLineDash([1.5 / vp.zoom, 4.5 / vp.zoom]);
+                ctx.setLineDash([gapOn, gapOff]);
                 ctx.beginPath();
                 ctx.moveTo(pts[gapA]!.x, pts[gapA]!.y);
                 ctx.lineTo(pts[gapB]!.x, pts[gapB]!.y);
@@ -8313,7 +8404,7 @@ function drawSelection(
               ctx.save();
               ctx.strokeStyle = "rgba(63,198,255,0.28)";
               ctx.lineWidth = 1.15 / vp.zoom;
-              ctx.setLineDash([1.5 / vp.zoom, 4.5 / vp.zoom]);
+              ctx.setLineDash([gapOn, gapOff]);
               ctx.beginPath();
               ctx.moveTo(pts[pts.length - 1]!.x, pts[pts.length - 1]!.y);
               ctx.lineTo(pts[0]!.x, pts[0]!.y);
