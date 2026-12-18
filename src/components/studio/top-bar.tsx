@@ -450,6 +450,51 @@ export function TopBar() {
                   </option>
                 ))}
               </select>
+              {/* Density-aware social preset preview badges */}
+              <div className="mb-1.5 flex flex-wrap gap-0.5">
+                {FORMATS.filter((f) => f.group === "Social").map((f) => {
+                  const isSel = socialPreset === f.id;
+                  const n = FORMATS.filter((ff) => ff.group === "Social").length;
+                  const density = Math.max(0.7, Math.min(1.15, 6 / Math.sqrt(n)));
+                  const short =
+                    f.id === "ig-post" ? "IG" :
+                    f.id === "ig-portrait" ? "IG·P" :
+                    f.id === "ig-story" ? "Story" :
+                    f.id === "x-post" ? "X" :
+                    f.id === "yt-thumb" ? "YT" :
+                    f.id === "linkedin" ? "LI" :
+                    f.id === "tiktok" ? "TT" : f.id.slice(0, 3).toUpperCase();
+                  const aspect = f.width / f.height;
+                  const miniW = Math.round(10 * density * Math.min(1.4, aspect));
+                  const miniH = Math.round(10 * density * Math.min(1.4, 1 / aspect));
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setSocialPreset(f.id)}
+                      aria-pressed={isSel}
+                      title={`${f.label} · ${f.width}×${f.height}`}
+                      className={`relative flex items-center gap-px rounded-[3px] border px-0.5 py-px font-mono text-[7px] leading-none transition-all duration-200 ${
+                        isSel
+                          ? "border-phosphor bg-black/85 text-phosphor shadow-[0_0_8px_rgba(63,198,255,0.9)] scale-[1.04]"
+                          : "border-phosphor/40 bg-black/55 text-phosphor/70 hover:border-phosphor/70 hover:bg-black/70"
+                      }`}
+                      style={{ fontSize: `${7 * density}px` }}
+                    >
+                      <span
+                        className={`inline-block border ${isSel ? "border-phosphor" : "border-phosphor/50"}`}
+                        style={{
+                          width: `${miniW}px`,
+                          height: `${miniH}px`,
+                          background: isSel ? "rgba(63,198,255,0.25)" : "rgba(63,198,255,0.12)",
+                        }}
+                        aria-hidden
+                      />
+                      {short}
+                    </button>
+                  );
+                })}
+              </div>
               <Button size="sm" className="h-6 w-full rounded-[6px] px-2 text-[9px]" onClick={() => exportSocial(socialPreset)}>
                 Export PNG
               </Button>
@@ -576,8 +621,9 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
       ctx.save();
       // Density-aware crop frame: smaller frames get tighter dash and slightly heavier stroke + soft dual glow
       // so the crop window stays legible against dense artboard content in the export preview.
+      // Multi-select further densifies the frame so dense layer sets keep a precise crop window.
       const cropArea = crop.w * crop.h;
-      const frameDensity = Math.max(0.7, Math.min(1.6, 0.62 / Math.sqrt(cropArea + 0.04)));
+      const frameDensity = Math.max(0.7, Math.min(1.6, 0.62 / Math.sqrt(cropArea + 0.04))) * (isSel && selection.length > 1 ? Math.max(0.72, Math.min(1.2, 6 / Math.sqrt(selection.length))) : 1);
       ctx.strokeStyle = "rgba(63,198,255,0.92)";
       ctx.lineWidth = (1.05 * frameDensity) * dpr;
       const dash = Math.max(2.5, 4.2 / frameDensity) * dpr;
@@ -759,9 +805,15 @@ function ExportPreview({ doc, scale, selection, crop, setCrop }: { doc: DesignDo
 
   // Density-aware crop handles: smaller crop frames (higher detail density) get slightly larger hit targets,
   // brighter phosphor fill, and stronger dual-glow so precision work stays readable in the tight export preview.
-  const cropDensity = crop
+  // When the export preview is a multi-selection, further densify handles with the selection count so dense
+  // layer sets stay legible without the handles swallowing the tight crop window.
+  const cropAreaDensity = crop
     ? Math.max(0.72, Math.min(1.55, 0.58 / Math.sqrt(crop.w * crop.h + 0.035)))
     : 1;
+  const selDensity = isSel && selection.length > 1
+    ? Math.max(0.68, Math.min(1.25, 6.5 / Math.sqrt(selection.length)))
+    : 1;
+  const cropDensity = cropAreaDensity * selDensity;
 
   return (
     <div className="mb-1.5 flex flex-col items-center gap-0.5" data-export-preview>
