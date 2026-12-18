@@ -4831,11 +4831,22 @@ function drawAxisScrubChips(
     const px = n.x + n.w + 4 / zoom;
     const py = n.y + n.h - plateH / 2;
 
+    // Density-aware plate glow and glyph weight: finer steps get tighter, more precise phosphor rings;
+    // coarser steps get a bolder presence so the key reading stays clear.
+    const densityStep = scrubTag === "opsz" ? Math.max(0.5, typeOpszStep || 1)
+      : scrubTag === "wdth" ? Math.max(0.5, typeWdthStep || 1)
+      : scrubTag === "slnt" ? Math.max(0.05, typeSlntStep || 0.1)
+      : scrubTag === "ital" ? Math.max(0.01, typeItalStep || 0.01)
+      : scrubTag === "SOFT" ? Math.max(0.5, typeSoftStep || 1)
+      : scrubTag === "WONK" ? Math.max(0.01, typeWonkStep || 0.01)
+      : Math.max(0.5, typeGradStep || 1);
+    const densityFactor = Math.max(0.55, Math.min(1.65, 1.1 / Math.sqrt(densityStep + 0.15)));
+
     ctx.save();
-    // Dual-glow rings (tighter)
+    // Dual-glow rings (tighter, density-scaled)
     ctx.strokeStyle = "#3fc6ff";
-    ctx.globalAlpha = 0.5;
-    ctx.lineWidth = 3.2 / zoom;
+    ctx.globalAlpha = 0.42 * densityFactor;
+    ctx.lineWidth = (3.2 * densityFactor) / zoom;
     ctx.beginPath();
     if (typeof ctx.roundRect === "function") {
       ctx.roundRect(px - 2 / zoom, py - 2 / zoom, plateW + 4 / zoom, plateH + 4 / zoom, 3 / zoom);
@@ -4843,8 +4854,8 @@ function drawAxisScrubChips(
       ctx.rect(px - 2 / zoom, py - 2 / zoom, plateW + 4 / zoom, plateH + 4 / zoom);
     }
     ctx.stroke();
-    ctx.globalAlpha = 0.18;
-    ctx.lineWidth = 5.5 / zoom;
+    ctx.globalAlpha = 0.15 * densityFactor;
+    ctx.lineWidth = (5.5 * densityFactor) / zoom;
     ctx.beginPath();
     if (typeof ctx.roundRect === "function") {
       ctx.roundRect(px - 3.5 / zoom, py - 3.5 / zoom, plateW + 7 / zoom, plateH + 7 / zoom, 4 / zoom);
@@ -4869,11 +4880,11 @@ function drawAxisScrubChips(
     ctx.lineWidth = 1.2 / zoom;
     ctx.stroke();
 
-    // Compact axis glyph
+    // Compact axis glyph (line weight scales with density for precision)
     const gx = px + 4 / zoom;
     const gy = py + plateH / 2;
     ctx.strokeStyle = "#3fc6ff";
-    ctx.lineWidth = 1.4 / zoom;
+    ctx.lineWidth = (1.4 * Math.max(0.75, Math.min(1.35, densityFactor))) / zoom;
     ctx.beginPath();
     if (scrubTag === "opsz") {
       // small optical A-like
@@ -8145,6 +8156,67 @@ function drawSelection(
           ctx.fill();
           ctx.lineWidth = 1 / vp.zoom;
           ctx.stroke();
+        }
+        // Density-aware point index badges (1-based) for multi-selected path points.
+        // Primary (most recent) gets stronger plate + glow so the key vertex reads immediately.
+        if (pathPointSelection.length > 1) {
+          const primary = pathPointSelection[pathPointSelection.length - 1];
+          const primaryKey = primary ? `${primary.hole ?? ""}:${primary.index}` : null;
+          const nSel = pathPointSelection.length;
+          const density = Math.max(0.65, Math.min(1.2, 7 / Math.sqrt(nSel)));
+          ctx.save();
+          ctx.font = `${Math.max(7, (9 / vp.zoom) * density)}px "IBM Plex Mono", ui-monospace, monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          for (const sel of pathPointSelection) {
+            const ring = sel.hole == null ? n.points : n.holes?.[sel.hole];
+            const pt = ring?.[sel.index];
+            if (!pt) continue;
+            const ax = n.x + pt.x;
+            const ay = n.y + pt.y;
+            const isPrimary = `${sel.hole ?? ""}:${sel.index}` === primaryKey;
+            const label = String(sel.index + 1);
+            const off = (10 / vp.zoom) * density;
+            const bx = ax + off;
+            const by = ay - off;
+            const pad = (3 / vp.zoom) * density;
+            const tw = ctx.measureText(label).width;
+            const bw = tw + pad * 2;
+            const bh = (11 / vp.zoom) * density;
+            const plateX = bx - bw / 2;
+            const plateY = by - bh / 2;
+            // soft outer glow on primary
+            if (isPrimary) {
+              ctx.save();
+              ctx.globalAlpha = 0.22;
+              ctx.strokeStyle = "rgba(63, 198, 255, 0.9)";
+              ctx.lineWidth = (2.4 / vp.zoom) * density;
+              ctx.beginPath();
+              if (typeof ctx.roundRect === "function") {
+                ctx.roundRect(plateX - 1.2 / vp.zoom, plateY - 1.2 / vp.zoom, bw + 2.4 / vp.zoom, bh + 2.4 / vp.zoom, 3 / vp.zoom);
+              } else {
+                ctx.rect(plateX - 1.2 / vp.zoom, plateY - 1.2 / vp.zoom, bw + 2.4 / vp.zoom, bh + 2.4 / vp.zoom);
+              }
+              ctx.stroke();
+              ctx.restore();
+            }
+            // plate
+            ctx.fillStyle = isPrimary ? "rgba(6, 23, 15, 0.95)" : "rgba(6, 23, 15, 0.82)";
+            ctx.strokeStyle = isPrimary ? "#7ee0ff" : "#3fc6ff";
+            ctx.lineWidth = (isPrimary ? 1.4 : 0.9) / vp.zoom;
+            ctx.beginPath();
+            if (typeof ctx.roundRect === "function") {
+              ctx.roundRect(plateX, plateY, bw, bh, 2.5 / vp.zoom);
+            } else {
+              ctx.rect(plateX, plateY, bw, bh);
+            }
+            ctx.fill();
+            ctx.stroke();
+            // text
+            ctx.fillStyle = isPrimary ? "#7ee0ff" : "#3fc6ff";
+            ctx.fillText(label, bx, by);
+          }
+          ctx.restore();
         }
         // Handle polish for multi-selected points: brighter arms + diamonds, primary even stronger
         // Density-aware: diamonds and arms scale down slightly with denser selections so handles stay readable.
