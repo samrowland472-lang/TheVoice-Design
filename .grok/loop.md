@@ -5,18 +5,20 @@
 - Typecheck, build, and browser-smoke pass. Server on 0.0.0.0:8080.
 - Added text case transforms (Upper, Lower, Title, Sentence) to the type inspector for selected text nodes. Phosphor-on-ground styling. No auth/DB changes.
 - Text-on-path vertical slice: attach selected text to a path via type inspector. Characters follow the path with tangent rotation. Offset control. Detach. Path sampling via cubic segments. No auth/DB.
+- Text-on-path polish: added perpendicular Side offset control in type inspector. Characters shift normal to the path. Detach clears it. Phosphor styling. No auth/DB.
+- Wired brush/eraser tools to the paint engine. Drag on the artboard paints (or erases) with live dabs. Velocity-based pressure simulation for mouse: faster strokes land lighter and smaller. Stylus pressure and tilt still respected. Phosphor-on-ground. No auth/DB.
+- Layer kind filter chips under the search bar (All / Text / Shape / Path / Group / Image / Paint). Combines with text query and case-sensitive toggle. Matching parents stay visible when a descendant hits. Phosphor active state. No auth/DB.
+- Layer status filters: Locked / Hidden / Opacity <100% chips under kind filters. Independent toggles that AND with kind and text search. Parents stay if a descendant matches. Clear button when any active. Phosphor styling. No auth/DB.
 
 ## Iteration
-- 2026-12-19 10:15 — Text on path. Select a path, select text, Attach in type inspector. Text rides the curve. Offset and Detach available.
+- 2026-12-19 21:05 — Layer status filters. Open Layers, toggle Locked, Hidden, or Opacity <100% to narrow further. Works with kind chips and search. Clear resets them.
 
 ## Backlog
-- Better brush pressure simulation
-- Layer search / filter improvements
 - Export presets polish
 - Ruler improvements
 - Group isolation mode depth
 - Undo stack visualizer
-- Text-on-path polish (side offset, start/end handles, live preview while dragging)
+- Text-on-path polish (start/end handles, live preview while dragging)
 
 ## Next recommended
-Polish text-on-path (perpendicular offset, better wrapping) or improve layer search/filter.
+Export presets polish, or ruler improvements.
