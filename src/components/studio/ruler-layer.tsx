@@ -16,9 +16,13 @@ export function RulerLayer() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const drag = useRef<GuideDrag | null>(null);
+  const cursorRef = useRef<{ x: number | null; y: number | null }>({ x: null, y: null });
+  const originDrag = useRef<{ active: boolean; x: number; y: number } | null>(null);
   const doc = useDesign((s) => s.doc);
   const viewport = useDesign((s) => s.viewport);
   const rulers = useDesign((s) => s.rulers);
+  const rulerUnit = useDesign((s) => s.rulerUnit);
+  const rulerOrigin = useDesign((s) => s.rulerOrigin);
   const present = useDesign((s) => s.present);
   useDesign((s) => s.guideSelection);
   useDesign((s) => s.guideLooks);
@@ -45,7 +49,7 @@ export function RulerLayer() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     drawDocGuides(ctx, s.doc, s.viewport, w, h, drag.current, s.guideProbe, s.guideSelection, s.guideLooks, s.guideGapPreview, s.guideDistributePreview, s.guideLookPreview);
-    if (s.rulers) drawRulers(ctx, s.doc, s.viewport, w, h);
+    if (s.rulers) drawRulers(ctx, s.doc, s.viewport, w, h, s.rulerUnit || "px", cursorRef.current, s.rulerOrigin || { x: 0, y: 0 }, originDrag.current && originDrag.current.active ? originDrag.current : null);
   }
 
   useEffect(() => {
@@ -65,6 +69,19 @@ export function RulerLayer() {
       const s = useDesign.getState();
       if (!s.rulers || !s.doc || s.present) return;
       const sc = loc(e);
+      // Corner: double-click resets origin; click cycles unit; drag sets origin
+      if (sc.x < 20 && sc.y < 20) {
+        e.preventDefault();
+        if (e.detail >= 2) {
+          s.resetRulerOrigin();
+          originDrag.current = null;
+          paint();
+          return;
+        }
+        originDrag.current = { active: false, x: 0, y: 0 };
+        paint();
+        return;
+      }
       const existing = hitGuide(s.doc, s.viewport, sc.x, sc.y);
       const band = hitRulerBand(sc.x, sc.y);
       if (!existing && !band) return;
@@ -80,6 +97,19 @@ export function RulerLayer() {
       paint();
     }
     function onMove(e: PointerEvent) {
+      const od = originDrag.current;
+      if (od) {
+        const sc = loc(e);
+        const s = useDesign.getState();
+        const dist = Math.hypot(sc.x - 10, sc.y - 10);
+        if (!od.active && dist > 6) od.active = true;
+        if (od.active) {
+          od.x = docFromScreen(sc.x, s.viewport.x, s.viewport.zoom);
+          od.y = docFromScreen(sc.y, s.viewport.y, s.viewport.zoom);
+          paint();
+        }
+        return;
+      }
       const live = drag.current;
       if (!live) return;
       const sc = loc(e);
@@ -101,6 +131,18 @@ export function RulerLayer() {
       paint();
     }
     function onUp(e: PointerEvent) {
+      const od = originDrag.current;
+      if (od) {
+        const s = useDesign.getState();
+        if (od.active) {
+          s.setRulerOrigin(od.x, od.y);
+        } else {
+          s.cycleRulerUnit();
+        }
+        originDrag.current = null;
+        paint();
+        return;
+      }
       const live = drag.current;
       if (!live) return;
       const s = useDesign.getState();
@@ -117,13 +159,33 @@ export function RulerLayer() {
       s.setGuideProbe(null);
       paint();
     }
+    function onCursorMove(e: PointerEvent) {
+      if (drag.current || originDrag.current) return;
+      const s = useDesign.getState();
+      if (!s.rulers || !s.doc || s.present) return;
+      const sc = loc(e);
+      // Only update when over the canvas area
+      if (sc.x < 0 || sc.y < 0 || sc.x > sc.w || sc.y > sc.h) {
+        if (cursorRef.current.x != null || cursorRef.current.y != null) {
+          cursorRef.current = { x: null, y: null };
+          paint();
+        }
+        return;
+      }
+      const docX = docFromScreen(sc.x, s.viewport.x, s.viewport.zoom);
+      const docY = docFromScreen(sc.y, s.viewport.y, s.viewport.zoom);
+      cursorRef.current = { x: docX, y: docY };
+      paint();
+    }
     window.addEventListener("pointerdown", onDown, true);
     window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointermove", onCursorMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
     return () => {
       window.removeEventListener("pointerdown", onDown, true);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointermove", onCursorMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     };
