@@ -1,0 +1,42 @@
+# The Voice Design — Improvement Loop
+
+## Done
+- Path point multi-drag live move: when 2+ path points are selected, dragging any selected anchor moves all of them by the same delta. History commits “Move points”. Status reports count and delta. Single-point and handle drags unchanged. Phosphor-on-ground. No auth/DB.
+- Path point move/handle history labels: dragging a path point or handle (or nudging selected points) now commits specific history entries (“Move point”, “Move points”, “Edit in-handle”, “Edit out-handle”, “Nudge point”, “Nudge points”, “Edit in-handle length”…). Phosphor-on-ground. No auth/DB.
+- Path point flip/align history labels: multi-select Flip H/V and Align L/C/R/T/M/B now commit specific history entries (“Flip points H”, “Align points Left”, etc.) instead of generic Edit. Flip action now commits inside the function so canvas-drag and inspector buttons are consistent. Phosphor-on-ground. No auth/DB.
+- Path point numeric transforms: when 2+ points are selected, the inspector gains Angle ° and Scale % fields. Typing drafts a live phosphor preview (ghost targets + status). Enter or blur applies the relative rotation or uniform scale from the selection center, commits history, and resets the fields. Phosphor-on-ground. No auth/DB.
+- Multi-select path point transform live previews: inspector gains −15° / +15°, 90% / 110%, Flip H / Flip V buttons when 2+ points are selected. Hover shows phosphor ghost targets and dashed lines from current positions. Click applies and commits history. Status reports the preview or the action. Phosphor-on-ground. No auth/DB.
+- Initial clone and workspace setup from TheVoice design/ on main.
+- Typecheck, build, and browser-smoke pass. Server on 0.0.0.0:8080.
+- Added text case transforms (Upper, Lower, Title, Sentence) to the type inspector for selected text nodes. Phosphor-on-ground styling. No auth/DB changes.
+- Text-on-path vertical slice: attach selected text to a path via type inspector. Characters follow the path with tangent rotation. Offset control. Detach. Path sampling via cubic segments. No auth/DB.
+- Text-on-path polish: added perpendicular Side offset control in type inspector. Characters shift normal to the path. Detach clears it. Phosphor styling. No auth/DB.
+- Wired brush/eraser tools to the paint engine. Drag on the artboard paints (or erases) with live dabs. Velocity-based pressure simulation for mouse: faster strokes land lighter and smaller. Stylus pressure and tilt still respected. Phosphor-on-ground. No auth/DB.
+- Layer kind filter chips under the search bar (All / Text / Shape / Path / Group / Image / Paint). Combines with text query and case-sensitive toggle. Matching parents stay visible when a descendant hits. Phosphor active state. No auth/DB.
+- Layer status filters: Locked / Hidden / Opacity <100% chips under kind filters. Independent toggles that AND with kind and text search. Parents stay if a descendant matches. Clear button when any active. Phosphor styling. No auth/DB.
+- Export presets polish: full group chips (All / Social / Print / Music / Brand / Custom), density-aware badges with aspect mini-rects for every preset, dual Export PNG + Apply board actions, localStorage persistence of last preset and group. Phosphor-on-ground. No auth/DB.
+- Ruler improvements: live cursor position readout (phosphor markers + labels on both rulers), unit switcher (px / mm / in) cycled by clicking the corner badge, unit-aware tick spacing and labels, toggleRulers now persists and reports status. Phosphor-on-ground. No auth/DB.
+- Ruler origin polish: drag from the corner badge to set a custom origin (live phosphor crosshair). Zero ticks and cursor readouts become relative to the origin. Double-click the corner resets to 0,0. Origin persists in localStorage. Corner badge brightens when custom. No auth/DB.
+- Group isolation mode depth: isolating a group (or selection containing groups) automatically keeps every descendant visible. Layers panel shows a phosphor isolation banner naming the isolated group(s). Inspector Group section has an Isolate group button. Show all exits. No auth/DB.
+- Undo stack visualizer: history panel in Layers now shows a phosphor timeline of clickable dots (recent past / now / future), node counts on each state, and cleaner State / Redo labels. Jump by clicking a step or a dot. Phosphor-on-ground. No auth/DB.
+- History visualizer polish: node-count deltas (+N / −N) next to each State and Redo entry, current count on Now, brighter recent-past dots with hover scale. Phosphor-on-ground. No auth/DB.
+- Text-on-path start/end handles: phosphor start and end handles appear on the path for selected text-on-path nodes. Drag the start handle to slide the offset live; drag the end handle to set a fit range (letter-spacing adjusts to fill). End offset control in type inspector. Detach clears both. Live preview while dragging. Phosphor-on-ground. No auth/DB.
+- Text-on-path handle refinement: start handle is a filled circle with directional tick and "S" label; end handle is a rounded square with tick and "E" label. Active range is highlighted along the path. Dragging snaps to nearest path anchor point within threshold. Status reports snaps. Phosphor-on-ground. No auth/DB.
+
+- History action labels: past and future entries are now {doc, label}. Commit(label) records the action. History panel shows action names (Add, Delete, Group, Ungroup, Paste, Isolate, Reorder…) instead of generic State N, with node-count deltas still present. Phosphor-on-ground. No auth/DB.
+- Path point insert-on-segment + handle constraints: with the Pen tool, click a segment of any selected path (open or closed, including holes) to insert a new anchor, splitting the cubic and preserving handles. Shift while dragging a Bézier handle snaps direction to 45° increments. Status reports both. Phosphor-on-ground. No auth/DB.
+
+- Path point handle length lock + equalize: Ctrl/⌘ while dragging a Bézier handle locks length to the value at drag start (direction free; combines with Shift 45°). Status reports both. Multi-select path inspector gains an Equalize lengths button that sets selected handles to the average length (directions preserved). Phosphor-on-ground. No auth/DB.
+
+- Text-on-path reverse direction polish: larger filled phosphor arrow on the path midpoint shows reverse flow. Start and end handle ticks now follow the text flow direction (flipped when reverse). Button remains phosphor when active. Detach clears it. Phosphor-on-ground. No auth/DB.
+
+- Path point numeric transform history labels: when applying arbitrary angle or scale from the multi-select path inspector, the history entry uses a specific label (e.g. “Rotate points 15°” or “Scale points 110%”) instead of generic Edit. Phosphor-on-ground. No auth/DB.
+
+## Iteration
+- 2026-12-20 21:05 — Path point multi-drag live move (selected anchors move together with labeled history).
+
+## Backlog
+- (none — pick a new real improvement next)
+
+## Next recommended
+Deepen layer/inspector polish, text-on-path range handles, or export presets. Or add Shift-axis constraint to multi-point drag.
