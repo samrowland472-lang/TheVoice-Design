@@ -15,12 +15,19 @@
 - Group isolation mode depth: isolating a group (or selection containing groups) automatically keeps every descendant visible. Layers panel shows a phosphor isolation banner naming the isolated group(s). Inspector Group section has an Isolate group button. Show all exits. No auth/DB.
 - Undo stack visualizer: history panel in Layers now shows a phosphor timeline of clickable dots (recent past / now / future), node counts on each state, and cleaner State / Redo labels. Jump by clicking a step or a dot. Phosphor-on-ground. No auth/DB.
 - History visualizer polish: node-count deltas (+N / −N) next to each State and Redo entry, current count on Now, brighter recent-past dots with hover scale. Phosphor-on-ground. No auth/DB.
+- Text-on-path start/end handles: phosphor start and end handles appear on the path for selected text-on-path nodes. Drag the start handle to slide the offset live; drag the end handle to set a fit range (letter-spacing adjusts to fill). End offset control in type inspector. Detach clears both. Live preview while dragging. Phosphor-on-ground. No auth/DB.
+- Text-on-path handle refinement: start handle is a filled circle with directional tick and "S" label; end handle is a rounded square with tick and "E" label. Active range is highlighted along the path. Dragging snaps to nearest path anchor point within threshold. Status reports snaps. Phosphor-on-ground. No auth/DB.
+
+- History action labels: past and future entries are now {doc, label}. Commit(label) records the action. History panel shows action names (Add, Delete, Group, Ungroup, Paste, Isolate, Reorder…) instead of generic State N, with node-count deltas still present. Phosphor-on-ground. No auth/DB.
+- Path point insert-on-segment + handle constraints: with the Pen tool, click a segment of any selected path (open or closed, including holes) to insert a new anchor, splitting the cubic and preserving handles. Shift while dragging a Bézier handle snaps direction to 45° increments. Status reports both. Phosphor-on-ground. No auth/DB.
+
+- Path point handle length lock + equalize: Ctrl/⌘ while dragging a Bézier handle locks length to the value at drag start (direction free; combines with Shift 45°). Status reports both. Multi-select path inspector gains an Equalize lengths button that sets selected handles to the average length (directions preserved). Phosphor-on-ground. No auth/DB.
 
 ## Iteration
-- 2026-12-20 03:05 — History visualizer polish. Deltas + current count + hover-scale dots.
+- 2026-12-20 08:05 — Path point handle length lock (Ctrl/⌘) and Equalize lengths action.
 
 ## Backlog
-- Text-on-path polish (start/end handles, live preview while dragging)
+- Path point editing depth (multi-select transform live previews, text-on-path reverse)
 
 ## Next recommended
-Text-on-path handles, or further history polish (action labels if store grows them).
+Text-on-path reverse direction / flip, or multi-select path point transform live preview polish.
