@@ -3,7 +3,7 @@ import { cropSourceRect } from "./image-filters";
 import { degToRad, nodeCenter } from "./geometry";
 import { hitNode, nodeLocalPoint } from "./hit";
 import { tracePath } from "./path-curve";
-import { samplePath } from "./path-sample";
+import { samplePath, pathLength } from "./path-sample";
 import { canvasShadowParams } from "./shadow";
 import { arrowPoints } from "./shape-to-path";
 import { layoutTextLines } from "./text-layout";
@@ -157,24 +157,45 @@ function fillSilhouette(ctx: CanvasRenderingContext2D, n: DesignNode) {
         ctx.textBaseline = "middle";
         const text = n.uppercase ? n.text.toUpperCase() : n.text;
         const measure = (s: string) => ctx.measureText(s).width;
-        let dist = n.pathOffset ?? 0;
-        const spacing = n.letterSpacing || 0;
-        for (const ch of text) {
-          if (ch === "\n") continue;
-          const w = measure(ch);
-          const mid = dist + w / 2 + spacing / 2;
-          const s = samplePath(path, mid);
+        const chars = [...text].filter((ch) => ch !== "\n");
+        if (!chars.length) return;
+        const widths = chars.map(measure);
+        const natural = widths.reduce((a, b) => a + b, 0);
+        const start = n.pathOffset ?? 0;
+        const end = n.pathEndOffset;
+        let spacing = n.letterSpacing || 0;
+        let available = natural + spacing * Math.max(0, chars.length - 1);
+        if (end != null && end > start + 4) {
+          available = end - start;
+          const gaps = Math.max(1, chars.length - 1);
+          spacing = (available - natural) / gaps;
+        }
+        const total = pathLength(path);
+        const rangeEnd = (end != null && end > start + 4) ? end : start + available;
+        const reverse = !!n.pathReverse;
+        let dist = start;
+        for (let i = 0; i < chars.length; i++) {
+          const w = widths[i]!;
+          const mid = dist + w / 2;
+          let sampleDist = mid;
+          if (reverse) {
+            sampleDist = rangeEnd - (mid - start);
+          }
+          const s = samplePath(path, sampleDist);
           if (s) {
             const side = n.pathSideOffset ?? 0;
+            // Normal from original tangent so side stays consistent relative to path
             const nx = -Math.sin(s.angle) * side;
             const ny = Math.cos(s.angle) * side;
+            let angle = s.angle;
+            if (reverse) angle += Math.PI;
             ctx.save();
             ctx.translate(s.x + nx, s.y + ny);
-            ctx.rotate(s.angle);
-            ctx.fillText(ch, 0, 0);
+            ctx.rotate(angle);
+            ctx.fillText(chars[i]!, 0, 0);
             ctx.restore();
           }
-          dist += w + spacing;
+          dist += w + (i < chars.length - 1 ? spacing : 0);
         }
         return;
       }

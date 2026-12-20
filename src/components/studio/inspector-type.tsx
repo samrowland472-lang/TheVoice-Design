@@ -1390,7 +1390,7 @@ function OnPathControls({ node }: { node: TextNode }) {
             <button
               type="button"
               className="h-5 shrink-0 rounded-[6px] border border-border px-1.5 hover:border-phosphor hover:text-ink"
-              onClick={() => { updateNodes([node.id], { onPathId: undefined, pathOffset: undefined, pathSideOffset: undefined } as Partial<DesignNode>, true); setStudioStatus("Text detached from path"); }}
+              onClick={() => { updateNodes([node.id], { onPathId: undefined, pathOffset: undefined, pathEndOffset: undefined, pathSideOffset: undefined, pathReverse: undefined } as Partial<DesignNode>, true); setStudioStatus("Text detached from path"); }}
             >
               Detach
             </button>
@@ -1424,6 +1424,17 @@ function OnPathControls({ node }: { node: TextNode }) {
               />
             </div>
             <div className="flex items-center gap-1">
+              <span className="text-[7px] text-ink-dim">End</span>
+              <NumField
+                className="field w-12 text-[7px] font-mono"
+                value={node.pathEndOffset ?? 0}
+                min={0}
+                max={4000}
+                aria-label="path end offset"
+                onCommit={(n) => updateNodes([node.id], { pathEndOffset: n > 0 ? n : undefined } as Partial<DesignNode>, true)}
+              />
+            </div>
+            <div className="flex items-center gap-1">
               <span className="text-[7px] text-ink-dim">Side</span>
               <NumField
                 className="field w-12 text-[7px] font-mono"
@@ -1434,6 +1445,23 @@ function OnPathControls({ node }: { node: TextNode }) {
                 onCommit={(n) => updateNodes([node.id], { pathSideOffset: n } as Partial<DesignNode>, true)}
               />
             </div>
+            <button
+              type="button"
+              className={cn(
+                "h-5 rounded-[6px] border px-1.5 text-[7px]",
+                node.pathReverse
+                  ? "border-phosphor bg-phosphor/15 text-phosphor"
+                  : "border-border text-ink-dim hover:border-phosphor hover:text-ink",
+              )}
+              title="Reverse text direction along the path (flip facing)"
+              onClick={() => {
+                const next = !node.pathReverse;
+                updateNodes([node.id], { pathReverse: next || undefined } as Partial<DesignNode>, true);
+                setStudioStatus(next ? "Text direction reversed" : "Text direction normal");
+              }}
+            >
+              Reverse direction
+            </button>
           </>
         )}
       </div>
