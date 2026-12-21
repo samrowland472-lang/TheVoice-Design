@@ -1391,7 +1391,7 @@ function OnPathControls({ node }: { node: TextNode }) {
             <button
               type="button"
               className="h-5 shrink-0 rounded-[6px] border border-border px-1.5 hover:border-phosphor hover:text-ink"
-              onClick={() => { updateNodes([node.id], { onPathId: undefined, pathOffset: undefined, pathEndOffset: undefined, pathSideOffset: undefined, pathBaselineShift: undefined, pathCharRotation: undefined, pathReverse: undefined, pathAlign: undefined, pathVAlign: undefined, pathDensity: undefined, pathLeading: undefined, pathOptical: undefined, pathOpticalStrength: undefined, pathKernOverrides: undefined } as Partial<DesignNode>, true); setStudioStatus("Text detached from path"); }}
+              onClick={() => { updateNodes([node.id], { onPathId: undefined, pathOffset: undefined, pathEndOffset: undefined, pathSideOffset: undefined, pathBaselineShift: undefined, pathCharRotation: undefined, pathCharScale: undefined, pathReverse: undefined, pathAlign: undefined, pathVAlign: undefined, pathDensity: undefined, pathLeading: undefined, pathOptical: undefined, pathOpticalStrength: undefined, pathKernOverrides: undefined } as Partial<DesignNode>, true); setStudioStatus("Text detached from path"); }}
             >
               Detach
             </button>
@@ -1611,6 +1611,21 @@ function OnPathControls({ node }: { node: TextNode }) {
               />
             </div>
             <div className="flex items-center gap-1">
+              <span className="text-[7px] text-ink-dim">Scale</span>
+              <NumField
+                className="field w-12 text-[7px] font-mono"
+                value={node.pathCharScale ?? 1}
+                min={0.2}
+                max={4}
+                aria-label="path character scale"
+                onCommit={(n) => {
+                  const next = Math.abs(n - 1) < 0.01 ? undefined : n;
+                  updateNodes([node.id], { pathCharScale: next } as Partial<DesignNode>, true);
+                  setStudioStatus(next == null ? "Character scale cleared" : `Character scale · ${next.toFixed(2)}`);
+                }}
+              />
+            </div>
+            <div className="flex items-center gap-1">
               <span className="text-[7px] text-ink-dim">Density</span>
               <NumField
                 className="field w-12 text-[7px] font-mono"
@@ -1742,6 +1757,51 @@ function OnPathControls({ node }: { node: TextNode }) {
                 </div>
               );
             })()}
+            {node.pathOptical && (
+              <button
+                type="button"
+                className="h-5 rounded-[6px] border border-border px-1.5 text-[7px] text-ink-dim hover:border-phosphor hover:text-ink"
+                title="Bake optical pair adjustments into leading and turn optical off"
+                onClick={() => {
+                  const OPTICAL: Record<string, number> = {
+                    AV: -0.18, AW: -0.14, AY: -0.12, FA: -0.12, FO: -0.04, PA: -0.10, PO: -0.05,
+                    TA: -0.12, TO: -0.08, TY: -0.07, VA: -0.16, VO: -0.06, WA: -0.12, WO: -0.05,
+                    YA: -0.12, YO: -0.08, AT: -0.10, OT: -0.04, WE: -0.06, LT: -0.05, LY: -0.06,
+                    RT: -0.04, RY: -0.05, TT: -0.03, VV: -0.14, WW: -0.10, YY: -0.08,
+                  };
+                  const raw = node.uppercase ? node.text.toUpperCase() : node.text;
+                  const text = raw.replace(/\n/g, "");
+                  const chars = [...text];
+                  if (chars.length < 2) {
+                    updateNodes([node.id], { pathOptical: undefined, pathOpticalStrength: undefined, pathKernOverrides: undefined } as Partial<DesignNode>, true);
+                    setStudioStatus("Optical cleared (no pairs)");
+                    return;
+                  }
+                  const strength = node.pathOpticalStrength ?? 1;
+                  const overrides = node.pathKernOverrides ?? {};
+                  let extraSum = 0;
+                  for (let i = 0; i < chars.length - 1; i++) {
+                    const pair = (chars[i]! + chars[i + 1]!).toUpperCase();
+                    const base = overrides[pair] ?? OPTICAL[pair] ?? 0;
+                    extraSum += base * strength * node.fontSize;
+                  }
+                  const gaps = chars.length - 1;
+                  const perGap = extraSum / gaps;
+                  const currentLead = node.pathLeading ?? 0;
+                  const nextLead = Math.round((currentLead + perGap) * 10) / 10;
+                  const leadVal = Math.abs(nextLead) < 0.1 ? undefined : nextLead;
+                  updateNodes([node.id], {
+                    pathLeading: leadVal,
+                    pathOptical: undefined,
+                    pathOpticalStrength: undefined,
+                    pathKernOverrides: undefined,
+                  } as Partial<DesignNode>, true);
+                  setStudioStatus(`Baked optical · ${perGap.toFixed(1)} px into leading`);
+                }}
+              >
+                Bake optical
+              </button>
+            )}
             <button
               type="button"
               className={cn(
