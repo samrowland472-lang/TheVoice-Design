@@ -139,6 +139,12 @@ export interface TextNode extends BaseNode {
   pathCharRotation?: number;
   /** Reverse the direction text flows along the path (and flip character facing). */
   pathReverse?: boolean;
+  /** How the text is aligned within the path range (or full path). Defaults to start. */
+  pathAlign?: "start" | "center" | "end";
+  /** Vertical alignment of characters relative to the path (using font metrics). Defaults to middle. */
+  pathVAlign?: "top" | "middle" | "bottom";
+  /** Multiplier on computed letter spacing along the path (1 = natural). */
+  pathDensity?: number;
 }
 
 export interface BitmapAdjust {

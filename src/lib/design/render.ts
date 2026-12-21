@@ -170,20 +170,49 @@ function fillSilhouette(ctx: CanvasRenderingContext2D, n: DesignNode) {
           const gaps = Math.max(1, chars.length - 1);
           spacing = (available - natural) / gaps;
         }
+        const density = n.pathDensity ?? 1;
+        if (density !== 1) {
+          spacing *= density;
+          available = natural + spacing * Math.max(0, chars.length - 1);
+        }
         const total = pathLength(path);
         const rangeEnd = (end != null && end > start + 4) ? end : start + available;
         const reverse = !!n.pathReverse;
-        let dist = start;
+        const pathAlign = n.pathAlign ?? "start";
+        let effectiveStart = start;
+        if (pathAlign !== "start") {
+          const rangeLen = rangeEnd - start;
+          const textLen = available;
+          if (pathAlign === "center") {
+            effectiveStart = start + Math.max(0, (rangeLen - textLen) / 2);
+          } else if (pathAlign === "end") {
+            effectiveStart = start + Math.max(0, rangeLen - textLen);
+          }
+        }
+        // Vertical align shift using font metrics (positive shifts "up" relative to normal? wait, we add to side)
+        let vShift = 0;
+        const vAlign = n.pathVAlign ?? "middle";
+        if (vAlign !== "middle") {
+          const metrics = ctx.measureText(chars[0] || "x");
+          const ascent = metrics.actualBoundingBoxAscent ?? (n.fontSize * 0.8);
+          const descent = metrics.actualBoundingBoxDescent ?? (n.fontSize * 0.2);
+          if (vAlign === "top") {
+            vShift = ascent / 2;
+          } else if (vAlign === "bottom") {
+            vShift = -descent / 2;
+          }
+        }
+        let dist = effectiveStart;
         for (let i = 0; i < chars.length; i++) {
           const w = widths[i]!;
           const mid = dist + w / 2;
           let sampleDist = mid;
           if (reverse) {
-            sampleDist = rangeEnd - (mid - start);
+            sampleDist = rangeEnd - (mid - effectiveStart);
           }
           const s = samplePath(path, sampleDist);
           if (s) {
-            const side = (n.pathSideOffset ?? 0) + (n.pathBaselineShift ?? 0);
+            const side = (n.pathSideOffset ?? 0) + (n.pathBaselineShift ?? 0) + vShift;
             // Normal from original tangent so side stays consistent relative to path
             const nx = -Math.sin(s.angle) * side;
             const ny = Math.cos(s.angle) * side;

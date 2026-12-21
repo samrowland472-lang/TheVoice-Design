@@ -1391,7 +1391,7 @@ function OnPathControls({ node }: { node: TextNode }) {
             <button
               type="button"
               className="h-5 shrink-0 rounded-[6px] border border-border px-1.5 hover:border-phosphor hover:text-ink"
-              onClick={() => { updateNodes([node.id], { onPathId: undefined, pathOffset: undefined, pathEndOffset: undefined, pathSideOffset: undefined, pathBaselineShift: undefined, pathCharRotation: undefined, pathReverse: undefined } as Partial<DesignNode>, true); setStudioStatus("Text detached from path"); }}
+              onClick={() => { updateNodes([node.id], { onPathId: undefined, pathOffset: undefined, pathEndOffset: undefined, pathSideOffset: undefined, pathBaselineShift: undefined, pathCharRotation: undefined, pathReverse: undefined, pathAlign: undefined, pathVAlign: undefined, pathDensity: undefined } as Partial<DesignNode>, true); setStudioStatus("Text detached from path"); }}
             >
               Detach
             </button>
@@ -1526,6 +1526,52 @@ function OnPathControls({ node }: { node: TextNode }) {
               </div>
             )}
             <div className="flex items-center gap-1">
+              <span className="text-[7px] text-ink-dim">Align</span>
+              {(["start", "center", "end"] as const).map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  className={cn(
+                    "h-5 flex-1 rounded-[6px] border px-1 text-[7px] capitalize hover:border-phosphor hover:text-ink",
+                    (node.pathAlign ?? "start") === a
+                      ? "border-phosphor bg-phosphor/15 text-phosphor-ink"
+                      : "border-border text-ink-dim",
+                  )}
+                  title={`Align text to ${a} of the path range`}
+                  onClick={() => {
+                    const next = a === "start" ? undefined : a;
+                    updateNodes([node.id], { pathAlign: next } as Partial<DesignNode>, true);
+                    setStudioStatus(`Path align · ${a}`);
+                  }}
+                >
+                  {a}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="text-[7px] text-ink-dim">Vertical</span>
+              {(["top", "middle", "bottom"] as const).map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  className={cn(
+                    "h-5 flex-1 rounded-[6px] border px-1 text-[7px] capitalize hover:border-phosphor hover:text-ink",
+                    (node.pathVAlign ?? "middle") === a
+                      ? "border-phosphor bg-phosphor/15 text-phosphor-ink"
+                      : "border-border text-ink-dim",
+                  )}
+                  title={`Align text ${a} relative to the path (font metrics)`}
+                  onClick={() => {
+                    const next = a === "middle" ? undefined : a;
+                    updateNodes([node.id], { pathVAlign: next } as Partial<DesignNode>, true);
+                    setStudioStatus(`Path vertical · ${a}`);
+                  }}
+                >
+                  {a}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1">
               <span className="text-[7px] text-ink-dim">Side</span>
               <NumField
                 className="field w-12 text-[7px] font-mono"
@@ -1561,6 +1607,24 @@ function OnPathControls({ node }: { node: TextNode }) {
                 onCommit={(n) => {
                   updateNodes([node.id], { pathCharRotation: n === 0 ? undefined : n } as Partial<DesignNode>, true);
                   setStudioStatus(n === 0 ? "Character rotation cleared" : `Character rotation · ${n}°`);
+                }}
+              />
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="text-[7px] text-ink-dim">Density</span>
+              <NumField
+                className="field w-12 text-[7px] font-mono"
+                value={node.pathDensity ?? 1}
+                min={0.2}
+                max={4}
+                
+                // step handled by field
+
+                aria-label="path density"
+                onCommit={(n) => {
+                  const next = Math.abs(n - 1) < 0.01 ? undefined : n;
+                  updateNodes([node.id], { pathDensity: next } as Partial<DesignNode>, true);
+                  setStudioStatus(next == null ? "Density cleared" : `Density · ${next.toFixed(1)}`);
                 }}
               />
             </div>
