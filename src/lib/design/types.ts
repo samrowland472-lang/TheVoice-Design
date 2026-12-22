@@ -135,6 +135,8 @@ export interface TextNode extends BaseNode {
   pathSideOffset?: number;
   /** Additional baseline shift along the path normal (positive = same side as side offset). */
   pathBaselineShift?: number;
+  /** Amount of sinusoidal baseline variation across characters (px, 0 = uniform). */
+  pathBaselineVar?: number;
   /** Additional rotation applied to each character (degrees, clockwise). */
   pathCharRotation?: number;
   /** Amount of sinusoidal rotation variation across characters (degrees, 0 = uniform). */
@@ -143,7 +145,8 @@ export interface TextNode extends BaseNode {
   pathCharScale?: number;
   /** Amount of sinusoidal scale variation across characters (0 = uniform, 1 = strong pulse). */
   pathCharScaleVar?: number;
-  /** Reverse the direction text flows along the path (and flip character facing). */
+  /** Amount of sinusoidal opacity variation across characters (0 = uniform, 1 = full pulse fade). */
+  pathOpacityVar?: number;
   pathReverse?: boolean;
   /** How the text is aligned within the path range (or full path). Defaults to start. */
   pathAlign?: "start" | "center" | "end";

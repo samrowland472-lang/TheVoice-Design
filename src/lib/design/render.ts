@@ -176,6 +176,21 @@ function fillSilhouette(ctx: CanvasRenderingContext2D, n: DesignNode) {
           const pulse = Math.sin(i * 0.7 + 1.2);
           return baseRot + rotVar * pulse;
         });
+        const baseLine = n.pathBaselineShift ?? 0;
+        const baseVar = Math.max(0, Math.min(80, n.pathBaselineVar ?? 0));
+        const charBases = chars.map((_, i) => {
+          if (baseVar === 0) return baseLine;
+          // Gentle sine wave so characters rise and fall along the path
+          const pulse = Math.sin(i * 0.9 + 0.3);
+          return baseLine + baseVar * pulse;
+        });
+        const opVar = Math.max(0, Math.min(1, n.pathOpacityVar ?? 0));
+        const charOps = chars.map((_, i) => {
+          if (opVar === 0) return 1;
+          // Gentle sine fade so characters pulse in opacity along the path
+          const pulse = Math.sin(i * 0.75 + 0.6);
+          return Math.max(0.08, 1 - opVar * 0.75 * Math.max(0, pulse));
+        });
         const widths = baseWidths.map((w, i) => w * charScales[i]!);
         const natural = widths.reduce((a, b) => a + b, 0);
         const start = n.pathOffset ?? 0;
@@ -255,7 +270,7 @@ function fillSilhouette(ctx: CanvasRenderingContext2D, n: DesignNode) {
           }
           const s = samplePath(path, sampleDist);
           if (s) {
-            const side = (n.pathSideOffset ?? 0) + (n.pathBaselineShift ?? 0) + vShift;
+            const side = (n.pathSideOffset ?? 0) + (charBases[i] ?? 0) + vShift;
             // Normal from original tangent so side stays consistent relative to path
             const nx = -Math.sin(s.angle) * side;
             const ny = Math.cos(s.angle) * side;
@@ -267,6 +282,8 @@ function fillSilhouette(ctx: CanvasRenderingContext2D, n: DesignNode) {
             ctx.rotate(angle + extra);
             const cscale = charScales[i]!;
             if (cscale !== 1) ctx.scale(cscale, cscale);
+            const cop = charOps[i]!;
+            if (cop !== 1) ctx.globalAlpha *= cop;
             ctx.fillText(chars[i]!, 0, 0);
             ctx.restore();
           }
