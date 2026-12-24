@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { autoSmoothPoint, smoothPathCorners, mirrorHandle, hasHandle } from "@/lib/design/path-curve";
-import { alignSelectedPathPoints, distributeSelectedPathPoints, previewAlignSelectedPathPoints, previewDistributeSelectedPathPoints, clearPathPointAlignPreview, setPathEditHit, equalizeSelectedHandleLengths, deleteSelectedPathPoints, collapseSelectedPathPointsToAverage, spaceSelectedPathPointsEvenlyOnLine, previewSpaceSelectedPathPointsEvenlyOnLine, spaceSelectedPathPointsAlongPath, previewSpaceSelectedPathPointsAlongPath, spaceSelectedPathPointsOnCircle, previewSpaceSelectedPathPointsOnCircle, equalizeSelectedPathPointsRadius, previewEqualizeSelectedPathPointsRadius, equalizeSelectedPathPointsChords, previewEqualizeSelectedPathPointsChords, projectSelectedPathPointsToLine, previewProjectSelectedPathPointsToLine, equalizeSelectedPathPointsAngles, previewEqualizeSelectedPathPointsAngles, straightenSelectedPathPoints, previewStraightenSelectedPathPoints, fitSelectedPathPointsToLine, previewFitSelectedPathPointsToLine, fitSelectedPathPointsToCircle, previewFitSelectedPathPointsToCircle, fitSelectedPathPointsToEllipse, previewFitSelectedPathPointsToEllipse, spaceSelectedPathPointsOnEllipse, previewSpaceSelectedPathPointsOnEllipse, equalArcSelectedPathPointsOnEllipse, previewEqualArcSelectedPathPointsOnEllipse, spaceSelectedPathPointsOnRectangle, previewSpaceSelectedPathPointsOnRectangle, fitSelectedPathPointsToDiamond, previewFitSelectedPathPointsToDiamond, previewRotateSelectedPathPoints, previewScaleSelectedPathPoints, previewFlipSelectedPathPoints, rotateSelectedPathPointsBy, scaleSelectedPathPointsBy, flipSelectedPathPoints } from "@/lib/design/path-actions";
+import { alignSelectedPathPoints, distributeSelectedPathPoints, previewAlignSelectedPathPoints, previewDistributeSelectedPathPoints, clearPathPointAlignPreview, setPathEditHit, equalizeSelectedHandleLengths, deleteSelectedPathPoints, collapseSelectedPathPointsToAverage, spaceSelectedPathPointsEvenlyOnLine, previewSpaceSelectedPathPointsEvenlyOnLine, spaceSelectedPathPointsAlongPath, previewSpaceSelectedPathPointsAlongPath, spaceSelectedPathPointsOnCircle, previewSpaceSelectedPathPointsOnCircle, equalizeSelectedPathPointsRadius, previewEqualizeSelectedPathPointsRadius, equalizeSelectedPathPointsChords, previewEqualizeSelectedPathPointsChords, equalizeSelectedPathPointsSides, previewEqualizeSelectedPathPointsSides, projectSelectedPathPointsToLine, previewProjectSelectedPathPointsToLine, equalizeSelectedPathPointsAngles, previewEqualizeSelectedPathPointsAngles, straightenSelectedPathPoints, previewStraightenSelectedPathPoints, fitSelectedPathPointsToLine, previewFitSelectedPathPointsToLine, fitSelectedPathPointsToCircle, previewFitSelectedPathPointsToCircle, fitSelectedPathPointsToEllipse, previewFitSelectedPathPointsToEllipse, spaceSelectedPathPointsOnEllipse, previewSpaceSelectedPathPointsOnEllipse, equalArcSelectedPathPointsOnEllipse, previewEqualArcSelectedPathPointsOnEllipse, spaceSelectedPathPointsOnRectangle, previewSpaceSelectedPathPointsOnRectangle, fitSelectedPathPointsToDiamond, previewFitSelectedPathPointsToDiamond, spaceSelectedPathPointsOnDiamond, previewSpaceSelectedPathPointsOnDiamond, previewRotateSelectedPathPoints, previewScaleSelectedPathPoints, previewFlipSelectedPathPoints, rotateSelectedPathPointsBy, scaleSelectedPathPointsBy, flipSelectedPathPoints } from "@/lib/design/path-actions";
 import { dropHole, holeFillRule, pathFillRule, setHoleFillRule, type PathFillRule } from "@/lib/design/fill-rule";
 import { useDesign } from "@/lib/design/store";
 import { setStudioStatus } from "@/lib/design/studio-status";
@@ -415,6 +415,18 @@ export function PathInspector({ node }: { node: PathNode }) {
           <button
             type="button"
             className="mt-1 h-5 w-full rounded-[6px] border border-border text-[7px] text-ink-dim hover:border-phosphor hover:text-ink"
+            title="Equalize consecutive side lengths of selected points (same ring, first fixed, directions preserved)"
+            onMouseEnter={() => previewEqualizeSelectedPathPointsSides()}
+            onMouseLeave={() => clearPathPointAlignPreview()}
+            onClick={() => { clearPathPointAlignPreview(); equalizeSelectedPathPointsSides(); }}
+          >
+            Equal sides
+          </button>
+        )}
+        {pointSel.length >= 3 && (
+          <button
+            type="button"
+            className="mt-1 h-5 w-full rounded-[6px] border border-border text-[7px] text-ink-dim hover:border-phosphor hover:text-ink"
             title="Project selected points onto the line of their two farthest points (become collinear, keep relative spacing)"
             onMouseEnter={() => previewProjectSelectedPathPointsToLine()}
             onMouseLeave={() => clearPathPointAlignPreview()}
@@ -529,6 +541,18 @@ export function PathInspector({ node }: { node: PathNode }) {
             onClick={() => { clearPathPointAlignPreview(); fitSelectedPathPointsToDiamond(); }}
           >
             Fit to diamond
+          </button>
+        )}
+        {pointSel.length >= 3 && (
+          <button
+            type="button"
+            className="mt-1 h-5 w-full rounded-[6px] border border-border text-[7px] text-ink-dim hover:border-phosphor hover:text-ink"
+            title="Space selected points evenly by perimeter on the diamond of their centroid and average |dx| |dy| (same ring)"
+            onMouseEnter={() => previewSpaceSelectedPathPointsOnDiamond()}
+            onMouseLeave={() => clearPathPointAlignPreview()}
+            onClick={() => { clearPathPointAlignPreview(); spaceSelectedPathPointsOnDiamond(); }}
+          >
+            Space on diamond
           </button>
         )}
 {pointSel.length >= 2 && (() => {
