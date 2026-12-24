@@ -5507,3 +5507,597 @@ export function previewEqualizeSelectedPathPointsTurningAngles(): boolean {
   setStudioStatus(`Preview · Equal turning angles · ${points.length} points`);
   return true;
 }
+
+/** Lock relative distances of selected path points (same ring, 3+). Places them on the line from first to last, with consecutive distances proportional to the original ratios. Relative handles travel with anchors. */
+export function lockRelativeDistancesSelectedPathPoints(): boolean {
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) return false;
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) return false;
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 3) return false;
+
+  const holes = new Set(selected.map((p) => p.hole ?? -1));
+  if (holes.size !== 1) return false;
+  const hole = selected[0]!.hole;
+  const ringPoints = hole == null ? n.points : (n.holes?.[hole] ?? []);
+  if (ringPoints.length < 3) return false;
+
+  const coords = selected
+    .map((sel) => {
+      const p = ringPoints[sel.index];
+      if (!p) return null;
+      return { sel, x: p.x, y: p.y, index: sel.index };
+    })
+    .filter((c): c is { sel: (typeof selected)[0]; x: number; y: number; index: number } => c != null);
+  if (coords.length < 3) return false;
+
+  coords.sort((a, b) => a.index - b.index);
+
+  const dists: number[] = [];
+  let totalOrig = 0;
+  for (let i = 1; i < coords.length; i++) {
+    const prev = coords[i - 1]!;
+    const curr = coords[i]!;
+    const d = Math.hypot(curr.x - prev.x, curr.y - prev.y);
+    dists.push(Math.max(d, 0.5));
+    totalOrig += dists[dists.length - 1]!;
+  }
+  if (totalOrig < 2) return false;
+
+  const start = coords[0]!;
+  const end = coords[coords.length - 1]!;
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const lineLen = Math.hypot(dx, dy);
+  if (lineLen < 1) return false;
+  const ux = dx / lineLen;
+  const uy = dy / lineLen;
+
+  s.commit();
+  const nextPoints = n.points.map(clonePathPoint);
+  const nextHoles = n.holes?.map((ring) => ring.map(clonePathPoint));
+
+  let acc = 0;
+  for (let i = 0; i < coords.length; i++) {
+    const item = coords[i]!;
+    const t = i === 0 ? 0 : (acc / totalOrig);
+    if (i > 0) acc += dists[i - 1]!;
+    const px = start.x + ux * (t * lineLen);
+    const py = start.y + uy * (t * lineLen);
+    const ring = item.sel.hole == null ? nextPoints : nextHoles?.[item.sel.hole];
+    if (!ring) continue;
+    const p = ring[item.sel.index];
+    if (!p) continue;
+    // Preserve relative handle offsets
+    const hxIn = p.in ? p.in.x - p.x : 0;
+    const hyIn = p.in ? p.in.y - p.y : 0;
+    const hxOut = p.out ? p.out.x - p.x : 0;
+    const hyOut = p.out ? p.out.y - p.y : 0;
+    ring[item.sel.index] = {
+      ...p,
+      x: px,
+      y: py,
+      in: p.in ? { x: px + hxIn, y: py + hyIn } : null,
+      out: p.out ? { x: px + hxOut, y: py + hyOut } : null,
+    };
+  }
+
+  s.replaceNode(
+    id,
+    {
+      ...n,
+      points: nextPoints,
+      holes: nextHoles && nextHoles.length ? nextHoles : undefined,
+    },
+    false,
+  );
+  setStudioStatus(`Locked relative distances for ${coords.length} points`);
+  return true;
+}
+
+/** Preview lock relative distances of selected path points. */
+export function previewLockRelativeDistancesSelectedPathPoints(): boolean {
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 3) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const holes = new Set(selected.map((p) => p.hole ?? -1));
+  if (holes.size !== 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const hole = selected[0]!.hole;
+  const ringPoints = hole == null ? n.points : (n.holes?.[hole] ?? []);
+  if (ringPoints.length < 3) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const coords = selected
+    .map((sel) => {
+      const p = ringPoints[sel.index];
+      if (!p) return null;
+      return { sel, x: p.x, y: p.y, index: sel.index };
+    })
+    .filter((c): c is { sel: (typeof selected)[0]; x: number; y: number; index: number } => c != null);
+  if (coords.length < 3) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  coords.sort((a, b) => a.index - b.index);
+
+  const dists: number[] = [];
+  let totalOrig = 0;
+  for (let i = 1; i < coords.length; i++) {
+    const prev = coords[i - 1]!;
+    const curr = coords[i]!;
+    const d = Math.hypot(curr.x - prev.x, curr.y - prev.y);
+    dists.push(Math.max(d, 0.5));
+    totalOrig += dists[dists.length - 1]!;
+  }
+  if (totalOrig < 2) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const start = coords[0]!;
+  const end = coords[coords.length - 1]!;
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const lineLen = Math.hypot(dx, dy);
+  if (lineLen < 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const ux = dx / lineLen;
+  const uy = dy / lineLen;
+
+  let acc = 0;
+  const points = coords.map((item, i) => {
+    const t = i === 0 ? 0 : (acc / totalOrig);
+    if (i > 0) acc += dists[i - 1]!;
+    const px = start.x + ux * (t * lineLen);
+    const py = start.y + uy * (t * lineLen);
+    return {
+      index: item.sel.index,
+      hole: item.sel.hole,
+      fromX: item.x,
+      fromY: item.y,
+      toX: px,
+      toY: py,
+    };
+  });
+
+  s.setPathPointAlignPreview?.({
+    nodeId: id,
+    edge: "reldist",
+    points,
+  });
+  setStudioStatus(`Preview · Lock relative distances · ${points.length} points`);
+  return true;
+}
+
+/** Equalize curvature of selected path points (same ring, 3+). Adjusts positions so discrete curvature (turning angle / avg chord) is equalized, preserving first side and chord lengths. Relative handles travel with anchors. */
+export function equalizeCurvatureSelectedPathPoints(): boolean {
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) return false;
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) return false;
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 3) return false;
+
+  const holes = new Set(selected.map((p) => p.hole ?? -1));
+  if (holes.size !== 1) return false;
+  const hole = selected[0]!.hole;
+  const ringPoints = hole == null ? n.points : (n.holes?.[hole] ?? []);
+  if (ringPoints.length < 3) return false;
+
+  const coords = selected
+    .map((sel) => {
+      const p = ringPoints[sel.index];
+      if (!p) return null;
+      return { sel, x: p.x, y: p.y, index: sel.index };
+    })
+    .filter((c): c is { sel: (typeof selected)[0]; x: number; y: number; index: number } => c != null);
+  if (coords.length < 3) return false;
+
+  coords.sort((a, b) => a.index - b.index);
+
+  const sides: { len: number; ang: number }[] = [];
+  for (let i = 1; i < coords.length; i++) {
+    const prev = coords[i - 1]!;
+    const curr = coords[i]!;
+    const dx = curr.x - prev.x;
+    const dy = curr.y - prev.y;
+    const len = Math.hypot(dx, dy);
+    const ang = Math.atan2(dy, dx);
+    sides.push({ len: Math.max(len, 0.5), ang });
+  }
+  if (sides.length < 2) return false;
+
+  const turns: number[] = [];
+  const kappas: number[] = [];
+  for (let i = 0; i < sides.length - 1; i++) {
+    let diff = sides[i + 1]!.ang - sides[i]!.ang;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    turns.push(diff);
+    const avgLen = (sides[i]!.len + sides[i + 1]!.len) / 2;
+    kappas.push(diff / Math.max(avgLen, 0.5));
+  }
+  if (kappas.length === 0) return false;
+  const avgK = kappas.reduce((a, b) => a + b, 0) / kappas.length;
+
+  s.commit();
+  const nextPoints = n.points.map(clonePathPoint);
+  const nextHoles = n.holes?.map((ring) => ring.map(clonePathPoint));
+
+  const positions: { x: number; y: number }[] = [{ x: coords[0]!.x, y: coords[0]!.y }];
+  let currX = coords[0]!.x;
+  let currY = coords[0]!.y;
+  let currAng = sides[0]!.ang;
+  // First side original
+  currX += Math.cos(currAng) * sides[0]!.len;
+  currY += Math.sin(currAng) * sides[0]!.len;
+  positions.push({ x: currX, y: currY });
+  for (let i = 1; i < sides.length; i++) {
+    const avgLen = (sides[i - 1]!.len + sides[i]!.len) / 2;
+    const turn = avgK * avgLen;
+    currAng += turn;
+    currX += Math.cos(currAng) * sides[i]!.len;
+    currY += Math.sin(currAng) * sides[i]!.len;
+    positions.push({ x: currX, y: currY });
+  }
+
+  for (let i = 0; i < coords.length; i++) {
+    const item = coords[i]!;
+    const pos = positions[i]!;
+    const ring = item.sel.hole == null ? nextPoints : nextHoles?.[item.sel.hole];
+    if (!ring) continue;
+    const p = ring[item.sel.index];
+    if (!p) continue;
+    // Preserve relative handle offsets
+    const hxIn = p.in ? p.in.x - p.x : 0;
+    const hyIn = p.in ? p.in.y - p.y : 0;
+    const hxOut = p.out ? p.out.x - p.x : 0;
+    const hyOut = p.out ? p.out.y - p.y : 0;
+    ring[item.sel.index] = {
+      ...p,
+      x: pos.x,
+      y: pos.y,
+      in: p.in ? { x: pos.x + hxIn, y: pos.y + hyIn } : null,
+      out: p.out ? { x: pos.x + hxOut, y: pos.y + hyOut } : null,
+    };
+  }
+
+  s.replaceNode(
+    id,
+    {
+      ...n,
+      points: nextPoints,
+      holes: nextHoles && nextHoles.length ? nextHoles : undefined,
+    },
+    false,
+  );
+  setStudioStatus(`Equalized curvature for ${coords.length} points`);
+  return true;
+}
+
+/** Preview equalize curvature of selected path points. */
+export function previewEqualizeCurvatureSelectedPathPoints(): boolean {
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 3) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const holes = new Set(selected.map((p) => p.hole ?? -1));
+  if (holes.size !== 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const hole = selected[0]!.hole;
+  const ringPoints = hole == null ? n.points : (n.holes?.[hole] ?? []);
+  if (ringPoints.length < 3) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const coords = selected
+    .map((sel) => {
+      const p = ringPoints[sel.index];
+      if (!p) return null;
+      return { sel, x: p.x, y: p.y, index: sel.index };
+    })
+    .filter((c): c is { sel: (typeof selected)[0]; x: number; y: number; index: number } => c != null);
+  if (coords.length < 3) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  coords.sort((a, b) => a.index - b.index);
+
+  const sides: { len: number; ang: number }[] = [];
+  for (let i = 1; i < coords.length; i++) {
+    const prev = coords[i - 1]!;
+    const curr = coords[i]!;
+    const dx = curr.x - prev.x;
+    const dy = curr.y - prev.y;
+    const len = Math.hypot(dx, dy);
+    const ang = Math.atan2(dy, dx);
+    sides.push({ len: Math.max(len, 0.5), ang });
+  }
+  if (sides.length < 2) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const kappas: number[] = [];
+  for (let i = 0; i < sides.length - 1; i++) {
+    let diff = sides[i + 1]!.ang - sides[i]!.ang;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    const avgLen = (sides[i]!.len + sides[i + 1]!.len) / 2;
+    kappas.push(diff / Math.max(avgLen, 0.5));
+  }
+  if (kappas.length === 0) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const avgK = kappas.reduce((a, b) => a + b, 0) / kappas.length;
+
+  const positions: { x: number; y: number }[] = [{ x: coords[0]!.x, y: coords[0]!.y }];
+  let currX = coords[0]!.x;
+  let currY = coords[0]!.y;
+  let currAng = sides[0]!.ang;
+  currX += Math.cos(currAng) * sides[0]!.len;
+  currY += Math.sin(currAng) * sides[0]!.len;
+  positions.push({ x: currX, y: currY });
+  for (let i = 1; i < sides.length; i++) {
+    const avgLen = (sides[i - 1]!.len + sides[i]!.len) / 2;
+    const turn = avgK * avgLen;
+    currAng += turn;
+    currX += Math.cos(currAng) * sides[i]!.len;
+    currY += Math.sin(currAng) * sides[i]!.len;
+    positions.push({ x: currX, y: currY });
+  }
+
+  const points = coords.map((item, i) => ({
+    index: item.sel.index,
+    hole: item.sel.hole,
+    fromX: item.x,
+    fromY: item.y,
+    toX: positions[i]!.x,
+    toY: positions[i]!.y,
+  }));
+
+  s.setPathPointAlignPreview?.({
+    nodeId: id,
+    edge: "curv",
+    points,
+  });
+  setStudioStatus(`Preview · Equalize curvature · ${points.length} points`);
+  return true;
+}
+
+/** Space selected path points evenly by angle on the superellipse (squircle, n=4) of their AABB (same ring). Relative handles travel with anchors. */
+export function spaceSelectedPathPointsOnSuperellipse(): boolean {
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) return false;
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) return false;
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 3) return false;
+
+  const holes = new Set(selected.map((p) => p.hole ?? -1));
+  if (holes.size !== 1) return false;
+  const hole = selected[0]!.hole;
+  const ringPoints = hole == null ? n.points : (n.holes?.[hole] ?? []);
+  if (ringPoints.length < 3) return false;
+
+  const coords = selected
+    .map((sel) => {
+      const p = ringPoints[sel.index];
+      if (!p) return null;
+      return { sel, x: p.x, y: p.y, index: sel.index };
+    })
+    .filter((c): c is { sel: (typeof selected)[0]; x: number; y: number; index: number } => c != null);
+  if (coords.length < 3) return false;
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const c of coords) {
+    minX = Math.min(minX, c.x);
+    minY = Math.min(minY, c.y);
+    maxX = Math.max(maxX, c.x);
+    maxY = Math.max(maxY, c.y);
+  }
+  if (maxX - minX < 0.5 && maxY - minY < 0.5) return false;
+
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const halfW = Math.max((maxX - minX) / 2, 0.25);
+  const halfH = Math.max((maxY - minY) / 2, 0.25);
+
+  const N = 4;
+
+  const withAngle = coords
+    .map((c) => ({
+      ...c,
+      angle: Math.atan2(c.y - cy, c.x - cx),
+    }))
+    .sort((a, b) => a.angle - b.angle);
+
+  const step = (Math.PI * 2) / withAngle.length;
+
+  s.commit();
+  const nextPoints = n.points.map(clonePathPoint);
+  const nextHoles = n.holes?.map((ring) => ring.map(clonePathPoint));
+
+  withAngle.forEach((item, i) => {
+    const angle = withAngle[0]!.angle + step * i;
+    const c = Math.cos(angle);
+    const sn = Math.sin(angle);
+    const ac = Math.abs(c) / halfW;
+    const as = Math.abs(sn) / halfH;
+    const denom = Math.pow(ac, N) + Math.pow(as, N);
+    const t = denom < 1e-12 ? 0 : Math.pow(denom, -1 / N);
+    const newX = cx + t * c;
+    const newY = cy + t * sn;
+
+    const ring = item.sel.hole == null ? nextPoints : nextHoles?.[item.sel.hole];
+    if (!ring) return;
+    const p = ring[item.sel.index];
+    if (!p) return;
+    // Preserve relative handle offsets
+    const hxIn = p.in ? p.in.x - p.x : 0;
+    const hyIn = p.in ? p.in.y - p.y : 0;
+    const hxOut = p.out ? p.out.x - p.x : 0;
+    const hyOut = p.out ? p.out.y - p.y : 0;
+    ring[item.sel.index] = {
+      ...p,
+      x: newX,
+      y: newY,
+      in: p.in ? { x: newX + hxIn, y: newY + hyIn } : null,
+      out: p.out ? { x: newX + hxOut, y: newY + hyOut } : null,
+    };
+  });
+
+  s.replaceNode(
+    id,
+    {
+      ...n,
+      points: nextPoints,
+      holes: nextHoles && nextHoles.length ? nextHoles : undefined,
+    },
+    false,
+  );
+  setStudioStatus(`Spaced ${withAngle.length} points on superellipse`);
+  return true;
+}
+
+/** Preview space selected path points evenly by angle on the superellipse (squircle, n=4) of their AABB. */
+export function previewSpaceSelectedPathPointsOnSuperellipse(): boolean {
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 3) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const holes = new Set(selected.map((p) => p.hole ?? -1));
+  if (holes.size !== 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const hole = selected[0]!.hole;
+  const ringPoints = hole == null ? n.points : (n.holes?.[hole] ?? []);
+  if (ringPoints.length < 3) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const coords = selected
+    .map((sel) => {
+      const p = ringPoints[sel.index];
+      if (!p) return null;
+      return { sel, x: p.x, y: p.y, index: sel.index };
+    })
+    .filter((c): c is { sel: (typeof selected)[0]; x: number; y: number; index: number } => c != null);
+  if (coords.length < 3) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const c of coords) {
+    minX = Math.min(minX, c.x);
+    minY = Math.min(minY, c.y);
+    maxX = Math.max(maxX, c.x);
+    maxY = Math.max(maxY, c.y);
+  }
+  if (maxX - minX < 0.5 && maxY - minY < 0.5) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const halfW = Math.max((maxX - minX) / 2, 0.25);
+  const halfH = Math.max((maxY - minY) / 2, 0.25);
+
+  const N = 4;
+
+  const withAngle = coords
+    .map((c) => ({
+      ...c,
+      angle: Math.atan2(c.y - cy, c.x - cx),
+    }))
+    .sort((a, b) => a.angle - b.angle);
+
+  const step = (Math.PI * 2) / withAngle.length;
+
+  const points = withAngle.map((item, i) => {
+    const angle = withAngle[0]!.angle + step * i;
+    const c = Math.cos(angle);
+    const sn = Math.sin(angle);
+    const ac = Math.abs(c) / halfW;
+    const as = Math.abs(sn) / halfH;
+    const denom = Math.pow(ac, N) + Math.pow(as, N);
+    const t = denom < 1e-12 ? 0 : Math.pow(denom, -1 / N);
+    return {
+      index: item.sel.index,
+      hole: item.sel.hole,
+      fromX: item.x,
+      fromY: item.y,
+      toX: cx + t * c,
+      toY: cy + t * sn,
+    };
+  });
+
+  s.setPathPointAlignPreview?.({
+    nodeId: id,
+    edge: "spacesuper",
+    points,
+  });
+  setStudioStatus(`Preview · Space on superellipse · ${points.length} points`);
+  return true;
+}
