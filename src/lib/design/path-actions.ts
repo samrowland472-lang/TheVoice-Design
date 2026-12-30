@@ -9262,8 +9262,8 @@ function curvatureLengthScale(
   return 0.25 + 0.75 * (1 - angle / Math.PI);
 }
 
-/** Set in/out handle lengths of selected points relative to local curvature (sharper turns get shorter handles). Directions preserved when present; otherwise chord directions. Smooth points re-mirror preferring the out arm. */
-export function handlesByCurvatureSelectedPathPoints(): boolean {
+/** Set in/out handle lengths of selected points relative to local curvature (sharper turns get shorter handles). Directions preserved when present; otherwise chord directions. Smooth points re-mirror preferring the out arm. factor scales the resulting lengths (default 1). */
+export function handlesByCurvatureSelectedPathPoints(factor: number = 1): boolean {
   const s = useDesign.getState();
   if (s.selection.length !== 1) return false;
   const id = s.selection[0]!;
@@ -9306,7 +9306,7 @@ export function handlesByCurvatureSelectedPathPoints(): boolean {
         ux = dirX / dLen;
         uy = dirY / dLen;
       }
-      const targetLen = Math.max(1, baseLen * scale);
+      const targetLen = Math.max(1, baseLen * scale * factor);
       return { x: ux * targetLen, y: uy * targetLen };
     };
 
@@ -9359,12 +9359,12 @@ export function handlesByCurvatureSelectedPathPoints(): boolean {
     },
     false,
   );
-  setStudioStatus(`Handles by curvature for ${moved} points`);
+  setStudioStatus(`Handles by curvature ×${factor.toFixed(2)} for ${moved} points`);
   return true;
 }
 
-/** Preview handles by curvature. Ghosts show new handle tip positions. */
-export function previewHandlesByCurvatureSelectedPathPoints(): boolean {
+/** Preview handles by curvature. Ghosts show new handle tip positions. factor scales the resulting lengths (default 1). */
+export function previewHandlesByCurvatureSelectedPathPoints(factor: number = 1): boolean {
   const s = useDesign.getState();
   if (s.selection.length !== 1) {
     s.setPathPointAlignPreview?.(null);
@@ -9413,7 +9413,7 @@ export function previewHandlesByCurvatureSelectedPathPoints(): boolean {
         ux = dirX / dLen;
         uy = dirY / dLen;
       }
-      const targetLen = Math.max(1, baseLen * scale);
+      const targetLen = Math.max(1, baseLen * scale * factor);
       const newV = { x: ux * targetLen, y: uy * targetLen };
       const fromX = current && Math.hypot(current.x, current.y) > 0.5 ? p.x + current.x : p.x;
       const fromY = current && Math.hypot(current.x, current.y) > 0.5 ? p.y + current.y : p.y;
@@ -9451,7 +9451,7 @@ export function previewHandlesByCurvatureSelectedPathPoints(): boolean {
     edge: "curvLen",
     points,
   });
-  setStudioStatus(`Preview · Handles by curvature · ${selected.length} points`);
+  setStudioStatus(`Preview · Handles by curvature ×${factor.toFixed(2)} · ${selected.length} points`);
   return true;
 }
 
@@ -19640,5 +19640,138 @@ export function previewScaleSelectedPathPointHandlesByFactor(factor: number): bo
     points,
   });
   setStudioStatus(`Preview · Handles ×${f.toFixed(2)} · ${selected.length} points`);
+  return true;
+}
+
+/** Set in/out handle lengths of selected path points to an absolute length (directions preserved). */
+export function setSelectedPathPointHandlesToLength(length: number): boolean {
+  const L = Math.max(0.5, Math.min(400, Number(length) || 20));
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) return false;
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) return false;
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 1) return false;
+
+  s.commit();
+  const nextPoints = n.points.map(clonePathPoint);
+  const nextHoles = n.holes?.map((ring) => ring.map(clonePathPoint));
+
+  let moved = 0;
+  for (const sel of selected) {
+    const isHole = sel.hole != null;
+    const ring = isHole ? nextHoles?.[sel.hole!] : nextPoints;
+    if (!ring) continue;
+    const p = ring[sel.index];
+    if (!p) continue;
+
+    const setLen = (v: { x: number; y: number } | null | undefined): { x: number; y: number } | null => {
+      if (!v || Math.hypot(v.x, v.y) < 0.5) return v ? { ...v } : null;
+      const len = Math.hypot(v.x, v.y);
+      if (len < 0.5) return v;
+      const s = L / len;
+      return { x: v.x * s, y: v.y * s };
+    };
+
+    let newOut = setLen(p.out);
+    let newIn = setLen(p.in);
+
+    // Smooth re-mirror preferring out
+    if (p.smooth !== false && newIn && newOut) {
+      const outL = Math.hypot(newOut.x, newOut.y);
+      const inL = Math.hypot(newIn.x, newIn.y);
+      if (outL > 0.5) {
+        const dir = { x: newOut.x / outL, y: newOut.y / outL };
+        newIn = { x: -dir.x * inL, y: -dir.y * inL };
+      } else if (inL > 0.5) {
+        const dir = { x: newIn.x / inL, y: newIn.y / inL };
+        newOut = { x: -dir.x * outL, y: -dir.y * outL };
+      }
+    }
+
+    const changed =
+      (p.in?.x !== newIn?.x || p.in?.y !== newIn?.y) ||
+      (p.out?.x !== newOut?.x || p.out?.y !== newOut?.y);
+    if (changed) {
+      ring[sel.index] = { ...p, in: newIn, out: newOut };
+      moved++;
+    }
+  }
+
+  if (moved === 0) return false;
+
+  s.replaceNode(
+    id,
+    {
+      ...n,
+      points: nextPoints,
+      holes: nextHoles && nextHoles.length ? nextHoles : undefined,
+    },
+    false,
+  );
+  setStudioStatus(`Handles set to ${L.toFixed(1)}px for ${moved} points`);
+  return true;
+}
+
+/** Preview set handles to absolute length. Ghosts show new tip positions. */
+export function previewSetSelectedPathPointHandlesToLength(length: number): boolean {
+  const L = Math.max(0.5, Math.min(400, Number(length) || 20));
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const points: any[] = [];
+  for (const sel of selected) {
+    const isHole = sel.hole != null;
+    const ring = isHole ? n.holes?.[sel.hole!] : n.points;
+    if (!ring) continue;
+    const p = ring[sel.index];
+    if (!p) continue;
+
+    const tipFor = (current: { x: number; y: number } | null | undefined) => {
+      if (!current || Math.hypot(current.x, current.y) < 0.5) return null;
+      const len = Math.hypot(current.x, current.y);
+      if (len < 0.5) return null;
+      const s = L / len;
+      const newV = { x: current.x * s, y: current.y * s };
+      return {
+        fromX: p.x + current.x,
+        fromY: p.y + current.y,
+        toX: p.x + newV.x,
+        toY: p.y + newV.y,
+      };
+    };
+
+    const tOut = tipFor(p.out);
+    if (tOut) points.push({ index: sel.index, hole: sel.hole, ...tOut });
+    const tIn = tipFor(p.in);
+    if (tIn) points.push({ index: sel.index, hole: sel.hole, ...tIn });
+  }
+
+  if (points.length === 0) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  s.setPathPointAlignPreview?.({
+    nodeId: id,
+    edge: `setHandlesLen-${L.toFixed(1)}`,
+    points,
+  });
+  setStudioStatus(`Preview · Handles to ${L.toFixed(1)}px · ${selected.length} points`);
   return true;
 }
