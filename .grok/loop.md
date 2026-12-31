@@ -1,4 +1,13 @@
 ## Iteration
+## Iteration
+2026-12-31 00:05 — Layer filter polish: when any filter is active (text query, kind, locked/hidden/opacity), a phosphor “Select matches · N” button appears. It selects every currently matching layer and reports the count in status. Complements existing arrow navigation and kind/status chips.
+
+2026-12-30 22:05 — Text-on-path depth: added Fit natural and Center buttons in the On path inspector. Fit natural sets pathEndOffset so the current text fits at natural width from the start offset (no stretch). Center places the natural text length in the middle of the full path. Status reports the result. Hover/status pattern matches existing path controls.
+
+2026-12-30 16:10 — Polar angle absolute: flexible NumField (-180–180, default 0) sets polar angles of selected path points around their centroid to an absolute degrees value (radii preserved, same ray). Preferred value persists via localStorage (voice-polar-angle). Reset (×) restores 0°. Hover shows phosphor ghosts; status reports the chosen angle.
+
+2026-12-30 15:05 — Polar radius offset: flexible NumField (-200–400, default 20) offsets polar radii of selected path points around their centroid by a fixed px delta (angles preserved, same ring). Preferred value persists via localStorage (voice-polar-radius-offset). Reset (×) restores +20px. Hover shows phosphor ghosts; status reports the chosen offset.
+
 2026-12-30 14:05 — Polar angle offset: flexible NumField (-180–180, default 15) offsets polar angles of selected path points around their centroid by a fixed degrees (radii preserved, same ring). Preferred value persists via localStorage (voice-polar-angle-offset). Reset (×) restores 15°. Hover shows phosphor ghosts; status reports the chosen offset.
 
 2026-12-30 12:05 — Polar radius absolute: flexible NumField (1–800, default 80) sets polar radii of selected path points around their centroid to an absolute px value (angles preserved, same ring). Preferred value persists via localStorage (voice-polar-radius). Reset (×) restores 80px. Hover shows phosphor ghosts; status reports the chosen radius.
@@ -134,4 +143,4 @@
 - (none — pick a new real improvement next)
 
 ## Next recommended
-Deepen layer/inspector polish, export preset polish, or text-on-path depth. Or further consolidate remaining fixed path actions. Or additional curvature-aware or polar constraints. Polar angle offset now available with persist and reset.
+Deepen inspector polish, export preset polish, or remaining path actions. Layer filters now support one-click select matches.
