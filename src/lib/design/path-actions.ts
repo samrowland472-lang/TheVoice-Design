@@ -3923,6 +3923,178 @@ export function previewDistributeSelectedPathPointsPolarRadii(reverse = false): 
   return true;
 }
 
+
+/** Distribute polar angles of selected path points around their centroid from min to max (radii preserved, sorted by radius, same ring, 2+). Relative handles travel with anchors. */
+export function distributeSelectedPathPointsPolarAngles(reverse = false): boolean {
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) return false;
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) return false;
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 2) return false;
+
+  const holes = new Set(selected.map((p) => p.hole ?? -1));
+  if (holes.size !== 1) return false;
+  const hole = selected[0]!.hole;
+  const ringPoints = hole == null ? n.points : (n.holes?.[hole] ?? []);
+  if (ringPoints.length < 2) return false;
+
+  const coords = selected
+    .map((sel) => {
+      const p = ringPoints[sel.index];
+      if (!p) return null;
+      return { sel, x: p.x, y: p.y };
+    })
+    .filter((c): c is { sel: (typeof selected)[0]; x: number; y: number } => c != null);
+  if (coords.length < 2) return false;
+
+  const cx = coords.reduce((sum, c) => sum + c.x, 0) / coords.length;
+  const cy = coords.reduce((sum, c) => sum + c.y, 0) / coords.length;
+
+  const withPolar = coords.map((item) => {
+    const dx = item.x - cx;
+    const dy = item.y - cy;
+    const r = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx);
+    return { ...item, r, angle };
+  });
+
+  const minA = Math.min(...withPolar.map((p) => p.angle));
+  const maxA = Math.max(...withPolar.map((p) => p.angle));
+  if (Math.abs(maxA - minA) < 0.05) {
+    setStudioStatus("Polar angles already nearly equal");
+    return false;
+  }
+
+  const sorted = [...withPolar].sort((a, b) => a.r - b.r);
+  const nPts = sorted.length;
+
+  s.commit();
+  const nextPoints = n.points.map(clonePathPoint);
+  const nextHoles = n.holes?.map((ring) => ring.map(clonePathPoint));
+
+  let moved = 0;
+  sorted.forEach((item, i) => {
+    const t = nPts <= 1 ? 0 : i / (nPts - 1);
+    const newA = reverse ? maxA - (maxA - minA) * t : minA + (maxA - minA) * t;
+    if (Math.abs(newA - item.angle) < 0.01) return;
+    const newX = cx + item.r * Math.cos(newA);
+    const newY = cy + item.r * Math.sin(newA);
+    const ddx = newX - item.x;
+    const ddy = newY - item.y;
+
+    const ring = item.sel.hole == null ? nextPoints : nextHoles?.[item.sel.hole];
+    if (!ring) return;
+    const p = ring[item.sel.index];
+    if (!p) return;
+    ring[item.sel.index] = {
+      ...p,
+      x: newX,
+      y: newY,
+      in: p.in ? { x: p.in.x + ddx, y: p.in.y + ddy } : p.in,
+      out: p.out ? { x: p.out.x + ddx, y: p.out.y + ddy } : p.out,
+    };
+    moved++;
+  });
+
+  if (moved === 0) {
+    s.undo();
+    setStudioStatus("Polar angles already distributed");
+    return false;
+  }
+
+  s.replaceNode(
+    id,
+    {
+      ...n,
+      points: nextPoints,
+      holes: nextHoles && nextHoles.length ? nextHoles : undefined,
+    },
+    false,
+  );
+  setStudioStatus(`Distributed polar angles ${reverse ? "max→min" : "min→max"} by radius · ${((minA*180)/Math.PI).toFixed(1)}–${((maxA*180)/Math.PI).toFixed(1)}° · ${moved} points`);
+  return true;
+}
+
+/** Preview distribute polar angles of selected path points around centroid from min to max. */
+export function previewDistributeSelectedPathPointsPolarAngles(reverse = false): boolean {
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) return false;
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) return false;
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 2) return false;
+
+  const holes = new Set(selected.map((p) => p.hole ?? -1));
+  if (holes.size !== 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const hole = selected[0]!.hole;
+  const ringPoints = hole == null ? n.points : (n.holes?.[hole] ?? []);
+  if (ringPoints.length < 2) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const coords = selected
+    .map((sel) => {
+      const p = ringPoints[sel.index];
+      if (!p) return null;
+      return { sel, x: p.x, y: p.y };
+    })
+    .filter((c): c is { sel: (typeof selected)[0]; x: number; y: number } => c != null);
+  if (coords.length < 2) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const cx = coords.reduce((sum, c) => sum + c.x, 0) / coords.length;
+  const cy = coords.reduce((sum, c) => sum + c.y, 0) / coords.length;
+
+  const withPolar = coords.map((item) => {
+    const dx = item.x - cx;
+    const dy = item.y - cy;
+    const r = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx);
+    return { ...item, r, angle };
+  });
+
+  const minA = Math.min(...withPolar.map((p) => p.angle));
+  const maxA = Math.max(...withPolar.map((p) => p.angle));
+  if (Math.abs(maxA - minA) < 0.05) {
+    s.setPathPointAlignPreview?.(null);
+    setStudioStatus("Preview · Polar angles already nearly equal");
+    return false;
+  }
+
+  const sorted = [...withPolar].sort((a, b) => a.r - b.r);
+  const nPts = sorted.length;
+
+  const points = sorted.map((item, i) => {
+    const t = nPts <= 1 ? 0 : i / (nPts - 1);
+    const newA = reverse ? maxA - (maxA - minA) * t : minA + (maxA - minA) * t;
+    return {
+      index: item.sel.index,
+      hole: item.sel.hole,
+      fromX: item.x,
+      fromY: item.y,
+      toX: cx + item.r * Math.cos(newA),
+      toY: cy + item.r * Math.sin(newA),
+    };
+  });
+
+  s.setPathPointAlignPreview?.({
+    nodeId: id,
+    edge: "polarangles",
+    points,
+  });
+  setStudioStatus(`Preview · Distribute polar angles ${reverse ? "max→min" : "min→max"} by radius · ${((minA*180)/Math.PI).toFixed(1)}–${((maxA*180)/Math.PI).toFixed(1)}° · ${points.length} points`);
+  return true;
+}
+
 /** Set polar angles of selected path points around their centroid to an absolute degrees value (preserve radii, same ring, 2+). Relative handles travel with anchors. */
 export function setSelectedPathPointsPolarAngleTo(degrees: number): boolean {
   const s = useDesign.getState();
@@ -21350,5 +21522,354 @@ export function previewSetSelectedPathPointHandlesToLength(length: number): bool
     points,
   });
   setStudioStatus(`Preview · Handles to ${L.toFixed(1)}px · ${selected.length} points`);
+  return true;
+}
+
+/** Regularize selected path points to a perfect circle: mean radius + evenly spaced angles over 2π (same ring, 3+). Relative handles travel with anchors. */
+export function regularizeSelectedPathPointsOnCircle(): boolean {
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) return false;
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) return false;
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 3) return false;
+
+  const holes = new Set(selected.map((p) => p.hole ?? -1));
+  if (holes.size !== 1) return false;
+  const hole = selected[0]!.hole;
+  const ringPoints = hole == null ? n.points : (n.holes?.[hole] ?? []);
+  if (ringPoints.length < 3) return false;
+
+  const coords = selected
+    .map((sel) => {
+      const p = ringPoints[sel.index];
+      if (!p) return null;
+      return { sel, x: p.x, y: p.y };
+    })
+    .filter((c): c is { sel: (typeof selected)[0]; x: number; y: number } => c != null);
+  if (coords.length < 3) return false;
+
+  const cx = coords.reduce((sum, c) => sum + c.x, 0) / coords.length;
+  const cy = coords.reduce((sum, c) => sum + c.y, 0) / coords.length;
+
+  let sumR = 0;
+  const withAng = coords.map((c) => {
+    const dx = c.x - cx;
+    const dy = c.y - cy;
+    const r = Math.hypot(dx, dy);
+    sumR += r;
+    const ang = Math.atan2(dy, dx);
+    return { ...c, r, ang };
+  });
+  const meanR = sumR / coords.length;
+  if (meanR < 0.5) return false;
+
+  const sorted = [...withAng].sort((a, b) => a.ang - b.ang);
+  const nPts = sorted.length;
+  const step = (2 * Math.PI) / nPts;
+  const startAng = sorted[0]!.ang;
+
+  s.commit();
+  const nextPoints = n.points.map(clonePathPoint);
+  const nextHoles = n.holes?.map((ring) => ring.map(clonePathPoint));
+
+  sorted.forEach((item, i) => {
+    const newAng = startAng + step * i;
+    const newX = cx + meanR * Math.cos(newAng);
+    const newY = cy + meanR * Math.sin(newAng);
+    const dx = newX - item.x;
+    const dy = newY - item.y;
+
+    const ring = item.sel.hole == null ? nextPoints : nextHoles?.[item.sel.hole];
+    if (!ring) return;
+    const p = ring[item.sel.index];
+    if (!p) return;
+    ring[item.sel.index] = {
+      ...p,
+      x: newX,
+      y: newY,
+      in: p.in ? { x: p.in.x + dx, y: p.in.y + dy } : p.in,
+      out: p.out ? { x: p.out.x + dx, y: p.out.y + dy } : p.out,
+    };
+  });
+
+  s.replaceNode(
+    id,
+    {
+      ...n,
+      points: nextPoints,
+      holes: nextHoles && nextHoles.length ? nextHoles : undefined,
+    },
+    false,
+  );
+  setStudioStatus(`Regularized ${nPts} points on circle (r=${meanR.toFixed(1)}px)`);
+  return true;
+}
+
+/** Preview regularize selected path points to perfect circle. */
+export function previewRegularizeSelectedPathPointsOnCircle(): boolean {
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 3) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const holes = new Set(selected.map((p) => p.hole ?? -1));
+  if (holes.size !== 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const hole = selected[0]!.hole;
+  const ringPoints = hole == null ? n.points : (n.holes?.[hole] ?? []);
+  if (ringPoints.length < 3) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const coords = selected
+    .map((sel) => {
+      const p = ringPoints[sel.index];
+      if (!p) return null;
+      return { sel, x: p.x, y: p.y };
+    })
+    .filter((c): c is { sel: (typeof selected)[0]; x: number; y: number } => c != null);
+  if (coords.length < 3) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const cx = coords.reduce((sum, c) => sum + c.x, 0) / coords.length;
+  const cy = coords.reduce((sum, c) => sum + c.y, 0) / coords.length;
+
+  let sumR = 0;
+  const withAng = coords.map((c) => {
+    const dx = c.x - cx;
+    const dy = c.y - cy;
+    const r = Math.hypot(dx, dy);
+    sumR += r;
+    const ang = Math.atan2(dy, dx);
+    return { ...c, r, ang };
+  });
+  const meanR = sumR / coords.length;
+  if (meanR < 0.5) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const sorted = [...withAng].sort((a, b) => a.ang - b.ang);
+  const nPts = sorted.length;
+  const step = (2 * Math.PI) / nPts;
+  const startAng = sorted[0]!.ang;
+
+  const points = sorted.map((item, i) => {
+    const newAng = startAng + step * i;
+    return {
+      index: item.sel.index,
+      hole: item.sel.hole,
+      fromX: item.x,
+      fromY: item.y,
+      toX: cx + meanR * Math.cos(newAng),
+      toY: cy + meanR * Math.sin(newAng),
+    };
+  });
+
+  s.setPathPointAlignPreview?.({
+    nodeId: id,
+    edge: "regular-circle",
+    points,
+  });
+  setStudioStatus(`Preview · Regularize on circle · r=${meanR.toFixed(1)}px · ${points.length} points`);
+  return true;
+}
+
+/** Space polar angles of selected path points around their centroid by a fixed step (radii preserved, sorted by current angle, same ring, 2+). Starts at current min angle. Relative handles travel with anchors. */
+export function spaceSelectedPathPointsPolarAnglesBy(stepDeg: number, reverse = false): boolean {
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) return false;
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) return false;
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 2) return false;
+
+  const step = Math.abs(stepDeg);
+  if (!Number.isFinite(step) || step < 0.5 || step > 180) return false;
+
+  const holes = new Set(selected.map((p) => p.hole ?? -1));
+  if (holes.size !== 1) return false;
+  const hole = selected[0]!.hole;
+  const ringPoints = hole == null ? n.points : (n.holes?.[hole] ?? []);
+  if (ringPoints.length < 2) return false;
+
+  const coords = selected
+    .map((sel) => {
+      const p = ringPoints[sel.index];
+      if (!p) return null;
+      return { sel, x: p.x, y: p.y };
+    })
+    .filter((c): c is { sel: (typeof selected)[0]; x: number; y: number } => c != null);
+  if (coords.length < 2) return false;
+
+  const cx = coords.reduce((sum, c) => sum + c.x, 0) / coords.length;
+  const cy = coords.reduce((sum, c) => sum + c.y, 0) / coords.length;
+
+  const withPolar = coords.map((item) => {
+    const dx = item.x - cx;
+    const dy = item.y - cy;
+    const r = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx);
+    return { ...item, r, angle };
+  });
+
+  const sorted = [...withPolar].sort((a, b) => a.angle - b.angle);
+  const nPts = sorted.length;
+  const startAng = sorted[0]!.angle;
+  const stepRad = (step * Math.PI) / 180;
+  const dir = reverse ? -1 : 1;
+
+  s.commit();
+  const nextPoints = n.points.map(clonePathPoint);
+  const nextHoles = n.holes?.map((ring) => ring.map(clonePathPoint));
+
+  let moved = 0;
+  sorted.forEach((item, i) => {
+    const newA = startAng + dir * stepRad * i;
+    if (Math.abs(newA - item.angle) < 0.01) return;
+    const newX = cx + item.r * Math.cos(newA);
+    const newY = cy + item.r * Math.sin(newA);
+    const ddx = newX - item.x;
+    const ddy = newY - item.y;
+
+    const ring = item.sel.hole == null ? nextPoints : nextHoles?.[item.sel.hole];
+    if (!ring) return;
+    const p = ring[item.sel.index];
+    if (!p) return;
+    ring[item.sel.index] = {
+      ...p,
+      x: newX,
+      y: newY,
+      in: p.in ? { x: p.in.x + ddx, y: p.in.y + ddy } : p.in,
+      out: p.out ? { x: p.out.x + ddx, y: p.out.y + ddy } : p.out,
+    };
+    moved++;
+  });
+
+  if (moved === 0) {
+    s.undo();
+    setStudioStatus("Polar angles already spaced by step");
+    return false;
+  }
+
+  s.replaceNode(
+    id,
+    {
+      ...n,
+      points: nextPoints,
+      holes: nextHoles && nextHoles.length ? nextHoles : undefined,
+    },
+    false,
+  );
+  const endAng = startAng + dir * stepRad * (nPts - 1);
+  setStudioStatus(`Spaced polar angles by ${step.toFixed(0)}°${reverse ? " rev" : ""} · ${((startAng * 180) / Math.PI).toFixed(1)}–${((endAng * 180) / Math.PI).toFixed(1)}° · ${moved} points`);
+  return true;
+}
+
+/** Preview space polar angles of selected path points around centroid by fixed step. */
+export function previewSpaceSelectedPathPointsPolarAnglesBy(stepDeg: number, reverse = false): boolean {
+  const s = useDesign.getState();
+  if (s.selection.length !== 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const id = s.selection[0]!;
+  const n = s.doc?.nodes.find((x) => x.id === id);
+  if (!n || !isPath(n)) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const selected = s.pathPointSelection ?? [];
+  if (selected.length < 2) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const step = Math.abs(stepDeg);
+  if (!Number.isFinite(step) || step < 0.5 || step > 180) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const holes = new Set(selected.map((p) => p.hole ?? -1));
+  if (holes.size !== 1) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+  const hole = selected[0]!.hole;
+  const ringPoints = hole == null ? n.points : (n.holes?.[hole] ?? []);
+  if (ringPoints.length < 2) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const coords = selected
+    .map((sel) => {
+      const p = ringPoints[sel.index];
+      if (!p) return null;
+      return { sel, x: p.x, y: p.y };
+    })
+    .filter((c): c is { sel: (typeof selected)[0]; x: number; y: number } => c != null);
+  if (coords.length < 2) {
+    s.setPathPointAlignPreview?.(null);
+    return false;
+  }
+
+  const cx = coords.reduce((sum, c) => sum + c.x, 0) / coords.length;
+  const cy = coords.reduce((sum, c) => sum + c.y, 0) / coords.length;
+
+  const withPolar = coords.map((item) => {
+    const dx = item.x - cx;
+    const dy = item.y - cy;
+    const r = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx);
+    return { ...item, r, angle };
+  });
+
+  const sorted = [...withPolar].sort((a, b) => a.angle - b.angle);
+  const nPts = sorted.length;
+  const startAng = sorted[0]!.angle;
+  const stepRad = (step * Math.PI) / 180;
+  const dir = reverse ? -1 : 1;
+
+  const points = sorted.map((item, i) => {
+    const newA = startAng + dir * stepRad * i;
+    return {
+      index: item.sel.index,
+      hole: item.sel.hole,
+      fromX: item.x,
+      fromY: item.y,
+      toX: cx + item.r * Math.cos(newA),
+      toY: cy + item.r * Math.sin(newA),
+    };
+  });
+
+  s.setPathPointAlignPreview?.({
+    nodeId: id,
+    edge: "polarangles",
+    points,
+  });
+  const endAng = startAng + dir * stepRad * (nPts - 1);
+  setStudioStatus(`Preview · Space polar angles by ${step.toFixed(0)}°${reverse ? " rev" : ""} · ${((startAng * 180) / Math.PI).toFixed(1)}–${((endAng * 180) / Math.PI).toFixed(1)}° · ${points.length} points`);
   return true;
 }
