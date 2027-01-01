@@ -1,4 +1,49 @@
 ## Iteration
+2027-01-01 10:05 — Inspector polish: added "Polar equalize & distribute" subheading above the equal polar angles/radii, snap radii, and distribute polar radii tools for clearer visual grouping in the path-point inspector. Linear, geometric, and spiral spacing headings and tools unchanged. Hover phosphor ghosts and reverse buttons preserved.
+
+## Done
+Polar equalize & distribute inspector grouping shipped and verified (typecheck/build/smoke desktop clean; mobile hydration warning pre-existing).
+
+## Next recommended
+Deepen inspector polish further, export preset polish, or remaining path actions. Polar equalize & distribute now labeled alongside linear/geometric/spiral spacing, regularize, mirrors, and scale/offset/absolute controls.
+
+## Iteration
+2027-01-01 09:15 — Inspector polish: grouped linear polar spacing (radii by px + angles by °) under a new "Linear polar spacing" subheading and geometric polar spacing (radii × + angles ×) under "Geometric polar spacing". Moved the linear angle step tools up next to linear radius for clearer visual hierarchy. Spiral spacing, distribute, regularize, equal/snap, and other polar tools unchanged. Hover phosphor ghosts and reverse buttons preserved.
+
+## Done
+Linear and geometric polar spacing inspector grouping shipped and verified (typecheck/build/smoke desktop clean; mobile hydration warning pre-existing).
+
+## Next recommended
+Deepen inspector polish further, export preset polish, or remaining path actions. Linear, geometric, and spiral polar spacing now clearly labeled and grouped alongside distribute, regularize, equal/snap, mirrors, and scale/offset/absolute controls.
+
+## Iteration
+2027-01-01 08:05 — Inspector polish: added "Spiral spacing" subheading above the logarithmic / Archimedean / golden spiral tools and shortened button labels to Log / Arch / Golden spiral for clearer visual grouping in the polar path-point inspector. Hover ghosts, reverse buttons, and status ranges unchanged.
+
+## Done
+Spiral spacing inspector grouping and label polish shipped and verified (typecheck/build/smoke desktop clean; mobile hydration warning pre-existing).
+
+## Next recommended
+Deepen inspector polish further (group linear/geometric polar tools), export preset polish, or remaining path actions. Spiral spacing now clearly labeled alongside Archimedean, logarithmic, golden, geometric polar, linear polar, distribute, regularize, equal/snap, mirrors, and scale/offset/absolute controls.
+
+## Iteration
+2027-01-01 06:04 — Polished golden spiral spacing: status messages and button titles now show ×φ≈1.618 explicitly for clearer feedback on the multiplicative radius factor. Hover phosphor ghosts and ranges unchanged. Complements the existing Archimedean, logarithmic, and other polar spacing tools.
+
+## Done
+Golden spiral polish (×φ≈1.618 in statuses and titles) shipped and verified (typecheck/build/smoke desktop clean; mobile hydration warning pre-existing).
+
+## Next recommended
+Deepen inspector polish, export preset polish, or remaining path actions. Golden spiral spacing (with numerical φ) available alongside Archimedean spiral by linear steps (with reverse), logarithmic spiral by geometric factors (with reverse), geometric polar angle/radius factors, linear polar steps, polar angles/radii distribute, regularize on circle, equal/snap polar, mirrors, and scale/offset/absolute controls.
+
+## Iteration
+2027-01-01 05:15 — Space polar points on golden spiral: buttons (using current polar angle step) space selected path points (2+, same ring) around their centroid on a golden spiral (sorted by angle; each subsequent angle = prev ± step, radius = prev × φ or ÷ φ). Reverse available (starts from max and decreases). Relative handles travel with anchors. Hover shows phosphor ghosts and reports the resulting angle and radius ranges. Complements Archimedean spiral by linear steps, logarithmic spiral by geometric factors, geometric polar angle/radius factors, linear polar steps, polar angles/radii distribute, regularize on circle, equal/snap polar, and mirrors.
+
+## Done
+Space polar golden spiral (forward + reverse) shipped and verified (inspector buttons using existing polar angle step NumField, hover phosphor ghosts + status ranges, typecheck/build/smoke desktop clean; mobile hydration warning pre-existing).
+
+## Next recommended
+Deepen inspector polish, export preset polish, or remaining path actions. Golden spiral spacing available alongside Archimedean spiral by linear steps (with reverse), logarithmic spiral by geometric factors (with reverse), geometric polar angle/radius factors, linear polar steps, polar angles/radii distribute, regularize on circle, equal/snap polar, mirrors, and scale/offset/absolute controls.
+
+## Iteration
 2027-01-01 03:15 — Space polar points on Archimedean spiral by linear steps: buttons (using current polar angle step and radius step) space selected path points (2+, same ring) around their centroid on an Archimedean spiral (sorted by angle; each subsequent angle = prev ± step, radius = prev ± step). Reverse available (starts from max and decreases). Relative handles travel with anchors. Hover shows phosphor ghosts and reports the resulting angle and radius ranges. Complements logarithmic spiral by geometric factors, geometric polar angle/radius factors, linear polar steps, polar angles/radii distribute, regularize on circle, equal/snap polar, and mirrors.
 
 ## Done
@@ -6,12 +51,3 @@ Space polar Archimedean spiral by linear steps (forward + reverse) shipped and v
 
 ## Next recommended
 Deepen inspector polish, export preset polish, or remaining path actions. Archimedean spiral spacing available alongside logarithmic spiral by geometric factors (with reverse), geometric polar angle/radius factors, linear polar steps, polar angles/radii distribute, regularize on circle, equal/snap polar, mirrors, and scale/offset/absolute controls.
-
-## Iteration
-2027-01-01 01:05 — Space polar points on logarithmic spiral by geometric factors: buttons (using current polar angle factor ×1.05–2.5 and radius factor) space selected path points (2+, same ring) around their centroid on a log spiral (sorted by angle; each subsequent angle = prev × angleFactor, radius = prev × radiusFactor). Reverse available (divides both). Relative handles travel with anchors. Hover shows phosphor ghosts and reports the resulting angle and radius ranges. Complements geometric polar angle/radius factors, linear polar steps, polar angles/radii distribute, regularize on circle, equal/snap polar, and mirrors.
-
-## Done
-Space polar spiral by geometric factors (forward + reverse) shipped and verified (inspector buttons using existing NumFields, hover phosphor ghosts + status ranges, typecheck/build/smoke desktop clean; mobile hydration warning pre-existing).
-
-## Next recommended
-Deepen inspector polish, export preset polish, or remaining path actions. Polar spiral spacing available alongside geometric polar angle/radius factors (with reverse), linear polar steps, polar angles/radii distribute, regularize on circle, equal/snap polar, mirrors, and scale/offset/absolute controls.

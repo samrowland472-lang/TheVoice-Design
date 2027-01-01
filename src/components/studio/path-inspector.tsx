@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { autoSmoothPoint, smoothPathCorners, mirrorHandle, hasHandle } from "@/lib/design/path-curve";
-import { alignSelectedPathPoints, distributeSelectedPathPoints, previewAlignSelectedPathPoints, previewDistributeSelectedPathPoints, clearPathPointAlignPreview, setPathEditHit, equalizeSelectedHandleLengths, deleteSelectedPathPoints, collapseSelectedPathPointsToAverage, spaceSelectedPathPointsEvenlyOnLine, previewSpaceSelectedPathPointsEvenlyOnLine, spaceSelectedPathPointsAlongPath, previewSpaceSelectedPathPointsAlongPath, spaceSelectedPathPointsOnCircle, previewSpaceSelectedPathPointsOnCircle, equalizeSelectedPathPointsRadius, previewEqualizeSelectedPathPointsRadius, equalizeSelectedPathPointsChords, previewEqualizeSelectedPathPointsChords, equalizeSelectedPathPointsSides, previewEqualizeSelectedPathPointsSides, projectSelectedPathPointsToLine, previewProjectSelectedPathPointsToLine, equalizeSelectedPathPointsAngles, previewEqualizeSelectedPathPointsAngles, straightenSelectedPathPoints, previewStraightenSelectedPathPoints, fitSelectedPathPointsToLine, previewFitSelectedPathPointsToLine, fitSelectedPathPointsToCircle, previewFitSelectedPathPointsToCircle, fitSelectedPathPointsToEllipse, previewFitSelectedPathPointsToEllipse, spaceSelectedPathPointsOnEllipse, previewSpaceSelectedPathPointsOnEllipse, equalArcSelectedPathPointsOnEllipse, previewEqualArcSelectedPathPointsOnEllipse, spaceSelectedPathPointsOnRectangle, previewSpaceSelectedPathPointsOnRectangle, fitSelectedPathPointsToDiamond, previewFitSelectedPathPointsToDiamond, spaceSelectedPathPointsOnDiamond, previewSpaceSelectedPathPointsOnDiamond, previewRotateSelectedPathPoints, previewScaleSelectedPathPoints, previewFlipSelectedPathPoints, rotateSelectedPathPointsBy, scaleSelectedPathPointsBy, flipSelectedPathPoints, makeSelectedPathPointsRegularPolygon, previewMakeSelectedPathPointsRegularPolygon, smoothSelectedPathPointsToNeighbors, previewSmoothSelectedPathPointsToNeighbors, fitSelectedPathPointsToRectangle, previewFitSelectedPathPointsToRectangle, fitSelectedPathPointsToSuperellipse, previewFitSelectedPathPointsToSuperellipse, equalizeSelectedPathPointsTurningAngles, previewEqualizeSelectedPathPointsTurningAngles, lockRelativeDistancesSelectedPathPoints, previewLockRelativeDistancesSelectedPathPoints, equalizeCurvatureSelectedPathPoints, previewEqualizeCurvatureSelectedPathPoints, spaceSelectedPathPointsOnSuperellipse, previewSpaceSelectedPathPointsOnSuperellipse, equalArcSelectedPathPointsOnSuperellipse, previewEqualArcSelectedPathPointsOnSuperellipse, equalCurvSelectedPathPointsOnSuperellipse, previewEqualCurvSelectedPathPointsOnSuperellipse, equalizeSelectedPathPointsPolarAngles, previewEqualizeSelectedPathPointsPolarAngles, spaceSelectedPathPointsOnBestFitLine, previewSpaceSelectedPathPointsOnBestFitLine, fitSelectedPathPointsToBezier, previewFitSelectedPathPointsToBezier, fitSelectedPathPointsToQuadratic, previewFitSelectedPathPointsToQuadratic, snapSelectedPathPointsPolarAnglesTo15, previewSnapSelectedPathPointsPolarAnglesTo15, snapSelectedPathPointsPolarAnglesTo, previewSnapSelectedPathPointsPolarAnglesTo, balanceSelectedPathPointHandles, previewBalanceSelectedPathPointHandles, uniformSelectedPathPointHandleLengths, previewUniformSelectedPathPointHandleLengths, handlesToThirdChordSelectedPathPoints, previewHandlesToThirdChordSelectedPathPoints, handlesToQuarterChordSelectedPathPoints, previewHandlesToQuarterChordSelectedPathPoints, handlesToFifthChordSelectedPathPoints, previewHandlesToFifthChordSelectedPathPoints, handlesToTangentSelectedPathPoints, previewHandlesToTangentSelectedPathPoints, handlesByCurvatureSelectedPathPoints, previewHandlesByCurvatureSelectedPathPoints, handlesToBisectorSelectedPathPoints, previewHandlesToBisectorSelectedPathPoints, equalHandleAnglesToTangentSelectedPathPoints, previewEqualHandleAnglesToTangentSelectedPathPoints, handlesAngleByCurvatureSelectedPathPoints, previewHandlesAngleByCurvatureSelectedPathPoints, handlesToSixthChordSelectedPathPoints, previewHandlesToSixthChordSelectedPathPoints, handlesToSeventhChordSelectedPathPoints, previewHandlesToSeventhChordSelectedPathPoints, handlesToEighthChordSelectedPathPoints, previewHandlesToEighthChordSelectedPathPoints, handlesToNinthChordSelectedPathPoints, previewHandlesToNinthChordSelectedPathPoints, handlesToTenthChordSelectedPathPoints, previewHandlesToTenthChordSelectedPathPoints, handlesToEleventhChordSelectedPathPoints, previewHandlesToEleventhChordSelectedPathPoints, handlesToTwelfthChordSelectedPathPoints, previewHandlesToTwelfthChordSelectedPathPoints, handlesToThirteenthChordSelectedPathPoints, previewHandlesToThirteenthChordSelectedPathPoints, handlesToFourteenthChordSelectedPathPoints, previewHandlesToFourteenthChordSelectedPathPoints, handlesToFifteenthChordSelectedPathPoints, previewHandlesToFifteenthChordSelectedPathPoints, handlesToSixteenthChordSelectedPathPoints, previewHandlesToSixteenthChordSelectedPathPoints, handlesToSeventeenthChordSelectedPathPoints, previewHandlesToSeventeenthChordSelectedPathPoints, handlesToEighteenthChordSelectedPathPoints, previewHandlesToEighteenthChordSelectedPathPoints, handlesToNineteenthChordSelectedPathPoints, previewHandlesToNineteenthChordSelectedPathPoints, handlesToTwentiethChordSelectedPathPoints, previewHandlesToTwentiethChordSelectedPathPoints, handlesToTwentyFirstChordSelectedPathPoints, previewHandlesToTwentyFirstChordSelectedPathPoints, handlesToTwentySecondChordSelectedPathPoints, previewHandlesToTwentySecondChordSelectedPathPoints, handlesToTwentyThirdChordSelectedPathPoints, previewHandlesToTwentyThirdChordSelectedPathPoints, handlesToTwentyFourthChordSelectedPathPoints, previewHandlesToTwentyFourthChordSelectedPathPoints, handlesToTwentyFifthChordSelectedPathPoints, previewHandlesToTwentyFifthChordSelectedPathPoints, handlesToTwentySixthChordSelectedPathPoints, previewHandlesToTwentySixthChordSelectedPathPoints, handlesToTwentySeventhChordSelectedPathPoints, previewHandlesToTwentySeventhChordSelectedPathPoints, handlesToTwentyEighthChordSelectedPathPoints, previewHandlesToTwentyEighthChordSelectedPathPoints, handlesToTwentyNinthChordSelectedPathPoints, previewHandlesToTwentyNinthChordSelectedPathPoints, handlesToThirtiethChordSelectedPathPoints, previewHandlesToThirtiethChordSelectedPathPoints, handlesToThirtyFirstChordSelectedPathPoints, previewHandlesToThirtyFirstChordSelectedPathPoints, handlesToThirtySecondChordSelectedPathPoints, previewHandlesToThirtySecondChordSelectedPathPoints, handlesToThirtyThirdChordSelectedPathPoints, previewHandlesToThirtyThirdChordSelectedPathPoints, handlesToThirtyFourthChordSelectedPathPoints, previewHandlesToThirtyFourthChordSelectedPathPoints, handlesToThirtyFifthChordSelectedPathPoints, previewHandlesToThirtyFifthChordSelectedPathPoints, handlesToThirtySixthChordSelectedPathPoints, previewHandlesToThirtySixthChordSelectedPathPoints, handlesToThirtySeventhChordSelectedPathPoints, previewHandlesToThirtySeventhChordSelectedPathPoints, handlesToThirtyEighthChordSelectedPathPoints, previewHandlesToThirtyEighthChordSelectedPathPoints, handlesToThirtyNinthChordSelectedPathPoints, previewHandlesToThirtyNinthChordSelectedPathPoints, handlesToFortiethChordSelectedPathPoints, previewHandlesToFortiethChordSelectedPathPoints, handlesToFortyFirstChordSelectedPathPoints, previewHandlesToFortyFirstChordSelectedPathPoints, handlesToFortySecondChordSelectedPathPoints, previewHandlesToFortySecondChordSelectedPathPoints, handlesToFortyThirdChordSelectedPathPoints, previewHandlesToFortyThirdChordSelectedPathPoints, handlesToFortyFourthChordSelectedPathPoints, previewHandlesToFortyFourthChordSelectedPathPoints, handlesToFortyFifthChordSelectedPathPoints, previewHandlesToFortyFifthChordSelectedPathPoints, handlesToFortySixthChordSelectedPathPoints, previewHandlesToFortySixthChordSelectedPathPoints, handlesToFortySeventhChordSelectedPathPoints, previewHandlesToFortySeventhChordSelectedPathPoints, handlesToFortyEighthChordSelectedPathPoints, previewHandlesToFortyEighthChordSelectedPathPoints, handlesToFortyNinthChordSelectedPathPoints, previewHandlesToFortyNinthChordSelectedPathPoints, handlesToFiftiethChordSelectedPathPoints, previewHandlesToFiftiethChordSelectedPathPoints, handlesToFiftyFirstChordSelectedPathPoints, previewHandlesToFiftyFirstChordSelectedPathPoints, handlesToFiftySecondChordSelectedPathPoints, previewHandlesToFiftySecondChordSelectedPathPoints, handlesToFiftyThirdChordSelectedPathPoints, previewHandlesToFiftyThirdChordSelectedPathPoints, handlesToFiftyFourthChordSelectedPathPoints, previewHandlesToFiftyFourthChordSelectedPathPoints, handlesToFiftyFifthChordSelectedPathPoints, previewHandlesToFiftyFifthChordSelectedPathPoints, handlesToFiftySixthChordSelectedPathPoints, previewHandlesToFiftySixthChordSelectedPathPoints, handlesToFractionChordSelectedPathPoints, previewHandlesToFractionChordSelectedPathPoints, scaleSelectedPathPointHandlesByFactor, previewScaleSelectedPathPointHandlesByFactor, snapSelectedPathPointHandlesToAngle, previewSnapSelectedPathPointHandlesToAngle, setSelectedPathPointHandlesToLength, previewSetSelectedPathPointHandlesToLength, scaleSelectedPathPointsRadiusByFactor, previewScaleSelectedPathPointsRadiusByFactor, setSelectedPathPointsRadiusTo, previewSetSelectedPathPointsRadiusTo, offsetSelectedPathPointsPolarAngleBy, previewOffsetSelectedPathPointsPolarAngleBy, offsetSelectedPathPointsPolarRadiusBy, previewOffsetSelectedPathPointsPolarRadiusBy, setSelectedPathPointsPolarAngleTo, scaleSelectedPathPointsPolarAngleByFactor, previewScaleSelectedPathPointsPolarAngleByFactor, mirrorSelectedPathPointsPolarAngles, previewMirrorSelectedPathPointsPolarAngles, mirrorSelectedPathPointsPolarRadii, previewMirrorSelectedPathPointsPolarRadii, equalizeSelectedPathPointsPolarRadii, previewEqualizeSelectedPathPointsPolarRadii, snapSelectedPathPointsPolarRadiiTo, previewSnapSelectedPathPointsPolarRadiiTo, distributeSelectedPathPointsPolarRadii, previewDistributeSelectedPathPointsPolarRadii, distributeSelectedPathPointsPolarAngles, previewDistributeSelectedPathPointsPolarAngles, previewSetSelectedPathPointsPolarAngleTo, regularizeSelectedPathPointsOnCircle, previewRegularizeSelectedPathPointsOnCircle, spaceSelectedPathPointsPolarAnglesBy, previewSpaceSelectedPathPointsPolarAnglesBy, spaceSelectedPathPointsPolarRadiiBy, previewSpaceSelectedPathPointsPolarRadiiBy, spaceSelectedPathPointsPolarRadiiByFactor, previewSpaceSelectedPathPointsPolarRadiiByFactor, spaceSelectedPathPointsPolarAnglesByFactor, previewSpaceSelectedPathPointsPolarAnglesByFactor, spaceSelectedPathPointsPolarSpiralByFactors, previewSpaceSelectedPathPointsPolarSpiralByFactors, spaceSelectedPathPointsPolarArchimedeanBySteps, previewSpaceSelectedPathPointsPolarArchimedeanBySteps } from "@/lib/design/path-actions";
+import { alignSelectedPathPoints, distributeSelectedPathPoints, previewAlignSelectedPathPoints, previewDistributeSelectedPathPoints, clearPathPointAlignPreview, setPathEditHit, equalizeSelectedHandleLengths, deleteSelectedPathPoints, collapseSelectedPathPointsToAverage, spaceSelectedPathPointsEvenlyOnLine, previewSpaceSelectedPathPointsEvenlyOnLine, spaceSelectedPathPointsAlongPath, previewSpaceSelectedPathPointsAlongPath, spaceSelectedPathPointsOnCircle, previewSpaceSelectedPathPointsOnCircle, equalizeSelectedPathPointsRadius, previewEqualizeSelectedPathPointsRadius, equalizeSelectedPathPointsChords, previewEqualizeSelectedPathPointsChords, equalizeSelectedPathPointsSides, previewEqualizeSelectedPathPointsSides, projectSelectedPathPointsToLine, previewProjectSelectedPathPointsToLine, equalizeSelectedPathPointsAngles, previewEqualizeSelectedPathPointsAngles, straightenSelectedPathPoints, previewStraightenSelectedPathPoints, fitSelectedPathPointsToLine, previewFitSelectedPathPointsToLine, fitSelectedPathPointsToCircle, previewFitSelectedPathPointsToCircle, fitSelectedPathPointsToEllipse, previewFitSelectedPathPointsToEllipse, spaceSelectedPathPointsOnEllipse, previewSpaceSelectedPathPointsOnEllipse, equalArcSelectedPathPointsOnEllipse, previewEqualArcSelectedPathPointsOnEllipse, spaceSelectedPathPointsOnRectangle, previewSpaceSelectedPathPointsOnRectangle, fitSelectedPathPointsToDiamond, previewFitSelectedPathPointsToDiamond, spaceSelectedPathPointsOnDiamond, previewSpaceSelectedPathPointsOnDiamond, previewRotateSelectedPathPoints, previewScaleSelectedPathPoints, previewFlipSelectedPathPoints, rotateSelectedPathPointsBy, scaleSelectedPathPointsBy, flipSelectedPathPoints, makeSelectedPathPointsRegularPolygon, previewMakeSelectedPathPointsRegularPolygon, smoothSelectedPathPointsToNeighbors, previewSmoothSelectedPathPointsToNeighbors, fitSelectedPathPointsToRectangle, previewFitSelectedPathPointsToRectangle, fitSelectedPathPointsToSuperellipse, previewFitSelectedPathPointsToSuperellipse, equalizeSelectedPathPointsTurningAngles, previewEqualizeSelectedPathPointsTurningAngles, lockRelativeDistancesSelectedPathPoints, previewLockRelativeDistancesSelectedPathPoints, equalizeCurvatureSelectedPathPoints, previewEqualizeCurvatureSelectedPathPoints, spaceSelectedPathPointsOnSuperellipse, previewSpaceSelectedPathPointsOnSuperellipse, equalArcSelectedPathPointsOnSuperellipse, previewEqualArcSelectedPathPointsOnSuperellipse, equalCurvSelectedPathPointsOnSuperellipse, previewEqualCurvSelectedPathPointsOnSuperellipse, equalizeSelectedPathPointsPolarAngles, previewEqualizeSelectedPathPointsPolarAngles, spaceSelectedPathPointsOnBestFitLine, previewSpaceSelectedPathPointsOnBestFitLine, fitSelectedPathPointsToBezier, previewFitSelectedPathPointsToBezier, fitSelectedPathPointsToQuadratic, previewFitSelectedPathPointsToQuadratic, snapSelectedPathPointsPolarAnglesTo15, previewSnapSelectedPathPointsPolarAnglesTo15, snapSelectedPathPointsPolarAnglesTo, previewSnapSelectedPathPointsPolarAnglesTo, balanceSelectedPathPointHandles, previewBalanceSelectedPathPointHandles, uniformSelectedPathPointHandleLengths, previewUniformSelectedPathPointHandleLengths, handlesToThirdChordSelectedPathPoints, previewHandlesToThirdChordSelectedPathPoints, handlesToQuarterChordSelectedPathPoints, previewHandlesToQuarterChordSelectedPathPoints, handlesToFifthChordSelectedPathPoints, previewHandlesToFifthChordSelectedPathPoints, handlesToTangentSelectedPathPoints, previewHandlesToTangentSelectedPathPoints, handlesByCurvatureSelectedPathPoints, previewHandlesByCurvatureSelectedPathPoints, handlesToBisectorSelectedPathPoints, previewHandlesToBisectorSelectedPathPoints, equalHandleAnglesToTangentSelectedPathPoints, previewEqualHandleAnglesToTangentSelectedPathPoints, handlesAngleByCurvatureSelectedPathPoints, previewHandlesAngleByCurvatureSelectedPathPoints, handlesToSixthChordSelectedPathPoints, previewHandlesToSixthChordSelectedPathPoints, handlesToSeventhChordSelectedPathPoints, previewHandlesToSeventhChordSelectedPathPoints, handlesToEighthChordSelectedPathPoints, previewHandlesToEighthChordSelectedPathPoints, handlesToNinthChordSelectedPathPoints, previewHandlesToNinthChordSelectedPathPoints, handlesToTenthChordSelectedPathPoints, previewHandlesToTenthChordSelectedPathPoints, handlesToEleventhChordSelectedPathPoints, previewHandlesToEleventhChordSelectedPathPoints, handlesToTwelfthChordSelectedPathPoints, previewHandlesToTwelfthChordSelectedPathPoints, handlesToThirteenthChordSelectedPathPoints, previewHandlesToThirteenthChordSelectedPathPoints, handlesToFourteenthChordSelectedPathPoints, previewHandlesToFourteenthChordSelectedPathPoints, handlesToFifteenthChordSelectedPathPoints, previewHandlesToFifteenthChordSelectedPathPoints, handlesToSixteenthChordSelectedPathPoints, previewHandlesToSixteenthChordSelectedPathPoints, handlesToSeventeenthChordSelectedPathPoints, previewHandlesToSeventeenthChordSelectedPathPoints, handlesToEighteenthChordSelectedPathPoints, previewHandlesToEighteenthChordSelectedPathPoints, handlesToNineteenthChordSelectedPathPoints, previewHandlesToNineteenthChordSelectedPathPoints, handlesToTwentiethChordSelectedPathPoints, previewHandlesToTwentiethChordSelectedPathPoints, handlesToTwentyFirstChordSelectedPathPoints, previewHandlesToTwentyFirstChordSelectedPathPoints, handlesToTwentySecondChordSelectedPathPoints, previewHandlesToTwentySecondChordSelectedPathPoints, handlesToTwentyThirdChordSelectedPathPoints, previewHandlesToTwentyThirdChordSelectedPathPoints, handlesToTwentyFourthChordSelectedPathPoints, previewHandlesToTwentyFourthChordSelectedPathPoints, handlesToTwentyFifthChordSelectedPathPoints, previewHandlesToTwentyFifthChordSelectedPathPoints, handlesToTwentySixthChordSelectedPathPoints, previewHandlesToTwentySixthChordSelectedPathPoints, handlesToTwentySeventhChordSelectedPathPoints, previewHandlesToTwentySeventhChordSelectedPathPoints, handlesToTwentyEighthChordSelectedPathPoints, previewHandlesToTwentyEighthChordSelectedPathPoints, handlesToTwentyNinthChordSelectedPathPoints, previewHandlesToTwentyNinthChordSelectedPathPoints, handlesToThirtiethChordSelectedPathPoints, previewHandlesToThirtiethChordSelectedPathPoints, handlesToThirtyFirstChordSelectedPathPoints, previewHandlesToThirtyFirstChordSelectedPathPoints, handlesToThirtySecondChordSelectedPathPoints, previewHandlesToThirtySecondChordSelectedPathPoints, handlesToThirtyThirdChordSelectedPathPoints, previewHandlesToThirtyThirdChordSelectedPathPoints, handlesToThirtyFourthChordSelectedPathPoints, previewHandlesToThirtyFourthChordSelectedPathPoints, handlesToThirtyFifthChordSelectedPathPoints, previewHandlesToThirtyFifthChordSelectedPathPoints, handlesToThirtySixthChordSelectedPathPoints, previewHandlesToThirtySixthChordSelectedPathPoints, handlesToThirtySeventhChordSelectedPathPoints, previewHandlesToThirtySeventhChordSelectedPathPoints, handlesToThirtyEighthChordSelectedPathPoints, previewHandlesToThirtyEighthChordSelectedPathPoints, handlesToThirtyNinthChordSelectedPathPoints, previewHandlesToThirtyNinthChordSelectedPathPoints, handlesToFortiethChordSelectedPathPoints, previewHandlesToFortiethChordSelectedPathPoints, handlesToFortyFirstChordSelectedPathPoints, previewHandlesToFortyFirstChordSelectedPathPoints, handlesToFortySecondChordSelectedPathPoints, previewHandlesToFortySecondChordSelectedPathPoints, handlesToFortyThirdChordSelectedPathPoints, previewHandlesToFortyThirdChordSelectedPathPoints, handlesToFortyFourthChordSelectedPathPoints, previewHandlesToFortyFourthChordSelectedPathPoints, handlesToFortyFifthChordSelectedPathPoints, previewHandlesToFortyFifthChordSelectedPathPoints, handlesToFortySixthChordSelectedPathPoints, previewHandlesToFortySixthChordSelectedPathPoints, handlesToFortySeventhChordSelectedPathPoints, previewHandlesToFortySeventhChordSelectedPathPoints, handlesToFortyEighthChordSelectedPathPoints, previewHandlesToFortyEighthChordSelectedPathPoints, handlesToFortyNinthChordSelectedPathPoints, previewHandlesToFortyNinthChordSelectedPathPoints, handlesToFiftiethChordSelectedPathPoints, previewHandlesToFiftiethChordSelectedPathPoints, handlesToFiftyFirstChordSelectedPathPoints, previewHandlesToFiftyFirstChordSelectedPathPoints, handlesToFiftySecondChordSelectedPathPoints, previewHandlesToFiftySecondChordSelectedPathPoints, handlesToFiftyThirdChordSelectedPathPoints, previewHandlesToFiftyThirdChordSelectedPathPoints, handlesToFiftyFourthChordSelectedPathPoints, previewHandlesToFiftyFourthChordSelectedPathPoints, handlesToFiftyFifthChordSelectedPathPoints, previewHandlesToFiftyFifthChordSelectedPathPoints, handlesToFiftySixthChordSelectedPathPoints, previewHandlesToFiftySixthChordSelectedPathPoints, handlesToFractionChordSelectedPathPoints, previewHandlesToFractionChordSelectedPathPoints, scaleSelectedPathPointHandlesByFactor, previewScaleSelectedPathPointHandlesByFactor, snapSelectedPathPointHandlesToAngle, previewSnapSelectedPathPointHandlesToAngle, setSelectedPathPointHandlesToLength, previewSetSelectedPathPointHandlesToLength, scaleSelectedPathPointsRadiusByFactor, previewScaleSelectedPathPointsRadiusByFactor, setSelectedPathPointsRadiusTo, previewSetSelectedPathPointsRadiusTo, offsetSelectedPathPointsPolarAngleBy, previewOffsetSelectedPathPointsPolarAngleBy, offsetSelectedPathPointsPolarRadiusBy, previewOffsetSelectedPathPointsPolarRadiusBy, setSelectedPathPointsPolarAngleTo, scaleSelectedPathPointsPolarAngleByFactor, previewScaleSelectedPathPointsPolarAngleByFactor, mirrorSelectedPathPointsPolarAngles, previewMirrorSelectedPathPointsPolarAngles, mirrorSelectedPathPointsPolarRadii, previewMirrorSelectedPathPointsPolarRadii, equalizeSelectedPathPointsPolarRadii, previewEqualizeSelectedPathPointsPolarRadii, snapSelectedPathPointsPolarRadiiTo, previewSnapSelectedPathPointsPolarRadiiTo, distributeSelectedPathPointsPolarRadii, previewDistributeSelectedPathPointsPolarRadii, distributeSelectedPathPointsPolarAngles, previewDistributeSelectedPathPointsPolarAngles, previewSetSelectedPathPointsPolarAngleTo, regularizeSelectedPathPointsOnCircle, previewRegularizeSelectedPathPointsOnCircle, spaceSelectedPathPointsPolarAnglesBy, previewSpaceSelectedPathPointsPolarAnglesBy, spaceSelectedPathPointsPolarRadiiBy, previewSpaceSelectedPathPointsPolarRadiiBy, spaceSelectedPathPointsPolarRadiiByFactor, previewSpaceSelectedPathPointsPolarRadiiByFactor, spaceSelectedPathPointsPolarAnglesByFactor, previewSpaceSelectedPathPointsPolarAnglesByFactor, spaceSelectedPathPointsPolarSpiralByFactors, previewSpaceSelectedPathPointsPolarSpiralByFactors, spaceSelectedPathPointsPolarArchimedeanBySteps, previewSpaceSelectedPathPointsPolarArchimedeanBySteps, spaceSelectedPathPointsPolarGoldenSpiral, previewSpaceSelectedPathPointsPolarGoldenSpiral } from "@/lib/design/path-actions";
 import { dropHole, holeFillRule, pathFillRule, setHoleFillRule, type PathFillRule } from "@/lib/design/fill-rule";
 import { useDesign } from "@/lib/design/store";
 import { setStudioStatus } from "@/lib/design/studio-status";
@@ -789,6 +789,8 @@ export function PathInspector({ node }: { node: PathNode }) {
           </button>
         )}
         {pointSel.length >= 3 && (
+          <>
+          <div className="mt-2 mb-0.5 text-[8px] uppercase tracking-wider text-ink-dim/70 font-mono">Polar equalize & distribute</div>
           <button
             type="button"
             className="mt-1 h-5 w-full rounded-[6px] border border-border text-[7px] text-ink-dim hover:border-phosphor hover:text-ink"
@@ -799,6 +801,7 @@ export function PathInspector({ node }: { node: PathNode }) {
           >
             Equal polar angles
           </button>
+          </>
         )}
         {pointSel.length >= 2 && (
           <button
@@ -866,6 +869,7 @@ export function PathInspector({ node }: { node: PathNode }) {
               Rev
             </button>
           </div>
+          <div className="mt-2 mb-0.5 text-[8px] uppercase tracking-wider text-ink-dim/70 font-mono">Linear polar spacing</div>
           <div className="mt-1 flex items-center gap-1">
             <NumField
               className="field font-mono text-[8px] w-10"
@@ -904,6 +908,45 @@ export function PathInspector({ node }: { node: PathNode }) {
               Rev
             </button>
           </div>
+          <div className="mt-1 flex items-center gap-1">
+            <NumField
+              className="field font-mono text-[8px] w-10"
+              value={polarAngleStep}
+              min={1}
+              max={180}
+              aria-label="polar angle step degrees"
+              onCommit={(n) => setPolarAngleStep(Math.max(1, Math.min(180, Math.round(n) || 30)))}
+            />
+            <button
+              type="button"
+              className="h-5 w-5 rounded-[6px] border border-border text-[7px] text-ink-dim hover:border-phosphor hover:text-ink shrink-0"
+              title="Reset polar angle step to 30°"
+              onClick={() => setPolarAngleStep(30)}
+            >
+              ×
+            </button>
+            <button
+              type="button"
+              className="h-5 flex-1 rounded-[6px] border border-border text-[7px] text-ink-dim hover:border-phosphor hover:text-ink"
+              title={`Space polar angles of selected points by ${polarAngleStep}° around their centroid, starting from the current minimum angle (radii preserved, sorted by angle, same ring). Relative handles travel with anchors. Hover shows phosphor ghosts and reports the range.`}
+              onMouseEnter={() => previewSpaceSelectedPathPointsPolarAnglesBy(polarAngleStep, false)}
+              onMouseLeave={() => clearPathPointAlignPreview()}
+              onClick={() => { clearPathPointAlignPreview(); spaceSelectedPathPointsPolarAnglesBy(polarAngleStep, false); }}
+            >
+              Space angles by {polarAngleStep}°
+            </button>
+            <button
+              type="button"
+              className="h-5 w-8 rounded-[6px] border border-border text-[7px] text-ink-dim hover:border-phosphor hover:text-ink shrink-0"
+              title={`Space polar angles of selected points by ${polarAngleStep}° in reverse around their centroid. Relative handles travel with anchors. Hover shows phosphor ghosts.`}
+              onMouseEnter={() => previewSpaceSelectedPathPointsPolarAnglesBy(polarAngleStep, true)}
+              onMouseLeave={() => clearPathPointAlignPreview()}
+              onClick={() => { clearPathPointAlignPreview(); spaceSelectedPathPointsPolarAnglesBy(polarAngleStep, true); }}
+            >
+              Rev
+            </button>
+          </div>
+          <div className="mt-2 mb-0.5 text-[8px] uppercase tracking-wider text-ink-dim/70 font-mono">Geometric polar spacing</div>
           <div className="mt-1 flex items-center gap-1">
             <NumField
               className="field font-mono text-[8px] w-10"
@@ -981,6 +1024,7 @@ export function PathInspector({ node }: { node: PathNode }) {
               Rev
             </button>
           </div>
+          <div className="mt-2 mb-0.5 text-[8px] uppercase tracking-wider text-ink-dim/70 font-mono">Spiral spacing</div>
           <div className="mt-1 flex items-center gap-1">
             <button
               type="button"
@@ -990,7 +1034,7 @@ export function PathInspector({ node }: { node: PathNode }) {
               onMouseLeave={() => clearPathPointAlignPreview()}
               onClick={() => { clearPathPointAlignPreview(); spaceSelectedPathPointsPolarSpiralByFactors(polarAngleFactor, polarRadiusFactor, false); }}
             >
-              Space spiral ×{polarAngleFactor.toFixed(2)}/×{polarRadiusFactor.toFixed(2)}
+              Log spiral ×{polarAngleFactor.toFixed(2)}/×{polarRadiusFactor.toFixed(2)}
             </button>
             <button
               type="button"
@@ -1013,7 +1057,7 @@ export function PathInspector({ node }: { node: PathNode }) {
               onMouseLeave={() => clearPathPointAlignPreview()}
               onClick={() => { clearPathPointAlignPreview(); spaceSelectedPathPointsPolarArchimedeanBySteps(polarAngleStep, polarRadiusStep, false); }}
             >
-              Space Archimedean +{polarAngleStep}°/+{polarRadiusStep}px
+              Arch spiral +{polarAngleStep}°/+{polarRadiusStep}px
             </button>
             <button
               type="button"
@@ -1022,6 +1066,28 @@ export function PathInspector({ node }: { node: PathNode }) {
               onMouseEnter={() => previewSpaceSelectedPathPointsPolarArchimedeanBySteps(polarAngleStep, polarRadiusStep, true)}
               onMouseLeave={() => clearPathPointAlignPreview()}
               onClick={() => { clearPathPointAlignPreview(); spaceSelectedPathPointsPolarArchimedeanBySteps(polarAngleStep, polarRadiusStep, true); }}
+            >
+              Rev
+            </button>
+          </div>
+          <div className="mt-1 flex items-center gap-1">
+            <button
+              type="button"
+              className="h-5 flex-1 rounded-[6px] border border-border text-[7px] text-ink-dim hover:border-phosphor hover:text-ink"
+              title={`Space selected points on a golden spiral by +${polarAngleStep}° angles and ×φ≈1.618 radii around their centroid (sorted by angle, same ring). Relative handles travel with anchors. Hover shows phosphor ghosts and reports angle/radius ranges.`}
+              onMouseEnter={() => previewSpaceSelectedPathPointsPolarGoldenSpiral(polarAngleStep, false)}
+              onMouseLeave={() => clearPathPointAlignPreview()}
+              onClick={() => { clearPathPointAlignPreview(); spaceSelectedPathPointsPolarGoldenSpiral(polarAngleStep, false); }}
+            >
+              Golden spiral +{polarAngleStep}°/×φ≈1.618
+            </button>
+            <button
+              type="button"
+              className="h-5 w-8 rounded-[6px] border border-border text-[7px] text-ink-dim hover:border-phosphor hover:text-ink shrink-0"
+              title={`Space selected points on a golden spiral by +${polarAngleStep}°/×φ≈1.618 in reverse around their centroid. Relative handles travel with anchors. Hover shows phosphor ghosts.`}
+              onMouseEnter={() => previewSpaceSelectedPathPointsPolarGoldenSpiral(polarAngleStep, true)}
+              onMouseLeave={() => clearPathPointAlignPreview()}
+              onClick={() => { clearPathPointAlignPreview(); spaceSelectedPathPointsPolarGoldenSpiral(polarAngleStep, true); }}
             >
               Rev
             </button>
@@ -1060,44 +1126,6 @@ export function PathInspector({ node }: { node: PathNode }) {
           >
             Regularize on circle
           </button>
-          <div className="mt-1 flex items-center gap-1">
-            <NumField
-              className="field font-mono text-[8px] w-10"
-              value={polarAngleStep}
-              min={1}
-              max={180}
-              aria-label="polar angle step degrees"
-              onCommit={(n) => setPolarAngleStep(Math.max(1, Math.min(180, Math.round(n) || 30)))}
-            />
-            <button
-              type="button"
-              className="h-5 w-5 rounded-[6px] border border-border text-[7px] text-ink-dim hover:border-phosphor hover:text-ink shrink-0"
-              title="Reset polar angle step to 30°"
-              onClick={() => setPolarAngleStep(30)}
-            >
-              ×
-            </button>
-            <button
-              type="button"
-              className="h-5 flex-1 rounded-[6px] border border-border text-[7px] text-ink-dim hover:border-phosphor hover:text-ink"
-              title={`Space polar angles of selected points by ${polarAngleStep}° around their centroid, starting from the current minimum angle (radii preserved, sorted by angle, same ring). Relative handles travel with anchors. Hover shows phosphor ghosts and reports the range.`}
-              onMouseEnter={() => previewSpaceSelectedPathPointsPolarAnglesBy(polarAngleStep, false)}
-              onMouseLeave={() => clearPathPointAlignPreview()}
-              onClick={() => { clearPathPointAlignPreview(); spaceSelectedPathPointsPolarAnglesBy(polarAngleStep, false); }}
-            >
-              Space angles by {polarAngleStep}°
-            </button>
-            <button
-              type="button"
-              className="h-5 w-8 rounded-[6px] border border-border text-[7px] text-ink-dim hover:border-phosphor hover:text-ink shrink-0"
-              title={`Space polar angles of selected points by ${polarAngleStep}° in reverse around their centroid. Relative handles travel with anchors. Hover shows phosphor ghosts.`}
-              onMouseEnter={() => previewSpaceSelectedPathPointsPolarAnglesBy(polarAngleStep, true)}
-              onMouseLeave={() => clearPathPointAlignPreview()}
-              onClick={() => { clearPathPointAlignPreview(); spaceSelectedPathPointsPolarAnglesBy(polarAngleStep, true); }}
-            >
-              Rev
-            </button>
-          </div>
           </>
         )}
         {pointSel.length >= 2 && (
